@@ -14,11 +14,11 @@ spark = session(settings)
 pipeline = None
 try:
     pipeline = start(spark, settings)
-    if pipeline is not None and args.drain_and_exit:
+    if args.drain_and_exit:
         pipeline.drain()
     else:
         pipeline.await_termination()
 finally:
-    if args.drain_and_exit:
+    if pipeline is not None and args.drain_and_exit:
         pipeline.stop()
     spark.stop()

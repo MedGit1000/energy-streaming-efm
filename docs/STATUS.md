@@ -8,7 +8,7 @@ latency reports, course-derived cluster configuration and CI.
 
 ## Verified on the 8 GiB ARM Mac
 
-- Seven basic tests, including partial-download rejection.
+- Eight basic tests, including partial-download rejection and cleanup after startup failure.
 - Two real Spark component tests in one 2 GiB container: known arithmetic,
   quality, deduplication, checkpoint restart, late drop and batch equality.
 - Real Kafka -> clustered Spark -> HDFS -> Cassandra integration in a reduced

@@ -3,7 +3,8 @@ subset falsely presented as real UCI observations. Independent arithmetic truths
 normal window mean = 2 kW; injected-spike window mean = 3 kW.
 
 `make test`: event identity, deterministic perturbations, checkpoint contract,
-nearest-rank p95/minimum observation requirement and incomplete-download rejection.
+nearest-rank p95/minimum observation requirement, incomplete-download rejection,
+and preserving the original startup error while releasing Spark resources.
 
 `make test-spark`: real Spark DataFrame parsing/windowing, rejected measurements,
 stateful duplicate handling, checkpoint restart, late-event dropping and a batch

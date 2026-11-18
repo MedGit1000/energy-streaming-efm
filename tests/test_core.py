@@ -71,3 +71,20 @@ def test_failed_download_never_promotes_partial_archive(tmp_path, monkeypatch):
     assert not (tmp_path / 'raw/household_power_consumption.zip').exists()
     assert not (tmp_path / 'raw/household_power_consumption.download').exists()
     assert not (tmp_path / 'manifest.json').exists()
+
+
+def test_failed_pipeline_start_keeps_original_error_and_stops_spark(monkeypatch):
+    import runpy
+    import sys
+    from types import SimpleNamespace
+    from energy_streaming import cassandra_io, pipeline
+    stopped = []
+    monkeypatch.setattr(cassandra_io, 'initialise', lambda settings: None)
+    monkeypatch.setattr(pipeline, 'session', lambda settings: SimpleNamespace(stop=lambda: stopped.append(True)))
+    def fail_start(*args):
+        raise RuntimeError('original startup failure')
+    monkeypatch.setattr(pipeline, 'start', fail_start)
+    monkeypatch.setattr(sys, 'argv', ['stream.py', '--drain-and-exit'])
+    with pytest.raises(RuntimeError, match='original startup failure'):
+        runpy.run_path(str(Path(__file__).parents[1] / 'jobs/stream.py'), run_name='__main__')
+    assert stopped == [True]
