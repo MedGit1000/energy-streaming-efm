@@ -1,6 +1,5 @@
 SHELL := /bin/bash
 COMPOSE := docker compose
-ENGINE := energy-streaming-efm/engine:0.1.0
 BASE_IMAGE := quay.io/jupyter/pyspark-notebook@sha256:aa260fd372d1eb5cc23ba3716ac27ff091c07a9cdb7b483199e91158d95b73a9
 
 .PHONY: help setup doctor test test-spark image up stop status topic upload prepare stream snapshot replay batch compare metrics query

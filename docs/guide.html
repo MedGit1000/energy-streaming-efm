@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Le guide pratique du projet Énergie : comprendre, lancer les tests sur le Mac, lire les résultats et préparer la soutenance.">
+<title>Énergie · Le guide pour prendre la main</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f5ef; --paper: #fffefa; --ink: #20312f; --muted: #56635e;
+  --line: #d4d9ce; --green: #275d4e; --soft: #e9eee3; --blue: #294f79;
+  --amber: #805521; --amber-bg: #f4ead6; --red: #923e35;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scrollbar-color: #a3b1a6 var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+button, summary, select { cursor: pointer; }
+button { min-height: 44px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; background: var(--paper); }
+button:hover { background: var(--soft); }
+button:disabled { cursor: default; opacity: .5; }
+button.primary { background: var(--green); border-color: var(--green); color: white; }
+button.primary:hover { background: #1b493c; }
+a { color: var(--blue); text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+::selection { color: #173c30; background: #cce0d5; }
+input { accent-color: var(--green); caret-color: var(--green); }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; line-height: 1.13; letter-spacing: -.025em; text-wrap: balance; }
+h1 { font-size: clamp(2.2rem, 3.2vw, 3rem); max-width: 18ch; }
+h2 { font-size: clamp(2.2rem, 3.2vw, 3rem); max-width: 24ch; }
+h3 { font-size: 1.05rem; line-height: 1.45; }
+.flow-heading { font: 650 1.05rem/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing: 0; max-width: none; }
+p { max-width: 70ch; }
+code, pre { font: .85rem/1.7 var(--mono); }
+code { overflow-wrap: anywhere; }
+pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.small { font-size: .84rem; color: var(--muted); }
+.shell { display: grid; grid-template-columns: 238px minmax(0,1fr); max-width: 1480px; margin: auto; }
+.sidebar { position: sticky; top: 0; height: 100dvh; padding: 34px 24px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 34px; }
+.brand { display: flex; align-items: center; gap: 12px; line-height: 1.3; }
+.brand svg { width: 30px; height: 38px; flex-shrink: 0; }
+.brand strong { display: block; font-size: 1.1rem; }
+.brand span { color: var(--muted); font-size: .8rem; }
+nav { display: grid; gap: 6px; }
+nav a { display: flex; gap: 13px; padding: 12px 10px; border-radius: 8px; text-decoration: none; color: var(--muted); font-size: .9rem; align-items: baseline; }
+nav a:hover { background: var(--soft); }
+nav a[aria-current="page"] { background: var(--soft); color: var(--green); font-weight: 650; }
+nav .nav-index { font-variant-numeric: tabular-nums; font-size: .75rem; }
+.side-bottom { margin-top: auto; display: grid; gap: 13px; font-size: .79rem; color: var(--muted); }
+.side-bottom a { color: var(--muted); }
+.side-bottom .context { padding-top: 17px; border-top: 1px solid var(--line); }
+main { min-width: 0; padding: 0 clamp(25px, 5vw, 72px) 36px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 24px 0; border-bottom: 1px solid var(--line); font-size: .8rem; color: var(--muted); }
+.topbar button { font-size: .8rem; padding: 6px 13px; min-height: 38px; background: transparent; }
+.panel { padding-top: 42px; }
+.lead { font-size: 1.15rem; max-width: 58ch; margin: 21px 0 27px; }
+.intent { margin: 27px 0 30px; font-size: 1.1rem; padding: 18px 0; border-block: 1px solid var(--line); }
+.intent strong { color: var(--green); }
+.flow { display: flex; margin: 30px 0 20px; padding: 0; list-style: none; }
+.flow li { display: flex; align-items: center; flex: 1; min-width: 0; }
+.flow li:not(:last-child)::after { content: ''; flex: 0 0 13px; border-top: 1px solid #8eaaa0; }
+.flow button { width: 100%; min-height: 88px; padding: 11px 7px; text-align: left; border-radius: 0; border: 0; border-top: 2px solid var(--line); background: transparent; }
+.flow button span, .flow button strong { display: block; }
+.flow button strong { font-size: .9rem; }
+.flow button span { font-size: .75rem; color: var(--muted); margin-top: 5px; }
+.flow button[aria-pressed="true"] { border-top-color: var(--green); background: var(--soft); }
+.flow-caption { display: grid; grid-template-columns: 130px 1fr; gap: 20px; padding: 18px 0; min-height: 116px; border-bottom: 1px solid var(--line); }
+.flow-caption strong { color: var(--green); }
+.flow-caption p { font-size: .95rem; }
+.hdfs-line { display: flex; align-items: baseline; gap: 20px; margin: 14px 0 25px; font-size: .9rem; }
+.hdfs-line strong { color: var(--green); white-space: nowrap; }
+.hdfs-line p { color: var(--muted); font-size: .88rem; }
+.term { border: 0; border-bottom: 1px dotted #739185; border-radius: 0; padding: 0; min-height: 0; color: var(--green); font: inherit; background: transparent; }
+.term:hover { border-bottom-style: solid; background: transparent; }
+.note { margin: 26px 0; padding: 18px 21px; border-radius: 10px; background: var(--soft); font-size: .94rem; }
+.note p + p { margin-top: 7px; }
+.note.amber { background: var(--amber-bg); color: #65421d; }
+.section-title { margin: 33px 0 15px; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
+.actions button, .actions a { font-size: .9rem; }
+.step { display: grid; grid-template-columns: 32px minmax(0,1fr); gap: 18px; padding: 23px 0; border-top: 1px solid var(--line); }
+.step-number { width: 28px; height: 28px; border: 1px solid #8caaa0; border-radius: 50%; display: grid; place-items: center; color: var(--green); font-size: .85rem; margin-top: 2px; }
+.step h3 { margin-bottom: 8px; }
+.step p { font-size: .94rem; }
+.command { position: relative; margin: 13px 0 9px; background: #e9eee8; border-radius: 8px; padding: 16px 86px 16px 17px; }
+.command .copy { position: absolute; top: 8px; right: 8px; font-size: .75rem; min-height: 36px; padding: 6px 10px; background: var(--paper); }
+details { border-top: 1px solid var(--line); padding: 15px 0; }
+summary { min-height: 35px; padding: 4px 0; font-size: .96rem; font-weight: 600; }
+details > p, details > div { margin-top: 12px; font-size: .93rem; }
+.setup { margin: 25px 0; }
+.output { margin: 14px 0; padding: 18px 22px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.output p { margin-top: 8px; font-size: .86rem; color: var(--muted); }
+.results-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-variant-numeric: tabular-nums; }
+.results-table th, .results-table td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--line); text-align: left; font-size: .92rem; }
+.results-table th { color: var(--muted); font-weight: 500; font-size: .8rem; }
+.results-table td:nth-child(2) { color: var(--green); font-weight: 650; }
+.table-scroll { overflow-x: auto; }
+.example-strip { display: flex; gap: 8px; align-items: stretch; margin: 20px 0 12px; }
+.reading { flex: 1; min-width: 0; padding: 12px 7px; background: var(--soft); text-align: center; border-radius: 6px; font-size: .77rem; }
+.reading strong { display: block; font: 1.15rem/1.5 var(--mono); color: var(--green); margin-top: 7px; }
+.formula { padding: 19px 0; margin-bottom: 8px; border-bottom: 1px solid var(--line); font: 1.1rem/1.6 var(--mono); color: var(--green); }
+.viewer { padding: 23px 0; margin-top: 25px; border-block: 1px solid var(--line); }
+.viewer p { margin: 9px 0 14px; font-size: .93rem; }
+.file-label { display: inline-block; padding: 9px 15px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; background: var(--paper); font-size: .9rem; }
+.file-label:hover { background: var(--soft); }
+.file-label:focus-within { outline: 3px solid var(--blue); outline-offset: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.file-result { margin-top: 15px; padding: 14px 17px; background: var(--soft); border-radius: 8px; font-size: .92rem; }
+.file-result.error { background: var(--amber-bg); color: #65421d; }
+.search-wrap { margin: 27px 0 13px; }
+.search-wrap label { display: block; margin-bottom: 8px; font-size: .9rem; }
+input[type="search"] { width: 100%; border: 1px solid #9aa99f; border-radius: 8px; background: var(--paper); padding: 13px 15px; min-height: 48px; }
+input::placeholder { color: #667169; }
+.filter-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 13px 0 22px; }
+.filter-row select { padding: 8px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; min-height: 44px; font-size: .87rem; }
+.definition { padding: 18px 0; border-top: 1px solid var(--line); }
+.definition h3 { color: var(--green); margin-bottom: 7px; }
+.definition p { font-size: .94rem; }
+.definition .example { font-size: .84rem; color: var(--muted); margin-top: 7px; }
+.definition:target { background: var(--soft); }
+.speech { font-family: Georgia, 'Times New Roman', serif; font-size: 1.35rem; line-height: 1.7; max-width: 58ch; margin: 25px 0; padding: 22px 0; border-block: 1px solid var(--line); }
+.roles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 23px; margin: 22px 0 30px; }
+.roles h3 { color: var(--green); margin-bottom: 7px; }
+.roles p { font-size: .88rem; }
+.practice { background: var(--soft); border-radius: 12px; padding: 24px; margin: 22px 0 29px; }
+.practice h3 { margin-bottom: 13px; font-size: 1.1rem; }
+.practice p { font-size: .95rem; margin: 14px 0 0; }
+.practice .actions { margin-top: 16px; }
+.questions { margin: 18px 0; }
+.question p { padding-right: 14px; }
+.checklist { display: grid; gap: 11px; margin-top: 18px; }
+.checklist label { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; }
+.checklist input { flex-shrink: 0; width: 19px; height: 19px; margin-top: 5px; }
+.page-footer { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; border-top: 1px solid var(--line); margin-top: 35px; padding-top: 19px; font-size: .78rem; color: var(--muted); }
+.definition-popup { position: fixed; bottom: 22px; right: 22px; z-index: 10; width: min(420px, calc(100vw - 36px)); background: var(--paper); border: 1px solid #8caaa0; border-radius: 12px; padding: 23px; }
+.definition-popup h2 { font: 650 1.05rem/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0 40px 10px 0; }
+.definition-popup p { font-size: .92rem; }
+.definition-popup .close { position: absolute; right: 10px; top: 8px; padding: 6px 10px; min-height: 38px; font-size: .8rem; }
+.definition-popup .example { color: var(--muted); font-size: .83rem; margin-top: 10px; }
+.skip { position: absolute; left: -10000px; }
+.skip:focus { left: 12px; top: 12px; z-index: 20; background: var(--paper); padding: 10px; }
+body:not(.js) .panel { border-bottom: 1px solid var(--line); padding-bottom: 30px; }
+@media (max-width: 1050px) {
+  .shell { grid-template-columns: 205px minmax(0,1fr); }
+  .sidebar { padding-inline: 17px; }
+  main { padding-inline: 30px; }
+  .flow-caption { grid-template-columns: 105px 1fr; }
+}
+@media (max-width: 740px) {
+  body { font-size: 16px; }
+  .shell { display: block; }
+  .sidebar { position: static; height: auto; padding: 20px; gap: 18px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .brand svg { width: 25px; height: 31px; }
+  nav { display: flex; flex-wrap: wrap; gap: 4px; }
+  nav a { padding: 9px 11px; min-height: 44px; font-size: .81rem; gap: 7px; }
+  .side-bottom { display: none; }
+  main { padding: 0 21px 30px; }
+  .topbar { padding: 16px 0; font-size: .75rem; }
+  .panel { padding-top: 29px; }
+  h1 { font-size: 2.4rem; }
+  h2 { font-size: 2.2rem; }
+  .lead { font-size: 1.05rem; margin: 17px 0 23px; }
+  .intent { font-size: 1rem; margin-block: 23px; }
+  .flow { flex-wrap: wrap; row-gap: 14px; }
+  .flow li { flex: 0 0 33.333%; }
+  .flow button { min-height: 78px; padding: 9px 7px; }
+  .flow li:nth-child(3)::after { visibility: hidden; }
+  .flow-caption { display: block; min-height: 135px; }
+  .flow-caption p { margin-top: 8px; }
+  .hdfs-line { display: block; }
+  .hdfs-line p { margin-top: 6px; }
+  .step { grid-template-columns: 26px minmax(0,1fr); gap: 12px; padding-block: 20px; }
+  .step-number { width: 25px; height: 25px; }
+  .command { padding: 53px 14px 14px; }
+  .command pre { font-size: .78rem; }
+  .note { padding: 16px 18px; }
+  .roles { grid-template-columns: 1fr; gap: 16px; }
+  .reading strong { font-size: 1rem; }
+  .reading { padding: 10px 4px; }
+  .formula { font-size: .94rem; }
+  .results-table td { font-size: .85rem; }
+  .speech { font-size: 1.18rem; }
+  .practice { padding: 20px; }
+  .definition-popup { right: 18px; bottom: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print {
+  body { background: white; font-size: 11pt; }
+  .shell { display: block; }
+  .sidebar, .topbar, .copy, .actions, .viewer, .search-wrap, .filter-row, .definition-popup, .page-footer, .practice, .skip { display: none !important; }
+  main { padding: 0; }
+  .panel, .panel[hidden] { display: block !important; padding-top: 20px; break-before: page; }
+  .panel:first-of-type { break-before: auto; }
+  h1, h2 { font-size: 27pt; }
+  .definition[hidden] { display: block !important; }
+  .step, .definition, details, .note, .output, .example-strip { break-inside: avoid; }
+  details > p { display: block !important; }
+  .command { padding: 12px; }
+  .flow-caption { min-height: 0; }
+  .checklist { display: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au guide</a>
+<div class="shell">
+<aside class="sidebar" aria-label="Navigation du guide">
+  <div class="brand">
+    <svg viewBox="0 0 30 38" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 34V15L15 4l12 11v19H3Z"/><path d="m17 13-7 10h6l-2 9 9-13h-7l1-6Z"/></svg>
+    <div><strong>Énergie</strong><span>Sujet 09 · Big Data</span></div>
+  </div>
+  <nav aria-label="Les cinq parties">
+    <a href="#comprendre" data-nav="comprendre" aria-current="page"><span class="nav-index">1</span> Comprendre</a>
+    <a href="#lancer" data-nav="lancer"><span class="nav-index">2</span> Lancer les tests</a>
+    <a href="#resultats" data-nav="resultats"><span class="nav-index">3</span> Lire les résultats</a>
+    <a href="#mots" data-nav="mots"><span class="nav-index">4</span> Les mots techniques</a>
+    <a href="#oral" data-nav="oral"><span class="nav-index">5</span> Préparer l’oral</a>
+  </nav>
+  <div class="side-bottom">
+    <p>Une partie à la fois.<br>Les mots soulignés ont une définition.</p>
+    <a href="https://github.com/MedGit1000/energy-streaming-efm">Ouvrir le dépôt privé</a>
+    <div class="context">Guide d’utilisation · 18 novembre 2026<br>Version Mac 8 Go</div>
+  </div>
+</aside>
+<main id="main">
+<div class="topbar"><span>Le guide pour prendre la main</span><button type="button" id="print-guide">Imprimer le guide</button></div>
+
+<section class="panel" id="comprendre" aria-labelledby="title-comprendre">
+  <h1 id="title-comprendre" tabindex="-1">Le projet,<br>pas à pas.</h1>
+  <p class="lead">Notre travail : suivre les mesures électriques d’un logement et expliquer ce qui se passe, même quand une mesure arrive en double ou en retard.</p>
+  <div class="actions"><button type="button" class="primary" data-go="lancer">Lancer mon premier test →</button></div>
+  <div class="intent"><strong>Le résultat attendu :</strong> un historique consultable, des moyennes sur cinq minutes et une règle d’alerte expliquée.</div>
+  <h2 class="flow-heading">Suivez une mesure dans notre projet.</h2>
+  <p class="small">Cliquez sur une étape pour voir son rôle.</p>
+  <ol class="flow" aria-label="Parcours d’une mesure">
+    <li><button type="button" data-flow="0" aria-pressed="true"><strong>Fichier</strong><span>Les mesures</span></button></li>
+    <li><button type="button" data-flow="1" aria-pressed="false"><strong>Producteur</strong><span>L’envoi</span></button></li>
+    <li><button type="button" data-flow="2" aria-pressed="false"><strong>Kafka</strong><span>Le journal</span></button></li>
+    <li><button type="button" data-flow="3" aria-pressed="false"><strong>Spark</strong><span>Le calcul</span></button></li>
+    <li><button type="button" data-flow="4" aria-pressed="false"><strong>Cassandra</strong><span>L’historique</span></button></li>
+    <li><button type="button" data-flow="5" aria-pressed="false"><strong>Consultation</strong><span>La réponse</span></button></li>
+  </ol>
+  <div class="flow-caption" aria-live="polite"><strong id="flow-title">Le fichier</strong><p id="flow-text">Il contient les dates et les puissances mesurées. Le test utilise cinq mesures fabriquées ; le rendu final utilisera la source UCI.</p></div>
+  <div class="hdfs-line"><strong><button type="button" class="term" data-term="hdfs">HDFS</button> accompagne Spark.</strong><p>Il garde les fichiers reçus, les données acceptées et les <button type="button" class="term" data-term="checkpoint">checkpoints</button> nécessaires à la reprise.</p></div>
+  <div class="note"><p><strong>Notre rôle : relier ces outils et prouver le résultat.</strong></p><p>Nous écrivons le producteur, le traitement Spark et les requêtes. Nous choisissons les règles, testons les erreurs et expliquons les limites.</p></div>
+  <details><summary>Ce qui est prêt, et ce qui reste à faire</summary><p>Le petit parcours réel Kafka → Spark → HDFS → Cassandra fonctionne sur le Mac. Le test porte sur cinq mesures synthétiques. Les données UCI, les volumes 10 000 / 200 000, le cluster complet, les pannes en direct et les mesures de performance restent à valider. Le téléchargement UCI a échoué sur la connexion utilisée.</p></details>
+</section>
+
+<section class="panel" id="lancer" aria-labelledby="title-lancer">
+  <h2 id="title-lancer" tabindex="-1">Quatre étapes.<br>Un premier test complet.</h2>
+  <p class="lead">Ouvrez le <button type="button" class="term" data-term="terminal">Terminal</button>, puis copiez les commandes dans l’ordre. Le guide les explique ; il ne les exécute pas.</p>
+  <details class="setup"><summary>Sur une nouvelle machine seulement : installer le projet</summary><p>Installez Git, Python 3.12 et Docker Desktop. Puis :</p>
+    <div class="command"><button type="button" class="copy">Copier</button><pre><code>git clone https://github.com/MedGit1000/energy-streaming-efm.git
+cd energy-streaming-efm
+make setup
+make image</code></pre></div>
+    <p>Le dépôt est privé : GitHub peut demander votre connexion. Le premier téléchargement des images nécessite Internet. Sur ce Mac, l’installation et l’image sont déjà préparées.</p>
+  </details>
+  <article class="step"><span class="step-number">1</span><div><h3>Ouvrir le bon dossier</h3><p>Ouvrez Docker Desktop et attendez que son moteur soit prêt. Dans le Terminal :</p>
+    <div class="command"><button type="button" class="copy">Copier</button><pre><code>cd /Users/mehdirezqi/Desktop/CI3/BIG_DATA/energy-streaming-efm</code></pre></div>
+    <p class="small">Gardez ce Terminal dans ce dossier pour les commandes suivantes.</p>
+  </div></article>
+  <article class="step"><span class="step-number">2</span><div><h3>Vérifier le code, rapidement</h3><div class="command"><button type="button" class="copy">Copier</button><pre><code>make test</code></pre></div><p>Résultat attendu : <code>8 passed</code>. Ces tests vérifient notamment les identifiants, les doublons et les protections contre les erreurs. Ils ne lancent pas le cluster.</p>
+    <details><summary>Vérifier aussi les calculs Spark</summary><div class="command"><button type="button" class="copy">Copier</button><pre><code>make test-spark</code></pre></div><p>Attendez les deux tests <code>OK</code>. Ils vérifient réellement les calculs, les retards et la reprise, dans un seul conteneur limité à 2 Go. Kafka et Cassandra ne sont pas testés ici. Faites ce test avant de lancer le cluster, ou après <code>make stop-dev</code>, pour éviter de cumuler la mémoire.</p></details>
+  </div></article>
+  <article class="step"><span class="step-number">3</span><div><h3>Tester toute la chaîne sur le Mac</h3><div class="command"><button type="button" class="copy">Copier</button><pre><code>make smoke-dev</code></pre></div><p>Ce <button type="button" class="term" data-term="synthetique">petit test synthétique</button> démarre les services par étapes, envoie cinq mesures et un doublon, calcule, consulte Cassandra et compare avec le <button type="button" class="term" data-term="batch">batch</button>.</p><p class="small">Cela peut prendre plusieurs minutes. Laissez la commande finir ; ne lancez pas un deuxième test en parallèle. Un nom <code>smoke-…</code> différent est créé à chaque exécution.</p></div></article>
+  <article class="step"><span class="step-number">4</span><div><h3>Arrêter après le test</h3><div class="command"><button type="button" class="copy">Copier</button><pre><code>make stop-dev</code></pre></div><p>Les services s’arrêtent et la mémoire se libère. Les fichiers, les rapports et les données persistantes sont conservés.</p></div></article>
+  <div class="note amber"><p><strong>Le mode Mac est volontairement réduit.</strong> Pendant le calcul : un worker Spark et un nœud Cassandra actifs. La configuration complète à deux workers / deux nœuds reste à valider ; le professeur prévoit un PC de 16 Go pour le sujet 09.</p></div>
+  <details><summary>Si une commande échoue</summary><p><strong>Docker inaccessible :</strong> ouvrez Docker Desktop et attendez. <strong>« No rule to make target » :</strong> revenez dans le dossier de l’étape 1. <strong>Erreur de mémoire / OOM :</strong> lancez <code>make stop-dev</code>, puis ne relancez qu’un test à la fois. <strong>Le test complet s’arrête sur une erreur :</strong> gardez son message final ; un échec n’est pas un résultat validé. N’effacez pas les checkpoints ou les volumes pour masquer le problème.</p></details>
+  <div class="actions"><button type="button" class="primary" data-go="resultats">Comprendre ce que j’obtiens →</button></div>
+</section>
+
+<section class="panel" id="resultats" aria-labelledby="title-resultats">
+  <h2 id="title-resultats" tabindex="-1">À quoi ressemble<br>un résultat correct ?</h2>
+  <p class="lead">Le test part de cinq puissances connues. Une sixième livraison répète la dernière mesure : elle ne doit pas changer le calcul.</p>
+  <div class="example-strip" aria-label="Les cinq puissances synthétiques"><div class="reading">10:00<strong>1 kW</strong></div><div class="reading">10:01<strong>1 kW</strong></div><div class="reading">10:02<strong>2 kW</strong></div><div class="reading">10:03<strong>2 kW</strong></div><div class="reading">10:04<strong>4 kW</strong></div></div>
+  <p class="formula">(1 + 1 + 2 + 2 + 4) ÷ 5 = 2 kW</p>
+  <p class="small">C’est la moyenne de la fenêtre [10:00, 10:05[ : 10:00 inclus, 10:05 exclu.</p>
+  <div class="table-scroll"><table class="results-table"><thead><tr><th>À vérifier</th><th>Attendu</th><th>Ce que cela signifie</th></tr></thead><tbody>
+    <tr><td>Livraisons Kafka</td><td>6</td><td>5 mesures + 1 doublon.</td></tr>
+    <tr><td>Mesures acceptées</td><td>5</td><td>Le doublon n’est pas compté deux fois.</td></tr>
+    <tr><td><button type="button" class="term" data-term="fenetre">Fenêtres glissantes</button></td><td>9</td><td>Une même mesure peut appartenir à plusieurs fenêtres.</td></tr>
+    <tr><td>Fenêtres en alerte</td><td>1</td><td>La fenêtre commençant à 10:02 a une moyenne de 2,67 kW sur 3 mesures.</td></tr>
+    <tr><td><code>mismatched_windows</code></td><td>0</td><td>Les 9 fenêtres stockées correspondent au calcul batch.</td></tr>
+  </tbody></table></div>
+  <details><summary>Pourquoi neuf fenêtres ? Pourquoi une alerte si la moyenne est 2 ?</summary><p>Les fenêtres durent cinq minutes et avancent d’une minute. Les mesures de 10:00 à 10:04 touchent les fenêtres qui commencent de 09:56 à 10:04 : neuf au total. Celle de 10:00 a une moyenne de 2 kW. Celle de 10:02 contient 2, 2 et 4 : moyenne 2,67 kW. Elle dépasse le seuil illustratif de 2,5 kW avec au moins trois mesures, donc elle est en alerte.</p></details>
+  <h3 class="section-title">Où retrouver mes preuves ?</h3>
+  <p>La dernière ligne du test donne <code>reports/smoke-…/</code>. Ouvrez ce dossier dans le projet.</p>
+  <div class="output"><pre>quality.json       → accepted_unique : 5
+comparison.json    → mismatched_windows : 0
+fixture-check.json → measurements : 5, windows : 9, alerts : 1</pre><p>Ces nombres sont les valeurs attendues du nouveau petit test. Vérifiez vos propres fichiers.</p></div>
+  <div class="viewer"><h3>Lire un rapport sans déchiffrer le JSON</h3><p>Choisissez votre <code>comparison.json</code>. Le fichier est lu uniquement dans ce navigateur.</p><label class="file-label">Choisir le rapport<input class="sr-only" type="file" id="report-file" accept=".json,application/json"></label><div id="report-result" class="file-result" role="status" hidden></div></div>
+  <details><summary>La preuve déjà obtenue le 18 novembre 2026</summary><p>Deux rejeux du même petit fichier ont produit 12 livraisons, dont 7 doublons retirés : toujours 5 mesures, 9 fenêtres et zéro différence avec le batch. C’est pourquoi l’ancienne preuve indique 12 livraisons, alors qu’un nouveau <code>make smoke-dev</code> en envoie 6. Un redémarrage ordinaire sur checkpoint a aussi réussi.</p><p><a href="evidence/mac-smoke-2026-11-18.json">Lire la preuve enregistrée</a></p></details>
+  <details><summary>Ce qu’il faudra encore prouver pour le rendu final</summary><p>Préparer la vraie source UCI complète dans HDFS ; développer sur 10 000 mesures puis rejouer 200 000 mesures ; comparer à périmètre identique ; calibrer l’alerte ; démontrer un retard, un arrêt brutal de Spark et une panne Cassandra ; mesurer débit et p95 ; comparer un et deux workers et une organisation NoSQL avant/après. Ces validations ne sont pas encore acquises.</p></details>
+  <div class="actions"><button type="button" class="primary" data-go="oral">Préparer mon explication →</button></div>
+</section>
+
+<section class="panel" id="mots" aria-labelledby="title-mots">
+  <h2 id="title-mots" tabindex="-1">Les mots du projet,<br>en langage simple.</h2>
+  <p class="lead">Une définition courte, puis son sens dans notre code. Vous pouvez aussi cliquer sur les mots soulignés dans les autres parties.</p>
+  <div class="search-wrap"><label for="term-search">Quel mot cherchez-vous ?</label><input type="search" id="term-search" placeholder="Kafka, checkpoint, p95…" autocomplete="off"></div>
+  <div class="filter-row"><label class="sr-only" for="term-category">Filtrer par thème</label><select id="term-category"><option value="">Tous les thèmes</option><option>Le cours</option><option>La chaîne</option><option>Les données</option><option>Le calcul</option><option>La fiabilité</option><option>Les mesures</option><option>Les commandes</option></select><span class="small" id="term-count" role="status">46 définitions</span></div>
+  <p id="no-terms" hidden>Aucun mot trouvé. Essayez « flux », « mémoire » ou choisissez « Tous les thèmes ».</p>
+  <div id="definitions"><article class="definition" id="mot-big-data" data-definition="big-data" data-category="Le cours">
+  <h3>Big Data</h3><p class="meaning">Organiser le stockage et le calcul quand la taille, la vitesse ou la qualité des données deviennent difficiles à gérer.</p><p class="example">Ici : recevoir un flux et garder des résultats justes malgré les doublons et les retards.</p>
+</article>
+<article class="definition" id="mot-streaming" data-definition="streaming" data-category="Le cours">
+  <h3>Streaming</h3><p class="meaning">Traiter les nouvelles données au fur et à mesure de leur arrivée.</p><p class="example">Notre programme Spark traite les messages reçus dans Kafka.</p>
+</article>
+<article class="definition" id="mot-batch" data-definition="batch" data-category="Le cours">
+  <h3>Batch</h3><p class="meaning">Calculer sur un ensemble de données déjà disponible, en une exécution.</p><p class="example">Le calcul batch sert de référence pour vérifier les moyennes du flux.</p>
+</article>
+<article class="definition" id="mot-pipeline" data-definition="pipeline" data-category="La chaîne">
+  <h3>Pipeline</h3><p class="meaning">Une suite d’étapes qui fait passer les données de leur source au résultat.</p><p class="example">Fichier → producteur → Kafka → Spark → Cassandra.</p>
+</article>
+<article class="definition" id="mot-uci" data-definition="uci" data-category="Les données">
+  <h3>UCI</h3><p class="meaning">Le dépôt universitaire qui publie le jeu de données électrique choisi dans le sujet.</p><p class="example">Les vraies mesures viennent d’un seul logement.</p>
+</article>
+<article class="definition" id="mot-rejeu" data-definition="rejeu" data-category="Les données">
+  <h3>Rejeu / replay</h3><p class="meaning">Renvoyer des mesures enregistrées pour simuler leur arrivée progressive.</p><p class="example">Une mesure de 2007 est envoyée maintenant ; sa date de mesure reste celle de 2007.</p>
+</article>
+<article class="definition" id="mot-synthetique" data-definition="synthetique" data-category="Les données">
+  <h3>Données synthétiques / fixture</h3><p class="meaning">De petites données fabriquées pour lesquelles on connaît le bon résultat.</p><p class="example">Notre test contient les puissances 1, 1, 2, 2 et 4 kW. Ce ne sont pas des observations UCI.</p>
+</article>
+<article class="definition" id="mot-kw" data-definition="kw" data-category="Les données">
+  <h3>kW et kWh</h3><p class="meaning">Le kW mesure une puissance ; le kWh mesure une quantité d’énergie consommée pendant une durée.</p><p class="example">Nous calculons une puissance moyenne en kW, pas une facture en kWh.</p>
+</article>
+<article class="definition" id="mot-producteur" data-definition="producteur" data-category="La chaîne">
+  <h3>Producteur</h3><p class="meaning">Le programme qui lit le fichier et envoie chaque mesure dans Kafka.</p><p class="example">source.py crée le message, son identifiant et son instant d’émission.</p>
+</article>
+<article class="definition" id="mot-kafka" data-definition="kafka" data-category="La chaîne">
+  <h3>Kafka</h3><p class="meaning">Le journal qui garde les messages pour que Spark puisse les lire ou les relire.</p><p class="example">Kafka transporte et conserve ; il ne calcule pas nos moyennes.</p>
+</article>
+<article class="definition" id="mot-broker" data-definition="broker" data-category="La chaîne">
+  <h3>Broker</h3><p class="meaning">Un serveur Kafka qui conserve des partitions et échange avec les autres serveurs.</p><p class="example">La configuration prévoit trois brokers.</p>
+</article>
+<article class="definition" id="mot-topic" data-definition="topic" data-category="La chaîne">
+  <h3>Topic</h3><p class="meaning">Le nom d’un flux de messages dans Kafka.</p><p class="example">Chaque nouveau test complet crée un topic distinct.</p>
+</article>
+<article class="definition" id="mot-partition" data-definition="partition" data-category="La chaîne">
+  <h3>Partition</h3><p class="meaning">Une partie des données, utilisée pour répartir leur stockage ou leur traitement.</p><p class="example">Kafka : 3 partitions de messages. Spark : lots de calcul. Cassandra : groupe de lignes identifié par sa clé.</p>
+</article>
+<article class="definition" id="mot-offset" data-definition="offset" data-category="La fiabilité">
+  <h3>Offset</h3><p class="meaning">La position d’un message dans une partition Kafka.</p><p class="example">Les offsets permettent à Spark de savoir où reprendre sa lecture.</p>
+</article>
+<article class="definition" id="mot-spark" data-definition="spark" data-category="La chaîne">
+  <h3>Spark Structured Streaming</h3><p class="meaning">Le moteur qui contrôle les mesures et calcule les résultats du flux.</p><p class="example">Dans pipeline.py, il dédoublonne puis calcule les fenêtres.</p>
+</article>
+<article class="definition" id="mot-cluster" data-definition="cluster" data-category="La chaîne">
+  <h3>Cluster / nœud</h3><p class="meaning">Un cluster est un groupe de services qui travaillent ensemble ; un nœud est l’un de ses membres.</p><p class="example">Nos nœuds tournent dans des conteneurs sur le même Mac : ils partagent donc ses ressources physiques.</p>
+</article>
+<article class="definition" id="mot-worker" data-definition="worker" data-category="La chaîne">
+  <h3>Worker / executor / driver</h3><p class="meaning">Le driver pilote le programme ; un worker accueille les executors qui réalisent les calculs Spark.</p><p class="example">Sur le Mac, le profil de développement utilise un worker actif pendant le calcul.</p>
+</article>
+<article class="definition" id="mot-hdfs" data-definition="hdfs" data-category="La chaîne">
+  <h3>HDFS</h3><p class="meaning">Le système de fichiers distribué qui conserve nos fichiers et les checkpoints.</p><p class="example">Il garde notamment les livraisons reçues et les mesures acceptées.</p>
+</article>
+<article class="definition" id="mot-namenode" data-definition="namenode" data-category="La chaîne">
+  <h3>NameNode / DataNode</h3><p class="meaning">Le NameNode sait où sont les blocs ; les DataNodes stockent réellement ces blocs.</p><p class="example">Le cluster prévoit un NameNode et trois DataNodes.</p>
+</article>
+<article class="definition" id="mot-parquet" data-definition="parquet" data-category="Les données">
+  <h3>Parquet</h3><p class="meaning">Un format de fichiers organisé par colonnes, adapté à la lecture et au calcul Spark.</p><p class="example">Les mesures propres sont enregistrées dans HDFS en Parquet.</p>
+</article>
+<article class="definition" id="mot-cassandra" data-definition="cassandra" data-category="La chaîne">
+  <h3>Cassandra / NoSQL</h3><p class="meaning">Cassandra est la base NoSQL qui garde un historique consultable par capteur et par jour.</p><p class="example">On lit les résultats enregistrés sans relancer tout le calcul Spark.</p>
+</article>
+<article class="definition" id="mot-cle" data-definition="cle" data-category="La fiabilité">
+  <h3>Clé de partition / clé primaire</h3><p class="meaning">La clé de partition choisit le groupe de données ; la clé primaire identifie précisément une ligne.</p><p class="example">Pour une fenêtre : expérience + capteur + jour + début de fenêtre.</p>
+</article>
+<article class="definition" id="mot-fenetre" data-definition="fenetre" data-category="Le calcul">
+  <h3>Fenêtre glissante / agrégat</h3><p class="meaning">Une fenêtre regroupe les mesures d’une période ; un agrégat résume ce groupe par une moyenne, un nombre ou une somme.</p><p class="example">Nos fenêtres durent 5 minutes et leur début avance de 1 minute.</p>
+</article>
+<article class="definition" id="mot-microbatch" data-definition="microbatch" data-category="Le calcul">
+  <h3>Micro-batch / trigger</h3><p class="meaning">Un micro-batch est un petit lot du flux ; le trigger est la fréquence à laquelle Spark vérifie s’il doit le traiter.</p><p class="example">Le réglage de 5 secondes est distinct de la fenêtre de 5 minutes. Ce n’est pas une promesse de durée de calcul.</p>
+</article>
+<article class="definition" id="mot-event-time" data-definition="event-time" data-category="Le calcul">
+  <h3>Event time / processing time</h3><p class="meaning">L’event time est la date de la mesure ; le processing time est le moment où le programme la traite.</p><p class="example">Les fenêtres utilisent la date historique. La latence utilise l’émission actuelle du producteur.</p>
+</article>
+<article class="definition" id="mot-watermark" data-definition="watermark" data-category="La fiabilité">
+  <h3>Watermark</h3><p class="meaning">Un repère de progression du temps des événements qui permet de limiter l’état et d’écarter des mesures trop anciennes.</p><p class="example">Nous utilisons 10 minutes. Le repère dépend des dates observées, pas de 10 minutes d’attente sur l’horloge du Mac.</p>
+</article>
+<article class="definition" id="mot-checkpoint" data-definition="checkpoint" data-category="La fiabilité">
+  <h3>Checkpoint</h3><p class="meaning">La sauvegarde de la progression et de l’état d’un traitement Spark.</p><p class="example">On garde le même checkpoint pour reprendre la même expérience.</p>
+</article>
+<article class="definition" id="mot-doublon" data-definition="doublon" data-category="La fiabilité">
+  <h3>Doublon / dédoublonnage</h3><p class="meaning">Un doublon est une nouvelle livraison de la même mesure ; dédoublonner signifie ne la compter qu’une fois.</p><p class="example">Deux mesures qui ont la même puissance ne sont pas forcément des doublons.</p>
+</article>
+<article class="definition" id="mot-id-stable" data-definition="id-stable" data-category="La fiabilité">
+  <h3>Identifiant stable / SHA-256</h3><p class="meaning">Une empreinte calculée à partir de la source, du capteur et de la ligne, qui reste identique quand on renvoie cette mesure.</p><p class="example">Changer seulement l’heure d’envoi ne change pas son event_id.</p>
+</article>
+<article class="definition" id="mot-idempotence" data-definition="idempotence" data-category="La fiabilité">
+  <h3>Idempotence / upsert</h3><p class="meaning">Réécrire le même résultat avec la même clé laisse une seule ligne ; un upsert insère ou met à jour cette ligne.</p><p class="example">Rejouer l’écriture d’une fenêtre Cassandra ne crée pas une deuxième fenêtre.</p>
+</article>
+<article class="definition" id="mot-exactly-once" data-definition="exactly-once" data-category="La fiabilité">
+  <h3>Exactly-once</h3><p class="meaning">La garantie qu’un événement ne contribue qu’une fois au résultat, malgré les reprises.</p><p class="example">Notre but est de le démontrer dans les scénarios demandés ; un petit test réussi ne prouve pas toute la chaîne en toute situation.</p>
+</article>
+<article class="definition" id="mot-replication" data-definition="replication" data-category="La fiabilité">
+  <h3>Réplication / RF</h3><p class="meaning">Garder plusieurs copies d’une même donnée ; RF est le nombre de copies demandé.</p><p class="example">RF=2 demande deux copies. Cela ne remplace pas les tests de panne.</p>
+</article>
+<article class="definition" id="mot-consistency" data-definition="consistency" data-category="La fiabilité">
+  <h3>ONE / QUORUM</h3><p class="meaning">Le nombre de répliques qui doivent répondre pour accepter une opération Cassandra.</p><p class="example">Avec RF=2 : ONE exige une réponse ; QUORUM en exige deux. Le mode Mac utilise ONE avec un nœud actif.</p>
+</article>
+<article class="definition" id="mot-seuil" data-definition="seuil" data-category="Le calcul">
+  <h3>Seuil / alerte</h3><p class="meaning">Le seuil est la limite choisie ; une alerte signale qu’une moyenne dépasse cette limite avec assez de mesures.</p><p class="example">Le test utilise moyenne &gt; 2,5 kW et au moins 3 mesures. Ces valeurs restent à calibrer pour les vraies données.</p>
+</article>
+<article class="definition" id="mot-calibrage" data-definition="calibrage" data-category="Le calcul">
+  <h3>Calibrage</h3><p class="meaning">Choisir un réglage à partir d’une période de référence, puis le fixer avant l’évaluation.</p><p class="example">Il reste à justifier notre seuil sur une période réelle de consommation.</p>
+</article>
+<article class="definition" id="mot-latence" data-definition="latence" data-category="Les mesures">
+  <h3>Latence / p95</h3><p class="meaning">La latence est un délai ; le p95 est la valeur en dessous de laquelle se trouvent environ 95 % des délais observés.</p><p class="example">On mesure de l’émission actuelle jusqu’à l’accusé de réception de l’écriture Cassandra, avec au moins 100 observations pour le p95.</p>
+</article>
+<article class="definition" id="mot-debit" data-definition="debit" data-category="Les mesures">
+  <h3>Débit / benchmark</h3><p class="meaning">Le débit est le nombre d’événements traités par seconde ; un benchmark est une mesure faite avec un protocole comparable.</p><p class="example">Même machine et volume, répétitions, médiane et état du cache précisés.</p>
+</article>
+<article class="definition" id="mot-shuffle" data-definition="shuffle" data-category="Le calcul">
+  <h3>Shuffle</h3><p class="meaning">Le déplacement de données entre tâches Spark pour rassembler les lignes qui doivent être calculées ensemble.</p><p class="example">Le regroupement par capteur et fenêtre peut provoquer un shuffle.</p>
+</article>
+<article class="definition" id="mot-docker" data-definition="docker" data-category="Les commandes">
+  <h3>Docker / image / conteneur</h3><p class="meaning">L’image est le modèle d’un logiciel préparé ; le conteneur est son instance en cours d’exécution dans Docker.</p><p class="example">make image prépare le modèle. make smoke-dev lance les services et le test.</p>
+</article>
+<article class="definition" id="mot-compose" data-definition="compose" data-category="Les commandes">
+  <h3>Docker Compose</h3><p class="meaning">L’outil qui décrit et lance ensemble les services du projet.</p><p class="example">compose.yaml contient la configuration complète ; compose.dev.yaml ajuste les budgets mémoire.</p>
+</article>
+<article class="definition" id="mot-terminal" data-definition="terminal" data-category="Les commandes">
+  <h3>Terminal / commande / make</h3><p class="meaning">Le terminal exécute les commandes que vous tapez ; make lance les recettes écrites dans le Makefile.</p><p class="example">make test est un raccourci pour lancer les tests Python.</p>
+</article>
+<article class="definition" id="mot-venv" data-definition="venv" data-category="Les commandes">
+  <h3>Environnement virtuel / dépendance</h3><p class="meaning">Un environnement virtuel isole les bibliothèques Python du projet ; une dépendance est une bibliothèque nécessaire au programme.</p><p class="example">make setup les prépare dans le dossier .venv.</p>
+</article>
+<article class="definition" id="mot-json" data-definition="json" data-category="Les commandes">
+  <h3>JSON / rapport / log</h3><p class="meaning">JSON est un format de données lisible ; un rapport contient les résultats du test ; un log raconte ce que le programme fait.</p><p class="example">comparison.json indique mismatched_windows. Les lignes INFO du terminal sont des logs.</p>
+</article>
+<article class="definition" id="mot-run-id" data-definition="run-id" data-category="La fiabilité">
+  <h3>Run ID / contrat</h3><p class="meaning">Le Run ID nomme une expérience ; son contrat fixe les réglages qui déterminent ses résultats.</p><p class="example">Changer les règles ou les données nécessite une nouvelle expérience, pas l’effacement du checkpoint.</p>
+</article>
+<article class="definition" id="mot-oom" data-definition="oom" data-category="Les commandes">
+  <h3>RAM / OOM</h3><p class="meaning">La RAM est la mémoire de travail ; OOM signifie qu’un processus a manqué de mémoire et peut avoir été arrêté.</p><p class="example">Sur le Mac de 8 Go, on réduit les services actifs et on les arrête après le test.</p>
+</article>
+<article class="definition" id="mot-git" data-definition="git" data-category="Les commandes">
+  <h3>Git / GitHub / commit / CI</h3><p class="meaning">Git versionne le code ; GitHub héberge le dépôt ; un commit enregistre une version ; la CI lance des contrôles automatiques.</p><p class="example">Une CI verte confirme les contrôles configurés, pas les performances du cluster complet.</p>
+</article></div>
+</section>
+
+<section class="panel" id="oral" aria-labelledby="title-oral">
+  <h2 id="title-oral" tabindex="-1">Présenter simplement.<br>Répondre avec des preuves.</h2>
+  <p class="lead">Commencez par le besoin, suivez le trajet d’une mesure, puis montrez le test et ses limites.</p>
+  <blockquote class="speech">« Nous rejouons les mesures électriques d’un logement. Kafka les conserve, Spark les contrôle et calcule des moyennes sur cinq minutes. HDFS garde les fichiers et la progression. Cassandra permet de consulter l’historique. Nous vérifions les doublons, les retards et la reprise, puis nous comparons les résultats au batch. »</blockquote>
+  <h3 class="section-title">La démonstration, dans cet ordre</h3>
+  <ol><li>Montrer le trajet d’une mesure dans « Comprendre ».</li><li>Lancer <code>make smoke-dev</code> dans le Terminal.</li><li>Montrer les 5 mesures, les 9 fenêtres et l’écart égal à 0.</li><li>Expliquer le doublon et le rôle du checkpoint.</li><li>Dire ce qui a été testé sur ce Mac et ce qui reste à valider.</li></ol>
+  <p class="small">Ce guide prépare le parcours actuel. Il ne remplace pas les pannes en direct et les mesures exigées pour la soutenance finale.</p>
+  <h3 class="section-title">Trois personnes, trois responsabilités</h3>
+  <div class="roles"><div><h3>Vous · moteur et intégration</h3><p>Producteur, Kafka, Spark, checkpoints et fonctionnement d’ensemble.</p></div><div><h3>Membre 2 · qualité et validation</h3><p>Données, rejets, choix du seuil et comparaison batch.</p></div><div><h3>Membre 3 · base et fiabilité</h3><p>Cassandra, requêtes, pannes et mesures de performance.</p></div></div>
+  <p class="small">Répartition prévue. Ajoutez les noms et les contributions réellement réalisées avant la présentation.</p>
+  <h3 class="section-title">S’entraîner à répondre</h3>
+  <div class="practice"><h3 id="practice-question">Quel est votre objectif, exactement ?</h3><p id="practice-answer" hidden></p><div class="actions"><button type="button" class="primary" id="reveal-answer">Voir une réponse courte</button><button type="button" id="next-question">Question suivante</button></div><p class="small">Répondez d’abord à voix haute. Les questions ci-dessous couvrent les points principaux du sujet.</p></div>
+  <div class="questions"><details class="question"><summary>Quel est votre objectif, exactement ?</summary><p>Recevoir des mesures électriques, calculer des moyennes glissantes, garder l’historique et vérifier que les résultats restent justes malgré les doublons, les retards et les reprises.</p></details>
+<details class="question"><summary>Est-ce un vrai compteur connecté ?</summary><p>Non. Le producteur rejoue un fichier historique pour simuler l’arrivée des mesures. Le petit test utilise des données synthétiques ; l’évaluation finale doit utiliser les données UCI.</p></details>
+<details class="question"><summary>À quoi servent Kafka, Spark, HDFS et Cassandra ?</summary><p>Kafka conserve les messages ; Spark contrôle et calcule ; HDFS garde les fichiers et les checkpoints ; Cassandra sert les requêtes d’historique et de fenêtres.</p></details>
+<details class="question"><summary>Pourquoi cinq minutes, mais neuf fenêtres dans le test ?</summary><p>Une fenêtre dure cinq minutes et avance d’une minute. Les cinq mesures de 10:00 à 10:04 touchent neuf fenêtres, de 09:56 à 10:04. Certaines ne contiennent qu’une partie de ces mesures. La fenêtre [10:00, 10:05[ contient les cinq : moyenne 2 kW.</p></details>
+<details class="question"><summary>Pourquoi y a-t-il une alerte alors que la moyenne vaut 2 kW ?</summary><p>2 kW est la moyenne de la fenêtre [10:00, 10:05[. Celle qui commence à 10:02 contient 2, 2 et 4 kW : 8/3 ≈ 2,67 kW. Elle a trois mesures et dépasse 2,5 kW : c’est cette fenêtre qui déclenche l’alerte.</p></details>
+<details class="question"><summary>Le seuil de 2,5 kW vient-il du professeur ?</summary><p>Non. C’est une valeur illustrative du test, associée à un minimum de trois mesures. Le seuil réel doit être choisi sur une période de référence, justifié, puis fixé avant l’évaluation.</p></details>
+<details class="question"><summary>Un pic de consommation prouve-t-il une panne ?</summary><p>Non. Il indique une consommation élevée selon notre règle. Il ne permet pas, à lui seul, de diagnostiquer une panne électrique.</p></details>
+<details class="question"><summary>Comment reconnaissez-vous un doublon ?</summary><p>Grâce à un identifiant stable lié à la source, au capteur et à la ligne d’origine. Spark utilise l’identifiant et la date de mesure. Deux lignes différentes qui ont la même puissance restent deux mesures.</p></details>
+<details class="question"><summary>La watermark attend-elle dix minutes sur le Mac ?</summary><p>Non. Elle suit la progression des dates des événements observés. Nous utilisons un retard de dix minutes et comptons les événements écartés. Réordonner deux lignes dans le même micro-batch ne prouve pas le traitement d’un vrai retard.</p></details>
+<details class="question"><summary>Que se passe-t-il après un arrêt de Spark ?</summary><p>On reprend la même expérience avec ses checkpoints HDFS. Les positions de lecture et l’état sont restaurés. Un redémarrage ordinaire a été vérifié ; l’arrêt brutal pendant le traitement reste à démontrer en conditions finales.</p></details>
+<details class="question"><summary>Pourquoi les écritures Cassandra sont-elles idempotentes ?</summary><p>Une fenêtre conserve la même clé : expérience, capteur, jour et début de fenêtre. Réécrire son résultat met à jour cette ligne au lieu d’en ajouter une autre. Cette propriété seule ne prouve pas l’exactly-once de bout en bout.</p></details>
+<details class="question"><summary>Pourquoi séparer le calcul en trois traitements Spark ?</summary><p>Pour séparer l’audit des livraisons, le dédoublonnage et les fenêtres. Les fichiers Parquet dans HDFS relient ces étapes et permettent de vérifier ce qui a réellement été accepté.</p></details>
+<details class="question"><summary>Pourquoi HDFS et Cassandra ensemble ?</summary><p>HDFS conserve les fichiers pour le calcul, la comparaison et la reprise. Cassandra répond aux questions ciblées par capteur et par jour, sans relire tout le fichier.</p></details>
+<details class="question"><summary>Quelles requêtes votre service propose-t-il ?</summary><p>Les mesures d’une journée, les dernières fenêtres de cette journée et les fenêtres en alerte. Elles ciblent une partition capteur/jour/expérience, au lieu de parcourir toute la table.</p></details>
+<details class="question"><summary>Pourquoi comparer au batch sur les mêmes données ?</summary><p>Sinon, une différence peut venir du périmètre et non du calcul. Nous comparons les mêmes mesures acceptées, après vidage du flux, puis expliquons séparément les rejets, doublons et retards écartés.</p></details>
+<details class="question"><summary>Que mesure votre p95 ?</summary><p>Le délai entre l’émission actuelle du producteur et l’accusé de réception d’une écriture de mesure dans Cassandra. La date historique de 2007 ne sert pas de point de départ. Cinq mesures ne suffisent pas : il faut au moins 100 observations et expliquer l’échantillonnage.</p></details>
+<details class="question"><summary>Que se passe-t-il si un nœud Cassandra tombe ?</summary><p>Avec RF=2 et ONE, une écriture peut réussir si une réplique concernée répond. QUORUM exige deux réponses : avec un nœud indisponible, il n’est plus satisfait. Il faut montrer et mesurer le comportement réel, puis la reprise du nœud.</p></details>
+<details class="question"><summary>Tout fonctionne-t-il déjà avec deux workers et deux nœuds Cassandra ?</summary><p>Non. Tous les services ont démarré, mais le calcul complet a provoqué des arrêts par manque de mémoire. Le test Mac utilise un worker et un nœud Cassandra actifs pendant le calcul. Le professeur demande une validation du cluster complet, sur une équipe disposant d’un PC de 16 Go.</p></details>
+<details class="question"><summary>Qu’avez-vous réellement prouvé aujourd’hui ?</summary><p>Sur cinq mesures synthétiques : le passage réel par Kafka, Spark, HDFS et Cassandra ; le dédoublonnage ; neuf fenêtres ; trois requêtes ; zéro différence avec le batch ; et un redémarrage ordinaire. Pas encore 200 000 mesures, le p95 final ou les deux pannes en direct.</p></details>
+<details class="question"><summary>Faut-il de l’apprentissage automatique ou une grande application web ?</summary><p>Non pour le socle de ce sujet. Une règle d’alerte expliquée et un service de consultation suffisent. Le détecteur appris est une extension facultative.</p></details>
+<details class="question"><summary>Quel V du Big Data est le plus important ici ?</summary><p>La vélocité : les mesures arrivent progressivement et le résultat doit rester juste. La véracité compte aussi : valeurs invalides, doublons et retards doivent être traités et expliqués.</p></details>
+<details class="question"><summary>Pourquoi deux workers ne rendent-ils pas forcément ce Mac plus rapide ?</summary><p>Ils partagent le même processeur, la même RAM et le même disque. La coordination et le shuffle ont un coût. Le résultat doit être mesuré sur le même volume, avec répétitions, plutôt que promis.</p></details>
+<details class="question"><summary>Comment avez-vous réparti le travail à trois ?</summary><p>Le responsable pilote le moteur et l’intégration ; le deuxième membre prend la qualité, le calibrage et la validation batch ; le troisième prend Cassandra, les pannes et les mesures. Les noms et les contributions réelles doivent compléter cette répartition prévue.</p></details></div>
+  <details><summary>Quels fichiers montrer si le professeur demande le code ?</summary><p><code>source.py</code> : création et envoi des messages. <code>transforms.py</code> : contrôles, moyennes et alerte. <code>pipeline.py</code> : lecture, dédoublonnage et checkpoints. <code>cassandra_io.py</code> : tables, écritures et requêtes. <code>batch.py</code> : comparaison. <code>compose.dev.yaml</code> : réglages mémoire du Mac. Tous les fichiers Python sont dans <code>src/energy_streaming/</code>.</p></details>
+  <h3 class="section-title">Avant de présenter, je sais…</h3>
+  <div class="checklist"><label><input type="checkbox"> expliquer le rôle de chaque outil sans lire le code ;</label><label><input type="checkbox"> lancer le test et retrouver ses rapports ;</label><label><input type="checkbox"> expliquer les 5 mesures, les 9 fenêtres et l’alerte ;</label><label><input type="checkbox"> distinguer les résultats validés des validations restantes.</label></div>
+  <div class="note"><p><strong>Une limite expliquée vaut mieux qu’une promesse.</strong> Le petit test prouve ce qu’il a effectivement vérifié. Ne présentez pas le cluster complet, les 200 000 mesures ou l’exactly-once comme déjà démontrés.</p></div>
+</section>
+<footer class="page-footer"><span>Énergie · Guide pratique du moteur</span><span>Fonctionne hors ligne · Aucun service lancé depuis cette page</span></footer>
+<noscript><p>Les cinq parties restent lisibles sans JavaScript. Activez-le pour la navigation, la recherche, les définitions rapides et les boutons de copie.</p></noscript>
+</main>
+</div>
+<aside class="definition-popup" id="definition-popup" aria-labelledby="popup-title" hidden><button type="button" class="close" id="close-definition">Fermer</button><h2 id="popup-title"></h2><p id="popup-meaning"></p><p class="example" id="popup-example"></p></aside>
+<div class="sr-only" id="copy-status" role="status"></div>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const panels = [...document.querySelectorAll('.panel')];
+  const navLinks = [...document.querySelectorAll('[data-nav]')];
+  const popup = byId('definition-popup');
+  let definitionTrigger = null;
+  document.body.classList.add('js');
+
+  function showPanel(id, focus = false) {
+    const target = panels.find(panel => panel.id === id) || panels[0];
+    panels.forEach(panel => { panel.hidden = panel !== target; });
+    navLinks.forEach(link => {
+      if (link.dataset.nav === target.id) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    closeDefinition(false);
+    if (focus) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      target.querySelector('h1, h2').focus({ preventScroll: true });
+    }
+  }
+  navLinks.forEach(link => link.addEventListener('click', event => {
+    event.preventDefault();
+    location.hash = link.dataset.nav;
+  }));
+  document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => {
+    location.hash = button.dataset.go;
+  }));
+  window.addEventListener('hashchange', () => showPanel(location.hash.slice(1), true));
+  showPanel(location.hash.slice(1));
+
+  byId('print-guide').addEventListener('click', () => {
+    const closed = [...document.querySelectorAll('details:not([open])')];
+    closed.forEach(detail => { detail.open = true; });
+    const restore = () => closed.forEach(detail => { detail.open = false; });
+    window.addEventListener('afterprint', restore, { once: true });
+    window.print();
+  });
+  document.querySelectorAll('.copy').forEach(button => button.addEventListener('click', async () => {
+    const code = button.parentElement.querySelector('code');
+    const text = code.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = 'Sélectionné';
+      byId('copy-status').textContent = 'Copie automatique indisponible. Le texte est sélectionné : utilisez Cmd+C ou Ctrl+C.';
+      setTimeout(() => { button.textContent = 'Copier'; }, 2400);
+      return;
+    }
+    button.textContent = 'Copié';
+    byId('copy-status').textContent = 'Commande copiée.';
+    setTimeout(() => { button.textContent = 'Copier'; }, 1800);
+  }));
+
+  const flow = [
+    ['Le fichier', 'Il contient les dates et les puissances mesurées. Le test utilise cinq mesures fabriquées ; le rendu final utilisera la source UCI.'],
+    ['Le producteur', 'Notre programme lit une ligne, lui attribue un identifiant stable et l’envoie. Il peut aussi injecter un doublon ou un retard pour tester la chaîne.'],
+    ['Kafka', 'Il garde les messages dans un topic découpé en trois partitions, avec deux copies demandées. Spark peut les lire et les relire si nécessaire.'],
+    ['Spark', 'Il conserve les livraisons, contrôle les valeurs, enlève les doublons et calcule les fenêtres de cinq minutes. L’heure de la mesure détermine la fenêtre.'],
+    ['Cassandra', 'Elle stocke les mesures et les fenêtres avec des clés fixes. Réécrire la même fenêtre met à jour la même ligne.'],
+    ['La consultation', 'Nos trois requêtes lisent les mesures d’un jour, les dernières fenêtres et les fenêtres en alerte, pour un capteur et une expérience.']
+  ];
+  document.querySelectorAll('[data-flow]').forEach(button => button.addEventListener('click', () => {
+    document.querySelectorAll('[data-flow]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    const [title, text] = flow[Number(button.dataset.flow)];
+    byId('flow-title').textContent = title;
+    byId('flow-text').textContent = text;
+  }));
+
+  function closeDefinition(restoreFocus = true) {
+    popup.hidden = true;
+    if (definitionTrigger) {
+      definitionTrigger.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) definitionTrigger.focus();
+      definitionTrigger = null;
+    }
+  }
+  document.querySelectorAll('[data-term]').forEach(button => {
+    button.setAttribute('aria-controls', 'definition-popup');
+    button.setAttribute('aria-expanded', 'false');
+    button.addEventListener('click', () => {
+      const entry = byId('mot-' + button.dataset.term);
+      if (!entry) return;
+      const same = definitionTrigger === button && !popup.hidden;
+      closeDefinition(false);
+      if (same) return;
+      byId('popup-title').textContent = entry.querySelector('h3').textContent;
+      byId('popup-meaning').textContent = entry.querySelector('.meaning').textContent;
+      byId('popup-example').textContent = entry.querySelector('.example').textContent;
+      popup.hidden = false;
+      definitionTrigger = button;
+      button.setAttribute('aria-expanded', 'true');
+      byId('close-definition').focus();
+    });
+  });
+  byId('close-definition').addEventListener('click', () => closeDefinition());
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeDefinition(); });
+  document.addEventListener('click', event => {
+    if (!popup.hidden && !popup.contains(event.target) && !event.target.closest('[data-term]')) closeDefinition(false);
+  });
+
+  const fold = text => text.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const definitions = [...document.querySelectorAll('[data-definition]')];
+  function filterTerms() {
+    const query = fold(byId('term-search').value.trim());
+    const category = byId('term-category').value;
+    let count = 0;
+    definitions.forEach(entry => {
+      const show = fold(entry.textContent).includes(query) && (!category || entry.dataset.category === category);
+      entry.hidden = !show;
+      if (show) count++;
+    });
+    byId('term-count').textContent = count + (count === 1 ? ' définition' : ' définitions');
+    byId('no-terms').hidden = count !== 0;
+  }
+  byId('term-search').addEventListener('input', filterTerms);
+  byId('term-category').addEventListener('change', filterTerms);
+
+  const questions = [...document.querySelectorAll('.question')];
+  let questionIndex = 0;
+  function setQuestion() {
+    const question = questions[questionIndex];
+    byId('practice-question').textContent = question.querySelector('summary').textContent;
+    byId('practice-answer').textContent = question.querySelector('p').textContent;
+    byId('practice-answer').hidden = true;
+    byId('reveal-answer').hidden = false;
+  }
+  setQuestion();
+  byId('reveal-answer').addEventListener('click', () => {
+    byId('practice-answer').hidden = false;
+    byId('reveal-answer').hidden = true;
+  });
+  byId('next-question').addEventListener('click', () => {
+    questionIndex = (questionIndex + 1) % questions.length;
+    setQuestion();
+  });
+
+  byId('report-file').addEventListener('change', async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const result = byId('report-result');
+    result.hidden = false;
+    result.classList.remove('error');
+    result.textContent = 'Lecture du rapport…';
+    try {
+      if (file.size > 1024 * 1024) throw new Error('Choisissez le petit fichier comparison.json, de moins de 1 Mo.');
+      const report = JSON.parse(await file.text());
+      const fields = ['expected_windows', 'stored_windows', 'mismatched_windows'];
+      if (!report || !fields.every(field => Number.isInteger(report[field]) && report[field] >= 0)) {
+        throw new Error('Ce fichier ne contient pas les trois compteurs attendus. Choisissez comparison.json.');
+      }
+      const match = report.mismatched_windows === 0 && report.expected_windows === report.stored_windows && report.expected_windows > 0;
+      result.textContent = `${report.expected_windows} fenêtres attendues · ${report.stored_windows} stockées · ${report.mismatched_windows} différences. ` +
+        (match ? 'Les résultats correspondent pour le périmètre de ce rapport.' : 'Comparaison à vérifier : les résultats diffèrent ou le périmètre est vide.');
+      result.classList.toggle('error', !match);
+    } catch (error) {
+      result.classList.add('error');
+      result.textContent = error instanceof SyntaxError ? 'Ce fichier n’est pas un JSON valide. Choisissez le rapport comparison.json produit par le test.' : error.message;
+    }
+  });
+})();
+</script>
+</body>
+</html>

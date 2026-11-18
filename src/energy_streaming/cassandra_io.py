@@ -1,7 +1,6 @@
 """Query-driven Cassandra model. All writes use deterministic primary keys."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import time
 
 SCHEMA = [
@@ -77,11 +76,16 @@ def write_frame(frame, settings, kind):
     # Exactly one summary per configured partition: this collect never brings
     # measurement/window datasets back to the driver.
     summaries = frame.repartition(settings.partitions).rdd.mapPartitions(lambda rows: write_partition(rows, options, kind)).collect()
-    return {"rows_written": sum(s["rows_written"] for s in summaries), "ack_latencies_ms": [n for s in summaries for n in s["ack_latencies_ms"]], "latency_sampling": "first 100 successful measurement writes per partition per micro-batch", "consistency": settings.consistency}
+    return {
+        "rows_written": sum(summary["rows_written"] for summary in summaries),
+        "ack_latencies_ms": [latency for summary in summaries for latency in summary["ack_latencies_ms"]],
+        "latency_sampling": "first 100 successful measurement writes per partition per micro-batch",
+        "consistency": settings.consistency,
+    }
 
 
 def query(settings, sensor, day, kind="measurements", limit=10):
-    """Platform-independent service: reads one bounded daily partition, no filtering scan."""
+    """Read measurements, recent windows or alerts for one sensor/day."""
     from cassandra import ConsistencyLevel
     if kind == "recent" and not 1 <= limit <= 1000:
         raise ValueError("Limit must be 1..1000")

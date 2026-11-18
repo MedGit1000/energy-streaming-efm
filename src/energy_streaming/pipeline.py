@@ -1,13 +1,8 @@
-"""Three understandable queries, one stateful operation per query.
-
-Kafka -> audited deliveries -> deduplicated accepted Parquet -> window updates.
-The middle query also writes measurement history; the final query writes windows.
-"""
+"""Kafka audit, deduplicated measurements and window aggregation."""
 from __future__ import annotations
 
 from pathlib import Path
 import json
-import time
 
 from . import cassandra_io
 from .storage import ensure_contract, filesystem, publish_batch, write_json_atomic

@@ -1,4 +1,4 @@
-"""Thin command line; future presentation tools can reuse the underlying services."""
+"""Commands for setup, replay, queries and measurements."""
 from __future__ import annotations
 
 import argparse

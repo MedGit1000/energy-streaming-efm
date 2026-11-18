@@ -13,6 +13,10 @@ is claimed yet.
 
 Team: [three-person responsibilities and handoffs](docs/TEAM.md).
 
+**Guide pratique en français :** ouvrez [docs/guide.html](docs/guide.html) dans votre
+navigateur. Commandes à copier, résultats attendus, définitions et préparation de
+l’oral ; le document fonctionne hors ligne.
+
 ## Start here
 
 The current development Mac has **8 GB RAM**. We use staged startup and reduced
