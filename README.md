@@ -4,8 +4,9 @@ Core engine for ISMAGI CI3 AI subject 09: replay household electricity readings,
 compute five-minute sliding averages and explainable alerts with Spark, persist a
 queryable Cassandra history, and verify recovery against a batch reference.
 
-**Current status:** initial core implementation. Pure Python tests and real Spark
-component tests are separate from the full-cluster acceptance tests. Read
+**Current status:** working development core, including a passed real Kafka/Spark/
+HDFS/Cassandra check with reduced active node counts. See [build status and measured
+evidence](docs/STATUS.md). Read
 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) before treating any result as submission
 validation. No full-cluster benchmark, fault demonstration or end-to-end guarantee
 is claimed yet.
@@ -14,14 +15,11 @@ Team: [three-person responsibilities and handoffs](docs/TEAM.md).
 
 ## Start here
 
-The current development Mac has **8 GB RAM**. Subject 09 needs a **16 GB host**,
-about 8 GB allocated to Docker and 25 GB free disk. `make up` checks the host RAM
-and refuses to silently launch the complete stack on this Mac. You can still
-edit code, run basic tests and use one 2 GB Spark test container here.
-An experimental `compose.dev.yaml` keeps all node counts with lower memory budgets;
-use `make up-dev` only for the requested resource-limited experiment. The original
-professor specification still calls for 16 GB. Its results must be labelled as
-development evidence, not silently substituted for final acceptance.
+The current development Mac has **8 GB RAM**. We use staged startup and reduced
+parallelism here. The professor specifies a 16 GB host/about 8 GB for Docker for
+the final subject 09 topology; the standard configuration and its RAM guard remain
+available. The Mac development profile is described in
+[docs/DEVELOPMENT_MAC.md](docs/DEVELOPMENT_MAC.md).
 
 Requirements: Git, Docker Desktop, Python 3.12+ for host development. Spark/Java
 and Kafka/Cassandra clients are baked into the image; do not install Java 25 or
@@ -150,15 +148,31 @@ project's volumes, including recovery evidence.
 Official references: [UCI source](https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption),
 [Spark streaming guide](https://spark.apache.org/docs/4.3.0/streaming/apis-on-dataframes-and-datasets.html).
 
-## Development override on the 8 GB Mac
+## Development on this 8 GB Mac
 
-`make up-dev` uses `compose.dev.yaml`: three Kafka brokers, two Cassandra nodes,
-two one-core Spark workers, HDFS and a lightweight sleeping driver container.
-It disables the notebook process, not the Spark engine. Limits can cause OOM or
-slow startup; monitor `docker stats` and stop this project with `make stop-dev` if
-it is unstable. No unrelated containers should be stopped.
+```bash
+make image           # build once, rebuild after engine code changes
+make smoke-dev       # staged startup + small synthetic integration/validation
+make stop-dev        # release RAM, retain volumes and evidence
+```
 
-Commands after startup use `docker compose -f compose.yaml -f compose.dev.yaml`
-(or the already running services). Do not run standard `make up` on top of the
-override: it would recreate the services with the standard larger settings.
-The default `make up` remains the course-sized setup.
+The development startup first brings both Cassandra nodes up for schema setup.
+It then pauses the second replica and second Spark worker. Processing uses one
+active worker, consistency ONE, all three Kafka brokers and all three DataNodes.
+The notebook server is disabled. This is a reduced development run; it does not
+satisfy the final two-worker/two-active-replica acceptance requirement.
+
+`make smoke-dev` uses a fresh run/topic and the committed synthetic fixture,
+checks five unique readings from six deliveries, nine windows, the known 2 kW
+average, three real Cassandra query functions and batch comparison. Reports go
+under `reports/<run-id>/`. It leaves the development services running for inspection.
+
+`make up-dev` starts only this reduced environment. `make up-dev-full` attempts all
+configured nodes with reduced budgets, but an earlier complete processing attempt
+hit OOM limits on this Mac's ~3.82 GiB Docker VM. Do not use it as the routine start
+command. Watch `docker stats`; no global Docker settings are changed.
+
+Commands after startup can address the already-running services with
+`docker compose exec ...`. Do not run standard `make up` on top of the override:
+it would recreate services with larger budgets. A real source replay remains a
+separate experiment from the synthetic smoke check.

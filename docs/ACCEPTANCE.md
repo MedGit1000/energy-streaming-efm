@@ -1,7 +1,9 @@
 # Full-cluster acceptance: evidence still to collect
 
-These are planned acceptance checks, not already-passed results. The complete
-required cluster has not been run on this 8 GB development Mac. Use >=16 GB RAM.
+These are planned final acceptance checks, not already-passed results. A tiny
+reduced-topology integration passed on the 8 GB Mac; see STATUS.md and its evidence.
+The full required topology has not passed processing acceptance. The professor
+specifies a >=16 GB team host for subject 09.
 
 | Requirement | Procedure / retained evidence |
 |---|---|

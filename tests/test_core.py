@@ -60,3 +60,14 @@ def test_nearest_rank_percentile_and_minimum_sample_size(tmp_path):
     assert summarise(tmp_path)["measurement_ack_p95_ms"] is None
     (target / "1.json").write_text(json.dumps({"ack_latencies_ms": [99]}))
     assert summarise(tmp_path)["measurement_ack_p95_ms"] == 94
+
+
+def test_failed_download_never_promotes_partial_archive(tmp_path, monkeypatch):
+    from energy_streaming.source import acquire
+    import io
+    monkeypatch.setattr('energy_streaming.source.urllib.request.urlopen', lambda *a, **k: io.BytesIO(b'not a complete zip'))
+    with pytest.raises(ValueError, match='complete ZIP'):
+        acquire(tmp_path / 'raw', tmp_path / 'manifest.json')
+    assert not (tmp_path / 'raw/household_power_consumption.zip').exists()
+    assert not (tmp_path / 'raw/household_power_consumption.download').exists()
+    assert not (tmp_path / 'manifest.json').exists()

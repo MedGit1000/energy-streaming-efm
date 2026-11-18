@@ -23,15 +23,28 @@ WINDOW_COLUMNS = ["run_id", "sensor_id", "day", "window_start", "window_end", "s
 def connect(settings):
     from cassandra.cluster import Cluster
     cluster = Cluster(settings.cassandra_hosts.split(","))
-    return cluster, cluster.connect()
+    try:
+        return cluster, cluster.connect()
+    except Exception:
+        cluster.shutdown()
+        raise
 
 
 def initialise(settings):
     cluster, session = connect(settings)
     try:
-        session.execute(f"CREATE KEYSPACE IF NOT EXISTS {settings.keyspace} WITH replication = {{'class': 'SimpleStrategy', 'replication_factor': 2}}")
-        for statement in SCHEMA:
-            session.execute(statement.format(ks=settings.keyspace))
+        # Avoid unnecessary DDL on restart. Set up and verify the schema before
+        # testing ordinary writes with a replica deliberately unavailable.
+        keyspace = cluster.metadata.keyspaces.get(settings.keyspace)
+        if keyspace is None:
+            session.execute(f"CREATE KEYSPACE IF NOT EXISTS {settings.keyspace} WITH replication = {{'class': 'SimpleStrategy', 'replication_factor': 2}}", timeout=60)
+        replication = session.execute("SELECT replication FROM system_schema.keyspaces WHERE keyspace_name=%s", (settings.keyspace,)).one().replication
+        if not replication['class'].endswith('SimpleStrategy') or replication.get('replication_factor') != '2':
+            raise ValueError('Existing keyspace does not have the required SimpleStrategy RF=2')
+        existing = {row.table_name for row in session.execute("SELECT table_name FROM system_schema.tables WHERE keyspace_name=%s", (settings.keyspace,))}
+        for name, statement in zip(('measurements_by_day', 'windows_by_day'), SCHEMA):
+            if name not in existing:
+                session.execute(statement.format(ks=settings.keyspace), timeout=60)
     finally:
         cluster.shutdown()
 
@@ -70,13 +83,13 @@ def write_frame(frame, settings, kind):
 def query(settings, sensor, day, kind="measurements", limit=10):
     """Platform-independent service: reads one bounded daily partition, no filtering scan."""
     from cassandra import ConsistencyLevel
+    if kind == "recent" and not 1 <= limit <= 1000:
+        raise ValueError("Limit must be 1..1000")
     cluster, session = connect(settings)
     table = "measurements_by_day" if kind == "measurements" else "windows_by_day"
     cql = f"SELECT * FROM {settings.keyspace}.{table} WHERE run_id = ? AND sensor_id = ? AND day = ?"
     values = [settings.run_id, sensor, day]
     if kind == "recent":
-        if not 1 <= limit <= 1000:
-            raise ValueError("Limit must be 1..1000")
         cql += " LIMIT ?"
         values.append(limit)
     try:

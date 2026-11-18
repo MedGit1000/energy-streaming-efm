@@ -8,11 +8,13 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--drain-and-exit", action="store_true", help="Snapshot replay already in Kafka; process all available stages and stop")
 args = parser.parse_args()
 settings = Settings.from_env()
-spark = session(settings)
+# Finish schema setup before reserving executor memory on a small development host.
 cassandra_io.initialise(settings)
-pipeline = start(spark, settings)
+spark = session(settings)
+pipeline = None
 try:
-    if args.drain_and_exit:
+    pipeline = start(spark, settings)
+    if pipeline is not None and args.drain_and_exit:
         pipeline.drain()
     else:
         pipeline.await_termination()

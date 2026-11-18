@@ -1,4 +1,4 @@
-# Adapted from the supplied EFM cluster; see docs/PROVENANCE.md.
+# Course-derived services; see docs/PROVENANCE.md.
 name: energy-streaming-efm
 networks:
   projet: {}
@@ -30,6 +30,7 @@ services:
     - hdfs-datanode2:/v/dn2
     - hdfs-datanode3:/v/dn3
     restart: 'no'
+    platform: linux/amd64
   namenode:
     image: apache/hadoop:3.5.0
     env_file: ./infra/hadoop.env
@@ -52,6 +53,7 @@ services:
     - hdfs-namenode:/tmp/hadoop-hadoop
     - ./data/raw:/donnees:ro
     mem_limit: 768m
+    platform: linux/amd64
   datanode1:
     image: apache/hadoop:3.5.0
     env_file: ./infra/hadoop.env
@@ -66,6 +68,7 @@ services:
     hostname: datanode1
     volumes:
     - hdfs-datanode1:/tmp/hadoop-hadoop
+    platform: linux/amd64
   datanode2:
     image: apache/hadoop:3.5.0
     env_file: ./infra/hadoop.env
@@ -77,6 +80,7 @@ services:
     hostname: datanode2
     volumes:
     - hdfs-datanode2:/tmp/hadoop-hadoop
+    platform: linux/amd64
   datanode3:
     image: apache/hadoop:3.5.0
     env_file: ./infra/hadoop.env
@@ -88,6 +92,7 @@ services:
     hostname: datanode3
     volumes:
     - hdfs-datanode3:/tmp/hadoop-hadoop
+    platform: linux/amd64
   spark-master:
     image: energy-streaming-efm/engine:0.1.0
     build:
@@ -266,6 +271,9 @@ services:
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka1:9092
     volumes:
     - kafka1-data:/tmp/kraft-combined-logs
+    depends_on:
+      kafka-permissions:
+        condition: service_completed_successfully
   kafka2:
     image: apache/kafka:4.1.0
     networks: *id011
@@ -292,6 +300,9 @@ services:
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka2:9092
     volumes:
     - kafka2-data:/tmp/kraft-combined-logs
+    depends_on:
+      kafka-permissions:
+        condition: service_completed_successfully
   kafka3:
     image: apache/kafka:4.1.0
     networks: *id011
@@ -318,3 +329,19 @@ services:
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka3:9092
     volumes:
     - kafka3-data:/tmp/kraft-combined-logs
+    depends_on:
+      kafka-permissions:
+        condition: service_completed_successfully
+  kafka-permissions:
+    image: apache/kafka:4.1.0
+    user: root
+    entrypoint:
+    - /bin/bash
+    - -c
+    - chown -R 1000:1000 /v/kafka1 /v/kafka2 /v/kafka3
+    volumes:
+    - kafka1-data:/v/kafka1
+    - kafka2-data:/v/kafka2
+    - kafka3-data:/v/kafka3
+    restart: 'no'
+    mem_limit: 128m

@@ -37,7 +37,7 @@ def doctor():
         if result.returncode == 0:
             checks["docker_ram_gib"] = round(int(result.stdout.strip()) / 1024**3, 1)
     checks["full_cluster_ram_requirement_met"] = memory is not None and memory >= 15 * 1024**3
-    checks["note"] = "Subject 09 requires a 16 GB host. The 8 GB Mac may develop/test the engine, not validate the full submission cluster."
+    checks["note"] = "Subject 09 requires a 16 GB host. The 8 GB Mac uses a constrained development profile; final workloads need measured validation."
     return checks
 
 
@@ -45,6 +45,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="energy", description="Household energy project core")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor")
+    sub.add_parser("init-topic")
     download = sub.add_parser("download")
     download.add_argument("--directory", default="data/raw")
     download.add_argument("--manifest", default="data/manifests/uci.json")
@@ -73,6 +74,9 @@ def main(argv=None):
     settings = Settings.from_env()
     if args.command == "doctor":
         emit(doctor())
+    elif args.command == "init-topic":
+        from .kafka_admin import ensure_topic
+        emit(ensure_topic(settings))
     elif args.command == "download":
         from .source import acquire
         emit(acquire(args.directory, args.manifest))

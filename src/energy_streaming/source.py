@@ -25,16 +25,27 @@ def sha256_file(path):
     return digest.hexdigest()
 
 
-def acquire(destination, manifest_path):
+def acquire(destination, manifest_path, max_seconds=120):
     destination, manifest_path = Path(destination), Path(manifest_path)
     destination.mkdir(parents=True, exist_ok=True)
     archive = destination / "household_power_consumption.zip"
     target = destination / MEMBER
+    if archive.exists() and not zipfile.is_zipfile(archive):
+        raise ValueError("Cached source archive is incomplete; remove that invalid archive and retry acquisition")
     if not archive.exists():
         partial = archive.with_suffix(".download")
         try:
-            with urllib.request.urlopen(UCI_URL, timeout=120) as response, open(partial, "wb") as out:
-                shutil.copyfileobj(response, out)
+            deadline = time.monotonic() + max_seconds
+            with urllib.request.urlopen(UCI_URL, timeout=min(max_seconds, 30)) as response, open(partial, "wb") as out:
+                while True:
+                    if time.monotonic() > deadline:
+                        raise TimeoutError("UCI transfer exceeded its time budget; retry on a faster connection")
+                    block = response.read(65536)
+                    if not block:
+                        break
+                    out.write(block)
+            if not zipfile.is_zipfile(partial):
+                raise ValueError("UCI response was not a complete ZIP archive")
             partial.replace(archive)
         finally:
             partial.unlink(missing_ok=True)

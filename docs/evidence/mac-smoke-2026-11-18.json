@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-18",
+  "run_id": "smoke-mac",
+  "input": "authored synthetic five-reading fixture; two six-delivery replays",
+  "source_sha256": "0b175dc8606e0614a220b8f52f3d6da6365ec1d9f06806697e76c6af8e33fbb7",
+  "host": {
+    "physical_ram_gib": 8,
+    "architecture": "arm64",
+    "docker_usable_gib_approx": 3.82
+  },
+  "processing_topology": {
+    "kafka_brokers": 3,
+    "topic_partitions": 3,
+    "kafka_rf": 2,
+    "hdfs_datanodes": 3,
+    "active_spark_workers": 1,
+    "configured_spark_workers": 2,
+    "active_cassandra_nodes": 1,
+    "configured_cassandra_nodes": 2,
+    "cassandra_rf": 2,
+    "write_consistency": "ONE"
+  },
+  "quality": {
+    "delivered_messages": 12,
+    "accepted_unique": 5,
+    "valid_unique_not_accepted": 0,
+    "note": "Run after draining/stopping ingestion; inspect progress metrics to distinguish late drops from still-pending data"
+  },
+  "comparison": {
+    "expected_windows": 9,
+    "stored_windows": 9,
+    "mismatched_windows": 0,
+    "tolerance": 1e-09,
+    "scope": "same accepted records after draining; snapshot, not a claim that all windows are final"
+  },
+  "fixture_queries": {
+    "fixture": "synthetic",
+    "measurements": 5,
+    "windows": 9,
+    "alerts": 1,
+    "whole_window_mean_kw": 2.0,
+    "active_spark_workers": 1,
+    "active_cassandra_nodes": 1,
+    "scope": "development integration; not full course topology or throughput acceptance"
+  },
+  "duplicates_dropped": 7,
+  "ordinary_checkpoint_restart": {
+    "exit_code": 0,
+    "new_input": false,
+    "result_counts_unchanged": true
+  },
+  "limits": [
+    "Full topology reached idle readiness but failed under computation with Cassandra OOM exits.",
+    "This is not the required live crash-recovery experiment.",
+    "Five readings cannot establish p95 or throughput.",
+    "Original UCI download failed on this connection; real data not used.",
+    "No 10k/200k or full topology acceptance claim."
+  ]
+}

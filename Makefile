@@ -5,7 +5,7 @@ BASE_IMAGE := quay.io/jupyter/pyspark-notebook@sha256:aa260fd372d1eb5cc23ba3716a
 
 .PHONY: help setup doctor test test-spark image up stop status topic upload prepare stream snapshot replay batch compare metrics query
 help:
-	@echo 'setup doctor test test-spark image up stop status topic upload prepare stream snapshot replay batch compare metrics query'
+	@echo 'setup doctor test test-spark image up up-dev smoke-dev stop stop-dev status topic upload prepare stream snapshot replay batch compare validate metrics query'
 setup:
 	@test -f .env || cp .env.example .env
 	python3.12 -m venv .venv
@@ -35,7 +35,7 @@ status:
 	$(COMPOSE) ps
 
 topic:
-	$(COMPOSE) exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka1:9092 --create --if-not-exists --topic "$$(sed -n 's/^ENERGY_TOPIC=//p' .env)" --partitions 3 --replication-factor 2
+	$(COMPOSE) exec jupyter python -m energy_streaming.cli init-topic
 
 upload:
 	$(COMPOSE) exec namenode hdfs dfs -mkdir -p /energy/raw
@@ -53,14 +53,20 @@ batch:
 	$(COMPOSE) exec jupyter spark-submit /workspace/jobs/batch.py
 compare:
 	$(COMPOSE) exec jupyter spark-submit /workspace/jobs/compare.py
+validate:
+	$(COMPOSE) exec jupyter spark-submit /workspace/jobs/validate.py
 metrics:
 	$(COMPOSE) exec jupyter python -m energy_streaming.cli metrics
 query:
 	$(COMPOSE) exec jupyter python -m energy_streaming.cli query recent --day 2006-12-16
 
-.PHONY: up-dev stop-dev status-dev
+.PHONY: up-dev up-dev-full stop-dev status-dev smoke-dev validate
 up-dev:
+	bash scripts/dev-up.sh
+up-dev-full:
 	$(COMPOSE) -f compose.yaml -f compose.dev.yaml up -d
+smoke-dev: up-dev
+	bash scripts/smoke-dev.sh
 stop-dev:
 	$(COMPOSE) -f compose.yaml -f compose.dev.yaml stop
 status-dev:
