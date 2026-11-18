@@ -1,0 +1,320 @@
+# Adapted from the supplied EFM cluster; see docs/PROVENANCE.md.
+name: energy-streaming-efm
+networks:
+  projet: {}
+volumes:
+  hdfs-namenode: {}
+  hdfs-datanode1: {}
+  hdfs-datanode2: {}
+  hdfs-datanode3: {}
+  kafka1-data: {}
+  kafka2-data: {}
+  kafka3-data: {}
+  cassandra1-data: {}
+  cassandra2-data: {}
+services:
+  hdfs-droits:
+    image: apache/hadoop:3.5.0
+    user: root
+    entrypoint:
+    - chown
+    - -R
+    - hadoop:users
+    - /v/nn
+    - /v/dn1
+    - /v/dn2
+    - /v/dn3
+    volumes:
+    - hdfs-namenode:/v/nn
+    - hdfs-datanode1:/v/dn1
+    - hdfs-datanode2:/v/dn2
+    - hdfs-datanode3:/v/dn3
+    restart: 'no'
+  namenode:
+    image: apache/hadoop:3.5.0
+    env_file: ./infra/hadoop.env
+    networks: &id001
+    - projet
+    depends_on: &id002
+      hdfs-droits:
+        condition: service_completed_successfully
+    hostname: namenode
+    command:
+    - hdfs
+    - namenode
+    environment:
+      ENSURE_NAMENODE_DIR: /tmp/hadoop-hadoop/dfs/name
+      ENSURE_NAMENODE_CLUSTERID: projet-efm
+      HDFS_NAMENODE_OPTS: -Xmx384m
+    ports:
+    - 127.0.0.1:9870:9870
+    volumes:
+    - hdfs-namenode:/tmp/hadoop-hadoop
+    - ./data/raw:/donnees:ro
+    mem_limit: 768m
+  datanode1:
+    image: apache/hadoop:3.5.0
+    env_file: ./infra/hadoop.env
+    networks: *id001
+    depends_on: *id002
+    command: &id003
+    - hdfs
+    - datanode
+    environment: &id004
+      HDFS_DATANODE_OPTS: -Xmx256m
+    mem_limit: 640m
+    hostname: datanode1
+    volumes:
+    - hdfs-datanode1:/tmp/hadoop-hadoop
+  datanode2:
+    image: apache/hadoop:3.5.0
+    env_file: ./infra/hadoop.env
+    networks: *id001
+    depends_on: *id002
+    command: *id003
+    environment: *id004
+    mem_limit: 640m
+    hostname: datanode2
+    volumes:
+    - hdfs-datanode2:/tmp/hadoop-hadoop
+  datanode3:
+    image: apache/hadoop:3.5.0
+    env_file: ./infra/hadoop.env
+    networks: *id001
+    depends_on: *id002
+    command: *id003
+    environment: *id004
+    mem_limit: 640m
+    hostname: datanode3
+    volumes:
+    - hdfs-datanode3:/tmp/hadoop-hadoop
+  spark-master:
+    image: energy-streaming-efm/engine:0.1.0
+    build:
+      context: .
+      dockerfile: infra/spark/Dockerfile
+    networks: &id005
+    - projet
+    hostname: spark-master
+    command:
+    - /usr/local/spark/bin/spark-class
+    - org.apache.spark.deploy.master.Master
+    - --host
+    - spark-master
+    environment:
+      SPARK_DAEMON_MEMORY: 256m
+      PYTHONPATH: /opt/energy/src
+    ports:
+    - 127.0.0.1:8080:8080
+    mem_limit: 512m
+    healthcheck:
+      disable: true
+    volumes:
+    - ./jobs:/workspace/jobs:ro
+    - ./reports:/workspace/reports
+    - ./data:/workspace/data:ro
+    - ./tests:/workspace/tests:ro
+    env_file: .env
+  spark-worker1:
+    image: energy-streaming-efm/engine:0.1.0
+    build:
+      context: .
+      dockerfile: infra/spark/Dockerfile
+    networks: *id005
+    environment: &id006
+      SPARK_DAEMON_MEMORY: 256m
+      PYTHONPATH: /opt/energy/src
+    mem_limit: 1536m
+    depends_on: &id007
+    - spark-master
+    healthcheck: &id008
+      disable: true
+    hostname: spark-worker1
+    command:
+    - /usr/local/spark/bin/spark-class
+    - org.apache.spark.deploy.worker.Worker
+    - spark://spark-master:7077
+    - --cores
+    - '2'
+    - --memory
+    - 1g
+    - --work-dir
+    - /tmp/spark-work
+    ports:
+    - 127.0.0.1:8081:8081
+    volumes:
+    - ./jobs:/workspace/jobs:ro
+    - ./reports:/workspace/reports
+    - ./data:/workspace/data:ro
+    - ./tests:/workspace/tests:ro
+    env_file: .env
+  spark-worker2:
+    image: energy-streaming-efm/engine:0.1.0
+    build:
+      context: .
+      dockerfile: infra/spark/Dockerfile
+    networks: *id005
+    environment: *id006
+    mem_limit: 1536m
+    depends_on: *id007
+    healthcheck: *id008
+    hostname: spark-worker2
+    command:
+    - /usr/local/spark/bin/spark-class
+    - org.apache.spark.deploy.worker.Worker
+    - spark://spark-master:7077
+    - --cores
+    - '2'
+    - --memory
+    - 1g
+    - --work-dir
+    - /tmp/spark-work
+    ports:
+    - 127.0.0.1:8082:8081
+    volumes:
+    - ./jobs:/workspace/jobs:ro
+    - ./reports:/workspace/reports
+    - ./data:/workspace/data:ro
+    - ./tests:/workspace/tests:ro
+    env_file: .env
+  jupyter:
+    image: energy-streaming-efm/engine:0.1.0
+    build:
+      context: .
+      dockerfile: infra/spark/Dockerfile
+    networks: *id005
+    hostname: jupyter
+    command:
+    - start-notebook.py
+    - --IdentityProvider.token=
+    - --ServerApp.root_dir=/workspace
+    ports:
+    - 127.0.0.1:8888:8888
+    - 127.0.0.1:4040:4040
+    volumes:
+    - ./jobs:/workspace/jobs:ro
+    - ./reports:/workspace/reports
+    - ./data:/workspace/data:ro
+    - ./tests:/workspace/tests:ro
+    mem_limit: 2g
+    depends_on:
+    - spark-master
+    env_file: .env
+    environment:
+      PYTHONPATH: /opt/energy/src
+  cassandra1:
+    image: cassandra:5.0
+    networks: &id009
+    - projet
+    mem_limit: 1536m
+    healthcheck: &id010
+      test:
+      - CMD-SHELL
+      - cqlsh -e 'SELECT release_version FROM system.local' >/dev/null 2>&1
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 40s
+    hostname: cassandra1
+    environment:
+      CASSANDRA_CLUSTER_NAME: energy-efm
+      CASSANDRA_SEEDS: cassandra1
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 100M
+    volumes:
+    - cassandra1-data:/var/lib/cassandra
+  cassandra2:
+    image: cassandra:5.0
+    networks: *id009
+    mem_limit: 1536m
+    healthcheck: *id010
+    hostname: cassandra2
+    environment:
+      CASSANDRA_CLUSTER_NAME: energy-efm
+      CASSANDRA_SEEDS: cassandra1
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 100M
+    depends_on:
+      cassandra1:
+        condition: service_healthy
+    volumes:
+    - cassandra2-data:/var/lib/cassandra
+  kafka1:
+    image: apache/kafka:4.1.0
+    networks: &id011
+    - projet
+    mem_limit: 768m
+    hostname: kafka1
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 2
+      KAFKA_MIN_INSYNC_REPLICAS: 1
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 2
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 2
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+      KAFKA_HEAP_OPTS: -Xmx384m -Xms384m
+      KAFKA_NODE_ID: 1
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka1:9092
+    volumes:
+    - kafka1-data:/tmp/kraft-combined-logs
+  kafka2:
+    image: apache/kafka:4.1.0
+    networks: *id011
+    mem_limit: 768m
+    hostname: kafka2
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 2
+      KAFKA_MIN_INSYNC_REPLICAS: 1
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 2
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 2
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+      KAFKA_HEAP_OPTS: -Xmx384m -Xms384m
+      KAFKA_NODE_ID: 2
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka2:9092
+    volumes:
+    - kafka2-data:/tmp/kraft-combined-logs
+  kafka3:
+    image: apache/kafka:4.1.0
+    networks: *id011
+    mem_limit: 768m
+    hostname: kafka3
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 2
+      KAFKA_MIN_INSYNC_REPLICAS: 1
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 2
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 2
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+      KAFKA_HEAP_OPTS: -Xmx384m -Xms384m
+      KAFKA_NODE_ID: 3
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka3:9092
+    volumes:
+    - kafka3-data:/tmp/kraft-combined-logs

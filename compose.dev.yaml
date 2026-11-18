@@ -1,0 +1,60 @@
+# Experimental memory-constrained development override, requested for the 8 GB Mac.
+# Keeps all required node counts; this is not a replacement for final acceptance.
+services:
+  namenode:
+    environment:
+      HDFS_NAMENODE_OPTS: '-Xmx192m'
+    mem_limit: 384m
+  datanode1:
+    environment:
+      HDFS_DATANODE_OPTS: '-Xmx96m'
+    mem_limit: 256m
+  datanode2:
+    environment:
+      HDFS_DATANODE_OPTS: '-Xmx96m'
+    mem_limit: 256m
+  datanode3:
+    environment:
+      HDFS_DATANODE_OPTS: '-Xmx96m'
+    mem_limit: 256m
+  spark-master:
+    environment:
+      SPARK_DAEMON_MEMORY: 128m
+    mem_limit: 256m
+  spark-worker1:
+    environment:
+      SPARK_DAEMON_MEMORY: 128m
+    mem_limit: 768m
+    command: [/usr/local/spark/bin/spark-class, org.apache.spark.deploy.worker.Worker, 'spark://spark-master:7077', --cores, '1', --memory, 512m, --work-dir, /tmp/spark-work]
+  spark-worker2:
+    environment:
+      SPARK_DAEMON_MEMORY: 128m
+    mem_limit: 768m
+    command: [/usr/local/spark/bin/spark-class, org.apache.spark.deploy.worker.Worker, 'spark://spark-master:7077', --cores, '1', --memory, 512m, --work-dir, /tmp/spark-work]
+  jupyter:
+    command: [sleep, infinity]
+    mem_limit: 1g
+    volumes:
+      - ./infra/spark/spark-dev.conf:/usr/local/spark/conf/spark-defaults.conf:ro
+  kafka1:
+    environment:
+      KAFKA_HEAP_OPTS: '-Xmx128m -Xms128m'
+    mem_limit: 320m
+  kafka2:
+    environment:
+      KAFKA_HEAP_OPTS: '-Xmx128m -Xms128m'
+    mem_limit: 320m
+  kafka3:
+    environment:
+      KAFKA_HEAP_OPTS: '-Xmx128m -Xms128m'
+    mem_limit: 320m
+  cassandra1:
+    environment:
+      MAX_HEAP_SIZE: 256M
+      HEAP_NEWSIZE: 64M
+    mem_limit: 768m
+  cassandra2:
+    environment:
+      MAX_HEAP_SIZE: 256M
+      HEAP_NEWSIZE: 64M
+    mem_limit: 768m

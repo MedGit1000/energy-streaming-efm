@@ -1,0 +1,6 @@
+Date;Time;Global_active_power;Global_reactive_power;Voltage;Global_intensity;Sub_metering_1;Sub_metering_2;Sub_metering_3
+01/01/2007;10:00:00;1;0.1;240;4;0;0;0
+01/01/2007;10:01:00;1;0.1;240;4;0;0;0
+01/01/2007;10:02:00;2;0.1;240;8;0;0;0
+01/01/2007;10:03:00;2;0.1;240;8;0;0;0
+01/01/2007;10:04:00;4;0.1;240;16;0;0;0
