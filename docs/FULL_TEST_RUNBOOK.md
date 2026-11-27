@@ -69,7 +69,7 @@ d'une phase, même après Ctrl+C, le script redémarre `cassandra2` et `spark-wo
 | `cassandra` | 25 min | **Panne 2 : cassandra2 arrêté**, écritures et lectures à ONE puis à QUORUM, retour du nœud |
 | `workers` | 25 min | **1 puis 2 workers**, 3 essais chacun, **médiane** |
 | `nosql` | 2 min | `nodetool status`, `nodetool getendpoints`, avant / après sur Cassandra |
-| `export` | 1 min | L'archive à renvoyer (section 4) |
+| `export` | 1 min | L'archive à renvoyer (section 5, toujours en dernier) |
 
 Pendant la campagne, ne rien lancer d'autre sur le cluster (une seule application Spark à la fois).
 
@@ -81,7 +81,22 @@ Pendant la campagne, ne rien lancer d'autre sur le cluster (une seule applicatio
 Enregistrer les deux captures en PNG dans `reports/<campagne>/`
 (`explorer.exe "$(wslpath -w reports)"` ouvre ce dossier dans Windows).
 
-## 4. Ce qu'il faut renvoyer
+## 4. Dépannage
+
+| Symptôme | Correction |
+|---|---|
+| `$'\r': command not found` ou `ARRÊT : fins de ligne Windows (CRLF)` | Le dépôt a été cloné depuis Windows. Recloner depuis Ubuntu (section 1, étape 2). |
+| `port is already allocated` (8080, 8888, 9870...) | Une autre pile tourne. `docker ps`, l'arrêter, puis `make campagne PHASE=cluster`. |
+| `Topologie ... attendu 2 3 2 3` qui dure | Cassandra démarre ses deux nœuds l'un après l'autre (environ 2 min 30, le script attend 10 min). Sinon `docker compose restart cassandra2`. |
+| Application Spark en `WAITING`, ou `une application Spark occupe encore les 4 cœurs` | `docker compose exec jupyter pkill -f spark-submit`, puis relancer la phase. |
+| Conteneur `Exited (137)`, Windows qui rame | Mémoire trop juste : fermer navigateur et IDE, relancer la phase. |
+| `ARRÊT : Docker ne répond pas` | Démarrer Docker Desktop, *Settings → Resources → WSL Integration* : Ubuntu activé. |
+| Téléchargement UCI très lent | Copier le fichier `household_power_consumption.txt` dans `data/raw/` avant `make campagne`. |
+
+## 5. Pour finir : exporter et renvoyer les résultats
+
+Toujours la dernière étape, même si une phase a échoué (la campagne complète la lance déjà
+en dernier ; la refaire après avoir ajouté les captures ne coûte qu'une minute) :
 
 ```bash
 make campagne PHASE=export
@@ -102,15 +117,3 @@ make dashboard        # http://127.0.0.1:8090 liste les runs de la campagne
 
 La démonstration de soutenance (2 min, avec une panne) a son propre script :
 [DEMO_SOUTENANCE.md](DEMO_SOUTENANCE.md).
-
-## 5. Dépannage
-
-| Symptôme | Correction |
-|---|---|
-| `$'\r': command not found` ou `ARRÊT : fins de ligne Windows (CRLF)` | Le dépôt a été cloné depuis Windows. Recloner depuis Ubuntu (section 1, étape 2). |
-| `port is already allocated` (8080, 8888, 9870...) | Une autre pile tourne. `docker ps`, l'arrêter, puis `make campagne PHASE=cluster`. |
-| `Topologie ... attendu 2 3 2 3` qui dure | Cassandra démarre ses deux nœuds l'un après l'autre (environ 2 min 30, le script attend 10 min). Sinon `docker compose restart cassandra2`. |
-| Application Spark en `WAITING`, ou `une application Spark occupe encore les 4 cœurs` | `docker compose exec jupyter pkill -f spark-submit`, puis relancer la phase. |
-| Conteneur `Exited (137)`, Windows qui rame | Mémoire trop juste : fermer navigateur et IDE, relancer la phase. |
-| `ARRÊT : Docker ne répond pas` | Démarrer Docker Desktop, *Settings → Resources → WSL Integration* : Ubuntu activé. |
-| Téléchargement UCI très lent | Copier le fichier `household_power_consumption.txt` dans `data/raw/` avant `make campagne`. |
