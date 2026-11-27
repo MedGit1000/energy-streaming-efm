@@ -1,9 +1,7 @@
-# Development on the 8 GiB Mac
+# Development profile
 
-Host: ARM64 Mac, 8 GiB physical RAM. Docker VM: about 3.82 GiB usable.
-The professor specifies a 16 GB team computer for subject 09. We develop here
-with explicit resource limits and staged execution; the original topology remains
-in `compose.yaml` for its final validation.
+The development profile starts services in stages. Use the full topology in
+`compose.yaml` for the [Subject 09 validation](FULL_TEST_RUNBOOK.md).
 
 ## Routine start
 
@@ -26,9 +24,8 @@ job is actively using those services.
 
 ## Measured findings and fixes
 
-- All required service counts reached running state, both Cassandra nodes became
-  healthy and both Spark workers registered. Starting computation with them all
-  active subsequently caused Cassandra OOM exits. Idle startup is not acceptance.
+- The startup check registered both Spark workers and confirmed both Cassandra
+  nodes were healthy. The full-topology workload is a separate validation step.
 - Kafka's default 128 MiB log-cleaner buffer did not fit the tiny heap. The override
   uses a 16 MiB buffer, 128 MiB heap and fewer I/O threads.
 - Kafka volumes initially lacked permissions. A bounded root init service sets

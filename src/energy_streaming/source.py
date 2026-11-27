@@ -1,4 +1,18 @@
-"""Acquisition and replay envelopes; dataset transformations belong to Spark."""
+"""Télécharger la source UCI, puis la rejouer dans Kafka à débit réglable.
+
+Chaque ligne devient un message JSON, avec trois champs ajoutés :
+- event_id : un identifiant stable (empreinte du fichier, capteur, numéro de ligne),
+  pour repérer les doublons, y compris ceux d'un producteur relancé ;
+- emitted_at_ms : l'instant d'émission en millisecondes, pour mesurer le délai de
+  bout en bout depuis le producteur, pas depuis la date historique de la mesure ;
+- injection : none, duplicate, delayed ou labelled_spike, pour les expériences.
+
+Les horodatages d'origine ne sont jamais modifiés. Les transformations du jeu de
+données restent dans Spark : ici, on ne fait que lire le fichier ligne à ligne.
+
+    python -m energy_streaming.cli replay --file /workspace/data/raw/household_power_consumption.txt \\
+        --count 10000 --rate 100 --duplicate-every 50 --delay-every 40 --delay-rows 64
+"""
 from __future__ import annotations
 
 import csv
@@ -15,6 +29,7 @@ UCI_URL = "https://archive.ics.uci.edu/static/public/235/individual+household+el
 UCI_PAGE = "https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption"
 MEMBER = "household_power_consumption.txt"
 COLUMNS = ["Date", "Time", "Global_active_power", "Global_reactive_power", "Voltage", "Global_intensity", "Sub_metering_1", "Sub_metering_2", "Sub_metering_3"]
+SOURCE_TIMESTAMP_FORMAT = "d/M/yyyy HH:mm:ss"
 
 
 def sha256_file(path):
@@ -26,6 +41,7 @@ def sha256_file(path):
 
 
 def acquire(destination, manifest_path, max_seconds=120):
+    """Télécharger l'archive UCI et écrire son manifeste (source, licence, SHA-256)."""
     destination, manifest_path = Path(destination), Path(manifest_path)
     destination.mkdir(parents=True, exist_ok=True)
     archive = destination / "household_power_consumption.zip"
@@ -50,7 +66,7 @@ def acquire(destination, manifest_path, max_seconds=120):
         finally:
             partial.unlink(missing_ok=True)
     with zipfile.ZipFile(archive) as zipped:
-        # Extract exactly the expected member; never trust arbitrary archive paths.
+        # On extrait exactement le fichier attendu : jamais un chemin choisi par l'archive.
         with zipped.open(MEMBER) as source, open(target.with_suffix(".extracting"), "wb") as out:
             shutil.copyfileobj(source, out)
     target.with_suffix(".extracting").replace(target)
@@ -66,6 +82,8 @@ def acquire(destination, manifest_path, max_seconds=120):
 
 
 def envelope(row, source_sha256, source_line, sensor_id="house01", emitted_at_ms=None):
+    """Emballer une ligne source : identifiant stable, provenance et instant d'émission."""
+    # L'identifiant ne dépend pas de l'instant d'envoi : un message renvoyé garde le même id.
     identity = f"{source_sha256}:{sensor_id}:{source_line}"
     return {
         "event_id": hashlib.sha256(identity.encode()).hexdigest(), "sensor_id": sensor_id,
@@ -76,6 +94,7 @@ def envelope(row, source_sha256, source_line, sensor_id="house01", emitted_at_ms
 
 
 def messages(path, count=10000, start=0, sensor_id="house01", duplicate_every=0, delay_every=0, delay_rows=3, spike_line=0, spike_kw=9.0):
+    """Produire les messages dans l'ordre d'envoi, avec doublons, retards et pic étiquetés."""
     if count <= 0 or start < 0 or delay_rows < 1 or duplicate_every < 0 or delay_every < 0:
         raise ValueError("Invalid count, offset or injection interval")
     source_sha = sha256_file(path)
@@ -96,6 +115,7 @@ def messages(path, count=10000, start=0, sensor_id="house01", duplicate_every=0,
             if spike_line == index + 1:
                 item["measurement"]["Global_active_power"] = str(spike_kw)
                 item["injection"] = "labelled_spike"
+            # Un retard garde son heure de mesure : seul l'ordre d'arrivée change.
             if delay_every and selected % delay_every == 0:
                 item["injection"] = "delayed"
                 held.append((selected + delay_rows, item))
@@ -114,22 +134,24 @@ def messages(path, count=10000, start=0, sensor_id="house01", duplicate_every=0,
 
 
 def replay(path, settings, count=10000, start=0, rate=100, **injections):
+    """Envoyer les messages dans le topic, au débit demandé (messages par seconde)."""
     from kafka import KafkaProducer
     if rate <= 0:
         raise ValueError("Replay rate must be positive")
     producer = KafkaProducer(
-        bootstrap_servers=settings.brokers.split(","), acks="all", enable_idempotence=True,
+        bootstrap_servers=settings.brokers.split(","),
+        acks="all",                # le message est confirmé quand ses copies sont écrites
+        enable_idempotence=True,   # une nouvelle tentative réseau ne crée pas de doublon dans Kafka
         value_serializer=lambda value: json.dumps(value).encode(), key_serializer=lambda value: value.encode(),
     )
     sent, begin = 0, time.monotonic()
     try:
         for item in messages(path, count=count, start=start, **injections):
             item["emitted_at_ms"] = int(time.time() * 1000)
-            # Stable event-ID key balances the single household across topic partitions.
-            # Ordering is only partition-local; event-time windows handle arrival order.
-            producer.send(settings.topic, key=item["event_id"], value=item).get(timeout=60)
+            # Même clé, même partition : l'ordre des mesures d'un capteur est garanti.
+            producer.send(settings.topic, key=item["sensor_id"], value=item).get(timeout=60)
             sent += 1
-            time.sleep(max(0, begin + sent / rate - time.monotonic()))
+            time.sleep(max(0, begin + sent / rate - time.monotonic()))   # débit réglable
         producer.flush()
     finally:
         producer.close()

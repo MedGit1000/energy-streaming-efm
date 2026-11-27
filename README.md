@@ -4,7 +4,7 @@ A data pipeline for household electricity readings. It replays measurements thro
 Kafka, calculates sliding averages and alerts with Spark, and stores a queryable
 history in Cassandra.
 
-[Interactive guide · Français](docs/guide.html) · [Architecture](docs/ARCHITECTURE.md) · [Validation status](docs/STATUS.md)
+[VS Code workflow](docs/VSCODE.md) · [Interactive guide · Français](docs/guide.html) · [Architecture](docs/ARCHITECTURE.md) · [Validation status](docs/STATUS.md)
 
 ## How it works
 
@@ -30,7 +30,8 @@ Cassandra writes use fixed keys so repeating an update does not create a second 
 ## Quick start
 
 You need **Git**, **Python 3.12**, **Make**, and **Docker with Compose**.
-Start Docker, then run:
+Open this folder in **VS Code**, choose **Terminal → New Terminal**, and start Docker.
+Run the following commands in that integrated terminal:
 
 ```bash
 git clone https://github.com/MedGit1000/energy-streaming-efm.git
@@ -48,7 +49,17 @@ and uses one active Spark worker and one active Cassandra node during processing
 The example checks **5 unique readings, 9 windows, 1 alert and zero mismatched
 windows**. Reports are saved to `reports/<run-id>/`.
 
-When finished:
+To present the results, open a second VS Code terminal:
+
+```bash
+make dashboard
+```
+
+Visit **http://127.0.0.1:8090**. The local dashboard shows saved measurements,
+windows, alerts and batch comparison. **Lire Cassandra** queries the running
+services and saves that reading for later presentation. No hosting is needed.
+
+When finished, press **Ctrl+C** in the dashboard terminal, then stop the services:
 
 ```bash
 make stop-dev
@@ -87,7 +98,9 @@ checksums. Downloaded data and generated reports stay outside Git.
 `make setup` creates `.env` from [`.env.example`](.env.example). Use it to configure
 the window, watermark, alert threshold and processing limits. Give each independent
 experiment a new run ID and Kafka topic; keep its checkpoints when resuming it.
-The default alert threshold is illustrative and remains to be calibrated.
+The default 2.5 kW alert threshold is illustrative. Use `ENERGY_THRESHOLD_KW=4.31`
+with a fresh run ID and topic for the calibrated real-data evaluation. The
+[calibration record](docs/STATUS.md#alert-threshold-calibration) describes how it was measured.
 
 ## Project structure
 
@@ -97,10 +110,13 @@ The default alert threshold is illustrative and remains to be calibrated.
 | `jobs/` | Spark jobs for preparation, processing and validation |
 | `infra/` · `compose*.yaml` | Images and service configuration |
 | `tests/` | Synthetic fixture and automated checks |
+| `web/` | Local dashboard interface |
 | `docs/` | Usage guide, architecture, data dictionary and evidence |
 
 ## Documentation
 
+- [Full validation and results export](docs/FULL_TEST_RUNBOOK.md) — Subject 09 procedure for a host with at least 16 GB of RAM.
+- [Defence demo script in French](docs/DEMO_SOUTENANCE.md): the 2-minute live demonstration, checklist and backup plan.
 - [Interactive usage guide in French](docs/guide.html) — commands, definitions and examples; open locally in a browser.
 - [Architecture](docs/ARCHITECTURE.md) — pipeline stages and design choices.
 - [Data dictionary](docs/DATA_DICTIONARY.md) — fields, types, units and quality rules.

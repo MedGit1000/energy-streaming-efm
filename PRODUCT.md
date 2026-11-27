@@ -19,13 +19,14 @@ contextual definitions and preparation for professor questions.
 
 ## Constraints and evidence
 
-Keep the engine aligned with the course and the guide simple. The current Mac
-has 8 GiB RAM; its development run uses reduced active node counts. Distinguish
-the verified synthetic fixture from pending real-data/full-cluster acceptance.
+Keep the engine aligned with the course and the guide simple. Record the
+active topology for each experiment. The final evaluation uses the full topology
+described in docs/FULL_TEST_RUNBOOK.md.
 Measured evidence is recorded in docs/STATUS.md and docs/evidence/.
 
 ## Companion scope
 
 The guide at docs/guide.html extends the existing French learning guide at
 ../subject-09-guide/fr.html. It explains the engine; it does not operate it or
-replace the later presentation platform. The original English guide is preserved.
+replace execution in VS Code. A small local dashboard now presents saved results
+and provides an explicit Cassandra-read action. It requires no hosting. The original English guide is preserved.

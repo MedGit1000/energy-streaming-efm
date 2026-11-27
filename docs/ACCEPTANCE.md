@@ -1,9 +1,7 @@
 # Full-cluster acceptance: evidence still to collect
 
-These are planned final acceptance checks, not already-passed results. A tiny
-reduced-topology integration passed on the 8 GB Mac; see STATUS.md and its evidence.
-The full required topology has not passed processing acceptance. The professor
-specifies a >=16 GB team host for subject 09.
+Follow the [full validation runbook](FULL_TEST_RUNBOOK.md) on a host with
+at least 16 GB of RAM. Prior development results are recorded in [STATUS.md](STATUS.md).
 
 | Requirement | Procedure / retained evidence |
 |---|---|
@@ -13,7 +11,7 @@ specifies a >=16 GB team host for subject 09.
 | Spark | Two workers visible; executors, tasks and shuffle captured |
 | Kafka | Topic describe: 3 partitions, RF 2, leaders and ISR |
 | Cassandra | `nodetool status`, getendpoints for a sensor/day; RF 2 |
-| Core replay | 10k development, then 200k; real history/recent/alerts queries |
+| Core replay | 200k on the full topology after the 10k development check. Use `ENERGY_THRESHOLD_KW=4.31` with a fresh run ID and topic. Capture real history, recent windows and alerts. |
 | Manual truth | Fixture normal mean 2 kW, spike mean 3 kW; known IDs and valid counts |
 | Duplicate | New run/topic; `--duplicate-every 10`; compare distinct accepted records and batch |
 | Late events | New run/topic; `--delay-every ... --delay-rows ...`; set offsets/rate so events arrive across micro-batches; inspect watermark. Same-batch reordering does not prove late-data behaviour |

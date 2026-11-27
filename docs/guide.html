@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Le guide pratique du projet Énergie : comprendre, lancer les tests sur le Mac, lire les résultats et préparer la soutenance.">
+<meta name="description" content="Le guide pratique du projet Énergie : comprendre, lancer les tests, lire les résultats et préparer la soutenance.">
 <title>Énergie · Le guide pour prendre la main</title>
 <style>
 :root {
@@ -223,7 +223,7 @@ body:not(.js) .panel { border-bottom: 1px solid var(--line); padding-bottom: 30p
   <div class="side-bottom">
     <p>Une partie à la fois.<br>Les mots soulignés ont une définition.</p>
     <a href="https://github.com/MedGit1000/energy-streaming-efm">Ouvrir le dépôt privé</a>
-    <div class="context">Guide d’utilisation · 18 novembre 2026<br>Version Mac 8 Go</div>
+    <div class="context">Guide d’utilisation · 18 novembre 2026<br>Tests de développement</div>
   </div>
 </aside>
 <main id="main">
@@ -247,29 +247,30 @@ body:not(.js) .panel { border-bottom: 1px solid var(--line); padding-bottom: 30p
   <div class="flow-caption" aria-live="polite"><strong id="flow-title">Le fichier</strong><p id="flow-text">Il contient les dates et les puissances mesurées. Le test utilise cinq mesures fabriquées ; le rendu final utilisera la source UCI.</p></div>
   <div class="hdfs-line"><strong><button type="button" class="term" data-term="hdfs">HDFS</button> accompagne Spark.</strong><p>Il garde les fichiers reçus, les données acceptées et les <button type="button" class="term" data-term="checkpoint">checkpoints</button> nécessaires à la reprise.</p></div>
   <div class="note"><p><strong>Notre rôle : relier ces outils et prouver le résultat.</strong></p><p>Nous écrivons le producteur, le traitement Spark et les requêtes. Nous choisissons les règles, testons les erreurs et expliquons les limites.</p></div>
-  <details><summary>Ce qui est prêt, et ce qui reste à faire</summary><p>Le petit parcours réel Kafka → Spark → HDFS → Cassandra fonctionne sur le Mac. Le test porte sur cinq mesures synthétiques. Les données UCI, les volumes 10 000 / 200 000, le cluster complet, les pannes en direct et les mesures de performance restent à valider. Le téléchargement UCI a échoué sur la connexion utilisée.</p></details>
+  <details><summary>Ce qui est prêt, et ce qui reste à faire</summary><p>Le parcours Kafka → Spark → HDFS → Cassandra a été vérifié en développement avec une fixture et des données UCI. Le <a href="FULL_TEST_RUNBOOK.md">protocole de validation</a> couvre le rejeu de 200 000 mesures, les pannes contrôlées et les mesures de performance.</p></details>
 </section>
 
 <section class="panel" id="lancer" aria-labelledby="title-lancer">
   <h2 id="title-lancer" tabindex="-1">Quatre étapes.<br>Un premier test complet.</h2>
-  <p class="lead">Ouvrez le <button type="button" class="term" data-term="terminal">Terminal</button>, puis copiez les commandes dans l’ordre. Le guide les explique ; il ne les exécute pas.</p>
+  <p class="lead">Dans VS Code, ouvrez <strong>Terminal → New Terminal</strong>, puis copiez les commandes dans l’ordre. Le guide les explique ; il ne les exécute pas.</p>
   <details class="setup"><summary>Sur une nouvelle machine seulement : installer le projet</summary><p>Installez Git, Python 3.12 et Docker Desktop. Puis :</p>
     <div class="command"><button type="button" class="copy">Copier</button><pre><code>git clone https://github.com/MedGit1000/energy-streaming-efm.git
 cd energy-streaming-efm
 make setup
 make image</code></pre></div>
-    <p>Le dépôt est privé : GitHub peut demander votre connexion. Le premier téléchargement des images nécessite Internet. Sur ce Mac, l’installation et l’image sont déjà préparées.</p>
+    <p>Le dépôt est privé : GitHub peut demander votre connexion. Le premier téléchargement des images nécessite Internet. Suivez le <a href="FULL_TEST_RUNBOOK.md">protocole du cluster complet</a> pour enregistrer les résultats de la validation.</p>
   </details>
-  <article class="step"><span class="step-number">1</span><div><h3>Ouvrir le bon dossier</h3><p>Ouvrez Docker Desktop et attendez que son moteur soit prêt. Dans le Terminal :</p>
-    <div class="command"><button type="button" class="copy">Copier</button><pre><code>cd /Users/mehdirezqi/Desktop/CI3/BIG_DATA/energy-streaming-efm</code></pre></div>
+  <article class="step"><span class="step-number">1</span><div><h3>Ouvrir le bon dossier</h3><p>Dans VS Code : <strong>File → Open Folder…</strong>, puis choisissez le dossier du projet. Ouvrez Docker Desktop et attendez son démarrage. Dans le terminal intégré :</p>
+    <div class="command"><button type="button" class="copy">Copier</button><pre><code>pwd</code></pre></div>
     <p class="small">Gardez ce Terminal dans ce dossier pour les commandes suivantes.</p>
   </div></article>
-  <article class="step"><span class="step-number">2</span><div><h3>Vérifier le code, rapidement</h3><div class="command"><button type="button" class="copy">Copier</button><pre><code>make test</code></pre></div><p>Résultat attendu : <code>8 passed</code>. Ces tests vérifient notamment les identifiants, les doublons et les protections contre les erreurs. Ils ne lancent pas le cluster.</p>
-    <details><summary>Vérifier aussi les calculs Spark</summary><div class="command"><button type="button" class="copy">Copier</button><pre><code>make test-spark</code></pre></div><p>Attendez les deux tests <code>OK</code>. Ils vérifient réellement les calculs, les retards et la reprise, dans un seul conteneur limité à 2 Go. Kafka et Cassandra ne sont pas testés ici. Faites ce test avant de lancer le cluster, ou après <code>make stop-dev</code>, pour éviter de cumuler la mémoire.</p></details>
+  <article class="step"><span class="step-number">2</span><div><h3>Vérifier le code, rapidement</h3><div class="command"><button type="button" class="copy">Copier</button><pre><code>make test</code></pre></div><p>Résultat attendu : tous les tests sont marqués <code>passed</code>. Ces tests vérifient notamment les identifiants, les doublons et les protections contre les erreurs. Ils ne lancent pas le cluster.</p>
+    <details><summary>Vérifier aussi les calculs Spark</summary><div class="command"><button type="button" class="copy">Copier</button><pre><code>make test-spark</code></pre></div><p>Vérifiez que les tests Spark indiquent <code>OK</code>. Ils vérifient réellement les calculs, les retards et la reprise, dans un seul conteneur limité à 2 Go. Kafka et Cassandra ne sont pas testés ici. Faites ce test avant de lancer le cluster, ou après <code>make stop-dev</code>, pour éviter de cumuler la mémoire.</p></details>
   </div></article>
-  <article class="step"><span class="step-number">3</span><div><h3>Tester toute la chaîne sur le Mac</h3><div class="command"><button type="button" class="copy">Copier</button><pre><code>make smoke-dev</code></pre></div><p>Ce <button type="button" class="term" data-term="synthetique">petit test synthétique</button> démarre les services par étapes, envoie cinq mesures et un doublon, calcule, consulte Cassandra et compare avec le <button type="button" class="term" data-term="batch">batch</button>.</p><p class="small">Cela peut prendre plusieurs minutes. Laissez la commande finir ; ne lancez pas un deuxième test en parallèle. Un nom <code>smoke-…</code> différent est créé à chaque exécution.</p></div></article>
-  <article class="step"><span class="step-number">4</span><div><h3>Arrêter après le test</h3><div class="command"><button type="button" class="copy">Copier</button><pre><code>make stop-dev</code></pre></div><p>Les services s’arrêtent et la mémoire se libère. Les fichiers, les rapports et les données persistantes sont conservés.</p></div></article>
-  <div class="note amber"><p><strong>Le mode Mac est volontairement réduit.</strong> Pendant le calcul : un worker Spark et un nœud Cassandra actifs. La configuration complète à deux workers / deux nœuds reste à valider ; le professeur prévoit un PC de 16 Go pour le sujet 09.</p></div>
+  <article class="step"><span class="step-number">3</span><div><h3>Tester le parcours de développement</h3><div class="command"><button type="button" class="copy">Copier</button><pre><code>make smoke-dev</code></pre></div><p>Ce <button type="button" class="term" data-term="synthetique">petit test synthétique</button> démarre les services par étapes, envoie cinq mesures et un doublon, calcule, consulte Cassandra et compare avec le <button type="button" class="term" data-term="batch">batch</button>.</p><p class="small">Cela peut prendre plusieurs minutes. Laissez la commande finir ; ne lancez pas un deuxième test en parallèle. Un nom <code>smoke-…</code> différent est créé à chaque exécution.</p></div></article>
+  <details><summary>Afficher aussi le tableau de bord local</summary><p>Gardez VS Code pour exécuter le projet. Ouvrez un deuxième terminal intégré :</p><div class="command"><button type="button" class="copy">Copier</button><pre><code>make dashboard</code></pre></div><p>Ouvrez <a href="http://127.0.0.1:8090" target="_blank" rel="noopener">http://127.0.0.1:8090</a>. La page présente les résultats enregistrés. « Lire Cassandra » consulte la base si les services sont actifs. La date de la lecture sauvegardée est affichée ; ce n’est pas une mesure en direct permanente. Aucun hébergement n’est nécessaire.</p></details>
+  <article class="step"><span class="step-number">4</span><div><h3>Arrêter après le test</h3><div class="command"><button type="button" class="copy">Copier</button><pre><code>make stop-dev</code></pre></div><p>Si le tableau de bord tourne, faites <strong>Ctrl+C</strong> dans son terminal. Les services s’arrêtent avec la commande ci-dessus et la mémoire se libère. Les fichiers, les rapports et les données persistantes sont conservés.</p></div></article>
+  <div class="note amber"><p><strong>Validation complète.</strong> Le parcours de développement utilise un worker Spark et un nœud Cassandra actifs. Sur la machine de validation, suivez le <a href="FULL_TEST_RUNBOOK.md">protocole de bout en bout</a> pour vérifier les deux workers et les deux nœuds.</p></div>
   <details><summary>Si une commande échoue</summary><p><strong>Docker inaccessible :</strong> ouvrez Docker Desktop et attendez. <strong>« No rule to make target » :</strong> revenez dans le dossier de l’étape 1. <strong>Erreur de mémoire / OOM :</strong> lancez <code>make stop-dev</code>, puis ne relancez qu’un test à la fois. <strong>Le test complet s’arrête sur une erreur :</strong> gardez son message final ; un échec n’est pas un résultat validé. N’effacez pas les checkpoints ou les volumes pour masquer le problème.</p></details>
   <div class="actions"><button type="button" class="primary" data-go="resultats">Comprendre ce que j’obtiens →</button></div>
 </section>
@@ -351,10 +352,10 @@ fixture-check.json → measurements : 5, windows : 9, alerts : 1</pre><p>Ces nom
   <h3>Spark Structured Streaming</h3><p class="meaning">Le moteur qui contrôle les mesures et calcule les résultats du flux.</p><p class="example">Dans pipeline.py, il dédoublonne puis calcule les fenêtres.</p>
 </article>
 <article class="definition" id="mot-cluster" data-definition="cluster" data-category="La chaîne">
-  <h3>Cluster / nœud</h3><p class="meaning">Un cluster est un groupe de services qui travaillent ensemble ; un nœud est l’un de ses membres.</p><p class="example">Nos nœuds tournent dans des conteneurs sur le même Mac : ils partagent donc ses ressources physiques.</p>
+  <h3>Cluster / nœud</h3><p class="meaning">Un cluster est un groupe de services qui travaillent ensemble ; un nœud est l’un de ses membres.</p><p class="example">Les conteneurs d’un même hôte partagent ses ressources physiques.</p>
 </article>
 <article class="definition" id="mot-worker" data-definition="worker" data-category="La chaîne">
-  <h3>Worker / executor / driver</h3><p class="meaning">Le driver pilote le programme ; un worker accueille les executors qui réalisent les calculs Spark.</p><p class="example">Sur le Mac, le profil de développement utilise un worker actif pendant le calcul.</p>
+  <h3>Worker / executor / driver</h3><p class="meaning">Le driver pilote le programme ; un worker accueille les executors qui réalisent les calculs Spark.</p><p class="example">Le profil de développement utilise un worker actif pendant le calcul.</p>
 </article>
 <article class="definition" id="mot-hdfs" data-definition="hdfs" data-category="La chaîne">
   <h3>HDFS</h3><p class="meaning">Le système de fichiers distribué qui conserve nos fichiers et les checkpoints.</p><p class="example">Il garde notamment les livraisons reçues et les mesures acceptées.</p>
@@ -402,7 +403,7 @@ fixture-check.json → measurements : 5, windows : 9, alerts : 1</pre><p>Ces nom
   <h3>Réplication / RF</h3><p class="meaning">Garder plusieurs copies d’une même donnée ; RF est le nombre de copies demandé.</p><p class="example">RF=2 demande deux copies. Cela ne remplace pas les tests de panne.</p>
 </article>
 <article class="definition" id="mot-consistency" data-definition="consistency" data-category="La fiabilité">
-  <h3>ONE / QUORUM</h3><p class="meaning">Le nombre de répliques qui doivent répondre pour accepter une opération Cassandra.</p><p class="example">Avec RF=2 : ONE exige une réponse ; QUORUM en exige deux. Le mode Mac utilise ONE avec un nœud actif.</p>
+  <h3>ONE / QUORUM</h3><p class="meaning">Le nombre de répliques qui doivent répondre pour accepter une opération Cassandra.</p><p class="example">Avec RF=2 : ONE exige une réponse ; QUORUM en exige deux. Le profil de développement utilise ONE avec un nœud actif.</p>
 </article>
 <article class="definition" id="mot-seuil" data-definition="seuil" data-category="Le calcul">
   <h3>Seuil / alerte</h3><p class="meaning">Le seuil est la limite choisie ; une alerte signale qu’une moyenne dépasse cette limite avec assez de mesures.</p><p class="example">Le test utilise moyenne &gt; 2,5 kW et au moins 3 mesures. Ces valeurs restent à calibrer pour les vraies données.</p>
@@ -438,7 +439,7 @@ fixture-check.json → measurements : 5, windows : 9, alerts : 1</pre><p>Ces nom
   <h3>Run ID / contrat</h3><p class="meaning">Le Run ID nomme une expérience ; son contrat fixe les réglages qui déterminent ses résultats.</p><p class="example">Changer les règles ou les données nécessite une nouvelle expérience, pas l’effacement du checkpoint.</p>
 </article>
 <article class="definition" id="mot-oom" data-definition="oom" data-category="Les commandes">
-  <h3>RAM / OOM</h3><p class="meaning">La RAM est la mémoire de travail ; OOM signifie qu’un processus a manqué de mémoire et peut avoir été arrêté.</p><p class="example">Sur le Mac de 8 Go, on réduit les services actifs et on les arrête après le test.</p>
+  <h3>RAM / OOM</h3><p class="meaning">La RAM est la mémoire de travail ; OOM signifie qu’un processus a manqué de mémoire et peut avoir été arrêté.</p><p class="example">Docker permet de vérifier si un conteneur a été arrêté faute de mémoire.</p>
 </article>
 <article class="definition" id="mot-git" data-definition="git" data-category="Les commandes">
   <h3>Git / GitHub / commit / CI</h3><p class="meaning">Git versionne le code ; GitHub héberge le dépôt ; un commit enregistre une version ; la CI lance des contrôles automatiques.</p><p class="example">Une CI verte confirme les contrôles configurés, pas les performances du cluster complet.</p>
@@ -465,7 +466,7 @@ fixture-check.json → measurements : 5, windows : 9, alerts : 1</pre><p>Ces nom
 <details class="question"><summary>Le seuil de 2,5 kW vient-il du professeur ?</summary><p>Non. C’est une valeur illustrative du test, associée à un minimum de trois mesures. Le seuil réel doit être choisi sur une période de référence, justifié, puis fixé avant l’évaluation.</p></details>
 <details class="question"><summary>Un pic de consommation prouve-t-il une panne ?</summary><p>Non. Il indique une consommation élevée selon notre règle. Il ne permet pas, à lui seul, de diagnostiquer une panne électrique.</p></details>
 <details class="question"><summary>Comment reconnaissez-vous un doublon ?</summary><p>Grâce à un identifiant stable lié à la source, au capteur et à la ligne d’origine. Spark utilise l’identifiant et la date de mesure. Deux lignes différentes qui ont la même puissance restent deux mesures.</p></details>
-<details class="question"><summary>La watermark attend-elle dix minutes sur le Mac ?</summary><p>Non. Elle suit la progression des dates des événements observés. Nous utilisons un retard de dix minutes et comptons les événements écartés. Réordonner deux lignes dans le même micro-batch ne prouve pas le traitement d’un vrai retard.</p></details>
+<details class="question"><summary>Le watermark attend-il dix minutes à l’horloge ?</summary><p>Non. Elle suit la progression des dates des événements observés. Nous utilisons un retard de dix minutes et comptons les événements écartés. Réordonner deux lignes dans le même micro-batch ne prouve pas le traitement d’un vrai retard.</p></details>
 <details class="question"><summary>Que se passe-t-il après un arrêt de Spark ?</summary><p>On reprend la même expérience avec ses checkpoints HDFS. Les positions de lecture et l’état sont restaurés. Un redémarrage ordinaire a été vérifié ; l’arrêt brutal pendant le traitement reste à démontrer en conditions finales.</p></details>
 <details class="question"><summary>Pourquoi les écritures Cassandra sont-elles idempotentes ?</summary><p>Une fenêtre conserve la même clé : expérience, capteur, jour et début de fenêtre. Réécrire son résultat met à jour cette ligne au lieu d’en ajouter une autre. Cette propriété seule ne prouve pas l’exactly-once de bout en bout.</p></details>
 <details class="question"><summary>Pourquoi séparer le calcul en trois traitements Spark ?</summary><p>Pour séparer l’audit des livraisons, le dédoublonnage et les fenêtres. Les fichiers Parquet dans HDFS relient ces étapes et permettent de vérifier ce qui a réellement été accepté.</p></details>
@@ -474,11 +475,11 @@ fixture-check.json → measurements : 5, windows : 9, alerts : 1</pre><p>Ces nom
 <details class="question"><summary>Pourquoi comparer au batch sur les mêmes données ?</summary><p>Sinon, une différence peut venir du périmètre et non du calcul. Nous comparons les mêmes mesures acceptées, après vidage du flux, puis expliquons séparément les rejets, doublons et retards écartés.</p></details>
 <details class="question"><summary>Que mesure votre p95 ?</summary><p>Le délai entre l’émission actuelle du producteur et l’accusé de réception d’une écriture de mesure dans Cassandra. La date historique de 2007 ne sert pas de point de départ. Cinq mesures ne suffisent pas : il faut au moins 100 observations et expliquer l’échantillonnage.</p></details>
 <details class="question"><summary>Que se passe-t-il si un nœud Cassandra tombe ?</summary><p>Avec RF=2 et ONE, une écriture peut réussir si une réplique concernée répond. QUORUM exige deux réponses : avec un nœud indisponible, il n’est plus satisfait. Il faut montrer et mesurer le comportement réel, puis la reprise du nœud.</p></details>
-<details class="question"><summary>Tout fonctionne-t-il déjà avec deux workers et deux nœuds Cassandra ?</summary><p>Non. Tous les services ont démarré, mais le calcul complet a provoqué des arrêts par manque de mémoire. Le test Mac utilise un worker et un nœud Cassandra actifs pendant le calcul. Le professeur demande une validation du cluster complet, sur une équipe disposant d’un PC de 16 Go.</p></details>
+<details class="question"><summary>Tout fonctionne-t-il déjà avec deux workers et deux nœuds Cassandra ?</summary><p>La validation de développement utilise un worker Spark et un nœud Cassandra. La validation avec deux workers et deux nœuds sera consignée après exécution du <a href="FULL_TEST_RUNBOOK.md">protocole complet</a>.</p></details>
 <details class="question"><summary>Qu’avez-vous réellement prouvé aujourd’hui ?</summary><p>Sur cinq mesures synthétiques : le passage réel par Kafka, Spark, HDFS et Cassandra ; le dédoublonnage ; neuf fenêtres ; trois requêtes ; zéro différence avec le batch ; et un redémarrage ordinaire. Pas encore 200 000 mesures, le p95 final ou les deux pannes en direct.</p></details>
 <details class="question"><summary>Faut-il de l’apprentissage automatique ou une grande application web ?</summary><p>Non pour le socle de ce sujet. Une règle d’alerte expliquée et un service de consultation suffisent. Le détecteur appris est une extension facultative.</p></details>
 <details class="question"><summary>Quel V du Big Data est le plus important ici ?</summary><p>La vélocité : les mesures arrivent progressivement et le résultat doit rester juste. La véracité compte aussi : valeurs invalides, doublons et retards doivent être traités et expliqués.</p></details>
-<details class="question"><summary>Pourquoi deux workers ne rendent-ils pas forcément ce Mac plus rapide ?</summary><p>Ils partagent le même processeur, la même RAM et le même disque. La coordination et le shuffle ont un coût. Le résultat doit être mesuré sur le même volume, avec répétitions, plutôt que promis.</p></details>
+<details class="question"><summary>Pourquoi deux workers ne doublent-ils pas forcément le débit ?</summary><p>Ils partagent le même processeur, la même RAM et le même disque. La coordination et le shuffle ont un coût. Le résultat doit être mesuré sur le même volume, avec répétitions, plutôt que promis.</p></details>
 <details class="question"><summary>Comment avez-vous réparti le travail à trois ?</summary><p>Le responsable pilote le moteur et l’intégration ; le deuxième membre prend la qualité, le calibrage et la validation batch ; le troisième prend Cassandra, les pannes et les mesures. Les noms et les contributions réelles doivent compléter cette répartition prévue.</p></details></div>
   <details><summary>Quels fichiers montrer si le professeur demande le code ?</summary><p><code>source.py</code> : création et envoi des messages. <code>transforms.py</code> : contrôles, moyennes et alerte. <code>pipeline.py</code> : lecture, dédoublonnage et checkpoints. <code>cassandra_io.py</code> : tables, écritures et requêtes. <code>batch.py</code> : comparaison. <code>compose.dev.yaml</code> : réglages mémoire du Mac. Tous les fichiers Python sont dans <code>src/energy_streaming/</code>.</p></details>
   <h3 class="section-title">Avant de présenter, je sais…</h3>

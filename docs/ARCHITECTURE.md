@@ -57,7 +57,7 @@ Stores sample count, sum, mean, min, max, threshold and alert flag. Upserting th
 same window also removes an obsolete true alert by writing `is_alert=false`;
 there is no separate alert table that could keep stale alerts.
 
-Recent results require an explicit day; a later platform may query the previous
+Recent results require an explicit day; a client may also query the previous
 partition too when crossing midnight. With RF=2 on two nodes, each partition has
 one replica on each node. Placement and replication are not the same as sharding.
 
@@ -65,13 +65,14 @@ one replica on each node. Placement and replication are not the same as sharding
 
 - Five-minute windows are required. One-minute slide and ten-minute watermark
   are initial choices to justify, not immutable assignment values.
-- Initial rule: `mean_kw > 2.5 AND sample_count >= 3`. The threshold is illustrative;
-  calibrate on an initial historical reference period, freeze it, and use a new
-  experiment ID. Low-coverage windows are stored with their count; an absent or
-  invalid measurement is never replaced by zero. A high reading is not a diagnosis.
-- Kafka message key is stable event ID, distributing a single household's records
-  across partitions. Global order is not promised; event-time processing is used.
-- Original date/time is preserved. Spark uses UTC as a deterministic computational
+- The calibrated real-data rule is `mean_kw > 4.31 AND sample_count >= 3`.
+  Use a fresh experiment ID and topic with `ENERGY_THRESHOLD_KW=4.31`. Existing
+  examples use the illustrative 2.5 kW threshold. The calibration measures
+  high household use. Low-coverage windows are stored with their sample count.
+- Kafka messages are keyed by sensor ID to preserve replay order within each
+  sensor's partition. The payload retains the stable event ID for deduplication.
+- The parser accepts one- and two-digit days and months in the source. Original
+  date/time is preserved. Spark uses UTC as a deterministic computational
   convention for the dataset's wall-clock labels, **not a claim that UCI provides
   UTC instants**. No unverified DST conversion is applied.
 
@@ -102,3 +103,17 @@ The latency sample measures producer emission to acknowledged measurement write,
 first 100 successful rows per sink partition and micro-batch. It does not claim to
 measure alert visibility or window-finalisation delay. No p95 is emitted below
 100 observations. Query latency separately includes client connection setup.
+
+## Local presentation
+
+The optional dashboard runs on the host with Python's standard-library HTTP
+server, bound to 127.0.0.1. It reads only known report files and serves fixed
+frontend assets. An explicit Cassandra-read action invokes the existing query
+functions through the running driver container with validated arguments. It
+does not start or stop the engine. A single query at a time limits extra load.
+
+The resulting measurement/window/alert rows are saved as query-results.json
+inside that experiment's ignored report directory. The fixture checker writes
+the same snapshot after its existing real queries pass. Saved readings remain
+available after the services stop, with their sensor, date and capture time.
+Report counters cover the whole run; charts and tables cover the saved sensor/day.

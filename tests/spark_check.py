@@ -122,6 +122,18 @@ class EngineCheck(unittest.TestCase):
         frame = normalise(self.spark.createDataFrame(invalid, kafka_schema()), "invalid")
         self.assertEqual(frame.filter("rejection_reason is null").count(), 0)
 
+    def test_uci_date_variants_and_invalid_date(self):
+        dates = ["16/12/2006", "1/1/2007", "10/1/2007", "1/10/2007", "01/01/2007", "29/2/2007"]
+        events = [envelope({"Date": day, "Time": "10:30:00", "Global_active_power": "1.0"}, "fixture", index + 1)
+                  for index, day in enumerate(dates)]
+        raw = self.spark.createDataFrame([(json.dumps(event), "test", 0, index, datetime(2026, 11, 18))
+                                         for index, event in enumerate(events)], kafka_schema())
+        rows = normalise(raw, "dates").orderBy("offset").select("event_date", "rejection_reason").collect()
+        self.assertEqual([str(row.event_date) for row in rows[:-1]],
+                         ["2006-12-16", "2007-01-01", "2007-01-10", "2007-10-01", "2007-01-01"])
+        self.assertTrue(all(row.rejection_reason is None for row in rows[:-1]))
+        self.assertEqual(rows[-1].rejection_reason, "invalid_measurement_timestamp")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1,4 +1,12 @@
-"""Reports derived from measured query progress and acknowledged writes."""
+"""Indicateurs du sujet 09, calculés à partir de ce qui a été mesuré, jamais estimé.
+
+- Débit : processedRowsPerSecond de chaque micro-lot actif, par requête.
+- Délai de bout en bout p95 : émission par le producteur -> acquittement Cassandra ;
+  rien n'est publié sous 100 observations.
+- Retards écartés par la watermark et doublons supprimés, comptés par opérateur.
+
+    python -m energy_streaming.cli metrics
+"""
 from __future__ import annotations
 import json
 import math
@@ -6,6 +14,7 @@ from pathlib import Path
 
 
 def percentile(values, fraction=0.95):
+    """Centile par rang le plus proche : une valeur réellement observée."""
     if not values:
         return None
     ordered = sorted(values)
@@ -13,6 +22,7 @@ def percentile(values, fraction=0.95):
 
 
 def summarise(directory):
+    """Résumer les rapports d'un run : progression des requêtes et délais d'écriture."""
     base = Path(directory)
     progress = [json.loads(p.read_text()) for p in sorted((base / "progress").glob("*/*.json"))]
     writes = [json.loads(p.read_text()) for p in sorted((base / "measurements").glob("*.json"))]

@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from energy_streaming.config import Settings
 from energy_streaming.metrics import percentile, summarise
-from energy_streaming.source import envelope, messages
+from energy_streaming.source import envelope, messages, replay
 
 FIXTURE = Path(__file__).parent / "fixtures/household_small.txt"
 
@@ -15,6 +15,24 @@ def test_stable_identity_ignores_delivery_time_but_not_original_record():
     assert a["event_id"] == b["event_id"]
     assert a["event_id"] != envelope({}, "source-b", 1)["event_id"]
     assert a["event_id"] != envelope({}, "source-a", 2)["event_id"]
+
+
+def test_replay_keys_readings_by_sensor_and_preserves_event_ids(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    producer = Mock()
+    monkeypatch.setitem(sys.modules, "kafka", SimpleNamespace(KafkaProducer=Mock(return_value=producer)))
+    settings = Settings()
+
+    replay(FIXTURE, settings, count=2, rate=1000)
+
+    sends = producer.send.call_args_list
+    expected = list(messages(FIXTURE, count=2))
+    assert [call.args for call in sends] == [(settings.topic,), (settings.topic,)]
+    assert [call.kwargs["key"] for call in sends] == [row["sensor_id"] for row in expected]
+    assert [call.kwargs["value"]["event_id"] for call in sends] == [row["event_id"] for row in expected]
 
 
 def test_controlled_duplicate_keeps_id_and_original_value():
@@ -49,6 +67,32 @@ def test_checkpoint_contract_changes_when_answers_could_change():
         Settings(run_id="../escape")
     with pytest.raises(ValueError):
         Settings(threshold_kw=float("nan"))
+
+
+@pytest.mark.parametrize("host_ram", [16, None])
+def test_doctor_uses_windows_host_memory_for_wsl_gate(monkeypatch, host_ram):
+    from types import SimpleNamespace
+    from energy_streaming import cli
+
+    gib = 1024**3
+    monkeypatch.setattr(cli.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(cli.platform, "release", lambda: "6.6.87.2-microsoft-standard-WSL2")
+    monkeypatch.setattr(cli.Path, "exists", lambda path: str(path) == "/proc/meminfo")
+    monkeypatch.setattr(cli.Path, "read_text", lambda _: f"MemTotal: {12 * gib // 1024} kB\n")
+    monkeypatch.setattr(cli.shutil, "which", lambda binary: "/usr/bin/" + binary)
+
+    def run(command, **_kwargs):
+        if command[0] == "powershell.exe":
+            return SimpleNamespace(returncode=int(host_ram is None), stdout=str(host_ram * gib) if host_ram else "")
+        assert command[0] == "docker"
+        return SimpleNamespace(returncode=0, stdout=str(11 * gib))
+
+    monkeypatch.setattr(cli.subprocess, "run", run)
+    result = cli.doctor()
+    assert result["ram_gib"] == host_ram
+    assert result["wsl_ram_gib"] == 12
+    assert result["docker_ram_gib"] == 11
+    assert result["full_cluster_ram_requirement_met"] is (host_ram is not None)
 
 
 def test_nearest_rank_percentile_and_minimum_sample_size(tmp_path):

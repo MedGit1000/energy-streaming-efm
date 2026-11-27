@@ -1,4 +1,14 @@
-"""Small explicit configuration, shared by batch, streaming and service code."""
+"""Réglages du projet, communs au flux, au batch et aux requêtes Cassandra.
+
+- Fenêtres de 5 minutes, glissantes toutes les minutes ; watermark de 10 minutes.
+- Tout se règle par variable d'environnement ENERGY_<NOM>, par exemple :
+
+    ENERGY_RUN_ID=essai1 ENERGY_TOPIC=energy-essai1 ENERGY_THRESHOLD_KW=4.31 \\
+        spark-submit /workspace/jobs/stream.py
+
+- L'empreinte (fingerprint) protège les checkpoints : si un réglage qui change
+  les résultats change, il faut un nouveau run, pas une reprise.
+"""
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
@@ -16,14 +26,14 @@ class Settings:
     cassandra_hosts: str = "cassandra1,cassandra2"
     keyspace: str = "energy"
     consistency: str = "ONE"
-    root: str = "hdfs://namenode:8020/energy"
+    root: str = "hdfs://namenode:8020/energy"   # données et checkpoints dans HDFS, jamais en local
     reports: str = "/workspace/reports"
     window_minutes: int = 5
     slide_minutes: int = 1
-    watermark_minutes: int = 10
+    watermark_minutes: int = 10   # retard accepté ; au-delà, la fenêtre est fermée
     threshold_kw: float = 2.5
     min_samples: int = 3
-    partitions: int = 4
+    partitions: int = 4   # partitions du shuffle : 2 workers x 2 cœurs
     max_offsets: int = 1000
     trigger_seconds: int = 5
 
@@ -62,10 +72,11 @@ class Settings:
 
     @property
     def fingerprint(self):
-        # Runtime throughput and report location may change without changing answers.
+        # Débit et dossier des rapports peuvent changer sans changer les réponses :
+        # ils restent hors de l'empreinte, donc une reprise sur checkpoint reste permise.
         fields = ("run_id", "topic", "keyspace", "partitions", "window_minutes", "slide_minutes", "watermark_minutes", "threshold_kw", "min_samples")
         contract = {key: getattr(self, key) for key in fields}
-        contract["schema_version"] = 1
+        contract["schema_version"] = 2  # Accept single-digit days and months in source dates.
         return hashlib.sha256(json.dumps(contract, sort_keys=True).encode()).hexdigest()
 
     def as_dict(self):

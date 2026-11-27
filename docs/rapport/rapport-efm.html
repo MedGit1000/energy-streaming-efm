@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapport EFM sujet 09</title>
+<style>
+:root{
+  --projector:#1616be; --projector-deep:#10109d; --projector-pale:#eeeeff;
+  --ink:#141419; --muted:#474754; --line:#d6d6e7;
+  --amber:#704b21; --sand:#f4ead7; --green:#235746; --mint:#e5eee2; --red:#873c31;
+  --paper:#ffffff;
+}
+@page{
+  size:A4 portrait;
+  margin:18mm 17mm 19mm 17mm;
+  @top-left{content:"Énergie : surveiller une consommation en continu";font:8pt -apple-system,"Helvetica Neue",Arial,sans-serif;color:#474754;vertical-align:bottom;padding-bottom:3mm}
+  @top-right{content:"Rapport EFM · Big Data et NoSQL · CI3 AI";font:8pt -apple-system,"Helvetica Neue",Arial,sans-serif;color:#474754;vertical-align:bottom;padding-bottom:3mm}
+  @bottom-right{content:counter(page) " / " counter(pages);font:600 8.5pt -apple-system,"Helvetica Neue",Arial,sans-serif;color:#1616be}
+  @bottom-left{content:"Sujet 09 · version du 26 novembre 2026";font:8pt -apple-system,"Helvetica Neue",Arial,sans-serif;color:#474754}
+}
+@page:first{
+  margin:0;
+  @top-left{content:none} @top-right{content:none} @bottom-right{content:none} @bottom-left{content:none}
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--paper);color:var(--ink);font:9.2pt/1.44 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;hyphens:auto;font-variant-numeric:tabular-nums}
+@media screen{
+  body{background:#e8e8f0}
+  .sheet{background:#fff;max-width:210mm;margin:12px auto;padding:18mm 17mm;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+  .cover{max-width:210mm;margin:12px auto}
+}
+h1,h2,h3,h4,p,figure,ul,ol{margin:0}
+p,li{orphans:3;widows:3}
+p{margin:.45em 0 0;text-align:justify}
+ul,ol{margin:.4em 0 0;padding-left:1.3em}
+li{margin:.15em 0 0}
+a{color:var(--projector);text-decoration:none}
+strong{font-weight:700}
+code{font:8.6pt/1.4 ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--projector-pale);padding:0 .2em;border-radius:2px;overflow-wrap:anywhere}
+pre{font:7.6pt/1.38 ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:#f6f6fb;border-left:3px solid var(--projector);padding:2.2mm 3mm;margin:.6em 0 0;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}
+pre code{background:none;padding:0;font:inherit}
+
+/* Cover */
+.cover{height:297mm;position:relative;break-after:page;overflow:hidden;background:#fff}
+.cover-band{background:var(--projector);color:#fff;padding:26mm 20mm 14mm}
+.cover-kicker{font-size:10pt;font-weight:650;letter-spacing:.06em;text-transform:uppercase;opacity:.92}
+.cover h1{font-size:30pt;line-height:1.08;font-weight:820;letter-spacing:-.02em;margin-top:6mm;max-width:150mm}
+.cover-lead{font-size:13pt;line-height:1.35;margin-top:6mm;max-width:150mm;font-weight:500}
+.cover-body{padding:12mm 20mm 0}
+.cover-flow{display:block;width:100%;height:auto;margin:0 0 8mm}
+.cover-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;margin:0 0 9mm}
+.cover-facts div{border-top:2px solid var(--projector);padding-top:2.5mm}
+.cover-facts b{display:block;font-size:19pt;font-weight:820;color:var(--projector);line-height:1.1}
+.cover-facts span{font-size:8.6pt;color:var(--muted);line-height:1.3;display:block;margin-top:1mm}
+.cover-meta{width:100%;border-collapse:collapse;font-size:9.4pt}
+.cover-meta th{text-align:left;font-weight:600;color:var(--muted);width:42mm;padding:1.6mm 0;border-bottom:1px solid var(--line);vertical-align:top}
+.cover-meta td{padding:1.6mm 0;border-bottom:1px solid var(--line)}
+.cover-foot{position:absolute;left:20mm;right:20mm;bottom:14mm;font-size:8pt;color:var(--muted);line-height:1.4;border-top:1px solid var(--line);padding-top:3mm}
+
+/* Placeholders */
+.todo{background:var(--sand);color:var(--amber);border:1px dashed var(--amber);border-radius:2px;padding:0 .3em;font-weight:600;white-space:nowrap}
+.blank{display:inline-block;min-width:16mm;border-bottom:1px solid var(--amber);background:var(--sand)}
+.pending{border:1.2px dashed var(--amber);background:#fbf6ec;padding:2.4mm 3mm;margin-top:.5em;font-size:8.6pt}
+.pending ul{font-size:8.1pt;margin-top:.2em}
+.pending-title{color:var(--amber);font-weight:780;font-size:9.4pt;text-transform:uppercase;letter-spacing:.04em}
+
+/* TOC */
+.toc h2{border:0;padding:0}
+.toc ol{list-style:none;padding:0;margin-top:5mm;font-size:10.5pt}
+.toc li{display:flex;align-items:baseline;gap:2mm;padding:1.7mm 0;border-bottom:1px solid var(--line);margin:0}
+.toc li .n{color:var(--projector);font-weight:780;min-width:7mm}
+.toc li .t{flex:1}
+.toc li .p{color:var(--muted);font-variant-numeric:tabular-nums}
+.toc li.sub{font-size:9.2pt;padding:.9mm 0 .9mm 9mm;border-bottom:1px dotted var(--line)}
+.toc li.sub .n{min-width:9mm;font-weight:600}
+.toc-note{margin-top:7mm;font-size:9pt;color:var(--muted)}
+.toc-box{margin-top:6mm;border-left:3px solid var(--projector);background:var(--projector-pale);padding:3mm 4mm;font-size:9.2pt}
+.toc-box p{margin:.3em 0 0;text-align:left}
+.toc-box p:first-child{margin:0}
+
+/* Body */
+.sheet{break-before:page}
+.sheet.cont{break-before:auto}
+h2{font-size:15pt;line-height:1.2;font-weight:800;color:var(--projector);letter-spacing:-.01em;margin:0 0 .3em;padding-bottom:1.6mm;border-bottom:2px solid var(--projector);break-after:avoid}
+h2 .num{display:inline-block;min-width:8mm}
+section+section h2,.sheet>section:not(:first-child) h2{margin-top:6mm}
+h3{font-size:10.6pt;font-weight:760;color:var(--ink);margin:3.4mm 0 0;break-after:avoid}
+h3 .num{color:var(--projector);margin-right:1.6mm}
+h4{font-size:9.6pt;font-weight:720;margin:3mm 0 0;break-after:avoid;color:var(--projector-deep)}
+.lead{font-size:10.2pt;color:var(--ink);margin-top:.2em}
+table{width:100%;border-collapse:collapse;margin-top:.6em;font-size:8.1pt;line-height:1.32;break-inside:auto}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+th{background:var(--projector-pale);color:var(--projector-deep);text-align:left;font-weight:700;padding:1.1mm 1.4mm;border-bottom:1.5px solid var(--projector);vertical-align:bottom}
+td{padding:1mm 1.4mm;border-bottom:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right;white-space:nowrap}
+td code,th code{font-size:7.3pt}
+td.run code{font-size:6.8pt;background:none;padding:0;overflow-wrap:anywhere}
+.pending p,.small{text-align:left}
+.pending table{font-size:7.5pt;margin-top:.45em}
+.pending table.cmd td code{font-size:6.8pt}
+.pending caption{padding-top:.8mm}
+.pending li{margin-top:.05em;orphans:1;widows:1}
+.pending{break-inside:auto}
+.pending td,.pending th{padding:.6mm 1.2mm}
+table.cmd td code{font-size:7.1pt;background:none;padding:0;color:#2b2b60}
+caption{caption-side:bottom;text-align:left;font-size:8.2pt;color:var(--muted);padding-top:1.4mm;line-height:1.35}
+caption b,figcaption b{color:var(--projector-deep)}
+figure{margin-top:.8em;break-inside:avoid}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:8.2pt;color:var(--muted);margin-top:1.4mm;line-height:1.35}
+.ok{color:var(--green);font-weight:700}
+.ko{color:var(--red);font-weight:700}
+.callout{border-left:3px solid var(--projector);background:var(--projector-pale);padding:2.4mm 3.5mm;margin-top:.8em;break-inside:avoid}
+.callout p:first-child{margin-top:0}
+.callout-title{font-weight:780;color:var(--projector-deep)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.keep{break-inside:avoid}
+.small{font-size:8.4pt;color:var(--muted)}
+.sources li{font-size:8.6pt;margin-top:.35em;text-align:left;overflow-wrap:anywhere}
+.tight p{margin-top:.3em}
+</style>
+</head>
+<body>
+
+<!-- ============ COUVERTURE ============ -->
+<div class="cover">
+  <div class="cover-band">
+    <div class="cover-kicker">Projet de fin de module · Big Data et NoSQL · Sujet 09 (avancé)</div>
+    <h1>Énergie : surveiller une consommation en continu</h1>
+    <p class="cover-lead">Rejeu des mesures UCI dans Kafka, fenêtres glissantes et alertes en Spark Structured Streaming, historique dans HDFS et Cassandra, comparaison à une référence batch.</p>
+  </div>
+  <div class="cover-body">
+    <svg class="cover-flow" viewBox="0 0 600 70" role="img" aria-label="Chaîne de traitement : fichier UCI, Kafka, Spark, HDFS et Cassandra, comparaison batch">
+      <defs><marker id="ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1616be"/></marker></defs>
+      <g font-family="-apple-system,Helvetica Neue,Arial,sans-serif" font-size="11" text-anchor="middle">
+        <rect x="2" y="14" width="96" height="40" rx="4" fill="#eeeeff" stroke="#1616be"/><text x="50" y="38" fill="#10109d" font-weight="700">Fichier UCI</text>
+        <rect x="126" y="14" width="96" height="40" rx="4" fill="#eeeeff" stroke="#1616be"/><text x="174" y="38" fill="#10109d" font-weight="700">Kafka ×3</text>
+        <rect x="250" y="14" width="96" height="40" rx="4" fill="#1616be"/><text x="298" y="38" fill="#fff" font-weight="700">Spark Streaming</text>
+        <rect x="374" y="14" width="96" height="40" rx="4" fill="#eeeeff" stroke="#1616be"/><text x="422" y="32" fill="#10109d" font-weight="700">HDFS ×3</text><text x="422" y="46" fill="#10109d" font-weight="700">Cassandra ×2</text>
+        <rect x="498" y="14" width="100" height="40" rx="4" fill="#fff" stroke="#1616be" stroke-dasharray="4 3"/><text x="548" y="32" fill="#10109d" font-weight="700">Comparaison</text><text x="548" y="46" fill="#10109d">flux / batch</text>
+        <g stroke="#1616be" stroke-width="1.6" marker-end="url(#ca)"><line x1="98" y1="34" x2="124" y2="34"/><line x1="222" y1="34" x2="248" y2="34"/><line x1="346" y1="34" x2="372" y2="34"/><line x1="470" y1="34" x2="496" y2="34"/></g>
+      </g>
+    </svg>
+    <div class="cover-facts">
+      <div><b>2 075 259</b><span>lignes du fichier complet chargées dans HDFS, 25 979 rejetées avec leur motif</span></div>
+      <div><b>10 004 / 10 004</b><span>fenêtres identiques au batch sur le rejeu de 10 000 mesures (topologie réduite)</span></div>
+      <div><b>4,31 kW</b><span>seuil d'alerte calibré sur une semaine, validé sur la suivante</span></div>
+    </div>
+    <table class="cover-meta">
+      <tr><th>Module</th><td>Big Data et NoSQL, CI3 AI, année 2026-2027</td></tr>
+      <tr><th>Enseignant</th><td>Dr Paul Menounga Mbilong</td></tr>
+      <tr><th>Équipe</th><td><span class="todo">[Membre A : nom à compléter]</span> · <span class="todo">[Membre B : nom à compléter]</span> · <span class="todo">[Membre C : nom à compléter]</span></td></tr>
+      <tr><th>Soutenance</th><td><span class="todo">[date et créneau à compléter]</span></td></tr>
+      <tr><th>Dépôt</th><td><code>github.com/MedGit1000/energy-streaming-efm</code> (privé)</td></tr>
+      <tr><th>État du document</th><td>Version intermédiaire du 26 novembre 2026. Les résultats de développement sont mesurés. Les mesures sur la topologie complète (PC 16 Go) sont regroupées en annexe A, à compléter.</td></tr>
+    </table>
+  </div>
+  <div class="cover-foot">Données : Georges Hebrail et Alice Berard, <i>Individual Household Electric Power Consumption</i>, UCI Machine Learning Repository, licence CC BY 4.0. Infrastructure adaptée du cluster EFM fourni par l'enseignant (dépôt <code>M2P-git/tp-big-data</code>).</div>
+</div>
+
+<!-- ============ SOMMAIRE ============ -->
+<div class="sheet toc">
+  <h2>Sommaire</h2>
+  <ol>
+    <li><span class="n">1</span><span class="t">Besoin et périmètre</span><span class="p" data-pg="s1">3</span></li>
+    <li><span class="n">2</span><span class="t">Données : source, dictionnaire, rejets</span><span class="p" data-pg="s2">4</span></li>
+    <li><span class="n">3</span><span class="t">Architecture et répartition sur le cluster</span><span class="p" data-pg="s3">5</span></li>
+    <li><span class="n">4</span><span class="t">Traitement en flux</span><span class="p" data-pg="s4">7</span></li>
+    <li><span class="n">5</span><span class="t">Modèle NoSQL</span><span class="p" data-pg="s5">8</span></li>
+    <li><span class="n">6</span><span class="t">Validation et expériences chiffrées</span><span class="p" data-pg="s6">9</span></li>
+        <li><span class="n">7</span><span class="t">Résultats et limites</span><span class="p" data-pg="s7">10</span></li>
+    <li><span class="n">8</span><span class="t">Qui a fait quoi</span><span class="p" data-pg="s8">11</span></li>
+    <li><span class="n">9</span><span class="t">Reproduire</span><span class="p" data-pg="s9">12</span></li>
+    <li><span class="n"></span><span class="t">Sources</span><span class="p" data-pg="src">12</span></li>
+    <li><span class="n">A</span><span class="t">Annexe : campagne finale, mesures et commandes à compléter</span><span class="p" data-pg="annA">13</span></li>
+  </ol>
+  <div class="toc-box">
+    <p><b>Lecture rapide.</b> La chaîne complète Kafka → Spark → HDFS → Cassandra tourne sur le cluster. Sur 10 000 mesures réelles, les 10 004 fenêtres stockées dans Cassandra sont identiques à la référence batch (0 écart, tolérance 10<sup>-9</sup>). Le fichier complet (2 075 259 lignes) est profilé par Spark dans HDFS.</p>
+    <p><b>Le V le plus difficile : la véracité.</b> Deux défauts de justesse ont été trouvés et corrigés : un format de date qui rejetait 82,7 % des lignes, et une absence de clé Kafka qui faussait 9 fenêtres sur 204 (section 1.5).</p>
+    <p><b>Ce qui reste à mesurer.</b> Toutes les mesures ont été faites sur une topologie réduite, sur un Mac de 8 Go. Le rejeu de 200 000 mesures, les performances (médiane de 3 essais, 1 contre 2 workers), la p95 de bout en bout et les pannes en direct se mesurent sur un PC de 16 Go. Les valeurs sont laissées en blanc, avec leur commande exacte (annexe A).</p>
+  </div>
+  <p class="toc-note">Conventions. Les nombres suivent la notation française (espace pour les milliers, virgule décimale). Ko et Mo sont en puissances de 10, Kio et Mio en puissances de 2, comme en S1. Les champs <span class="todo">en ocre</span> sont à compléter avant le rendu.</p>
+</div>
+
+<!-- ============ 1 BESOIN ============ -->
+<div class="sheet">
+<section id="s1">
+  <h2><span class="num">1</span>Besoin et périmètre</h2>
+  <h3><span class="num">1.1</span>Le besoin</h3>
+  <p>Un compteur électrique envoie une mesure par minute. On veut trois choses : des <strong>moyennes glissantes</strong> sur cinq minutes, une <strong>alerte</strong> quand la consommation dépasse un niveau expliqué, et un <strong>historique</strong> relisible par capteur et par jour. Le tout doit survivre à un arrêt du traitement : après une reprise, aucune mesure perdue, aucune comptée deux fois. La fiche du sujet le résume ainsi : la difficulté du streaming n'est pas la vitesse, mais la justesse quand tout ne se passe pas comme prévu.</p>
+
+  <h3><span class="num">1.2</span>Périmètre retenu</h3>
+  <table>
+    <thead><tr><th style="width:24%">Élément</th><th>Dans le périmètre</th><th style="width:31%">Hors périmètre, assumé</th></tr></thead>
+    <tbody>
+      <tr><td>Source</td><td>Fichier UCI d'origine, un seul logement, capteur logique <code>house01</code>. Horodatages d'origine conservés.</td><td>Aucun capteur simulé à partir du logement : un logement n'est pas une ville.</td></tr>
+      <tr><td>Flux</td><td>Rejeu à débit réglable, identifiant stable et instant d'émission par message. Doublons, retards et pics injectés et étiquetés.</td><td>Exactly-once de bout en bout : non promis tant qu'il n'est pas démontré.</td></tr>
+      <tr><td>Volumes</td><td>Développement sur 10 000 mesures. Rendu : 200 000 mesures dans le flux, fichier complet (2 075 259 lignes) dans HDFS pour le batch.</td><td>Extension facultative (détecteur d'anomalies) : non réalisée.</td></tr>
+      <tr><td>Sorties</td><td>Fenêtres de 5 min glissant d'1 min, règle d'alerte, historique Cassandra, comparaison flux / batch, tableau de bord local.</td><td>Hébergement en ligne : aucun.</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="num">1.3</span>Lecture par les 5 V</h3>
+  <table>
+    <thead><tr><th style="width:13%">V</th><th style="width:14%">Niveau</th><th>Ce qui le mesure dans ce projet</th></tr></thead>
+    <tbody>
+      <tr><td><b>Volume</b></td><td>Faible</td><td>133 Mo de texte, 8 blocs HDFS de 16 Mio. Lu séquentiellement à 200 Mo/s (ordre de grandeur de S2), le fichier passe en moins d'une seconde. Le volume seul ne justifie pas un cluster.</td></tr>
+      <tr><td><b>Vélocité</b></td><td>Moyenne</td><td>À l'origine, 1 mesure par minute. Le rejeu à 100 messages/s accélère le temps 6 000 fois. Le flux ne s'arrête pas : il faut une latence de bout en bout et un état borné.</td></tr>
+      <tr><td><b>Variété</b></td><td>Faible</td><td>Un seul format structuré (CSV à 9 colonnes, séparateur <code>;</code>), enveloppé dans un message JSON.</td></tr>
+      <tr><td><b>Véracité</b></td><td>Forte</td><td>Valeurs manquantes notées <code>?</code>, dates à un ou deux chiffres, doublons et retards injectés, ordre perdu entre partitions Kafka.</td></tr>
+      <tr><td><b>Valeur</b></td><td>Ciblée</td><td>Repérer une forte consommation en quelques minutes et relire une journée en une requête.</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="num">1.4</span>Volumétrie, méthode S1</h3>
+  <p>On suit les six étapes de S1 : taille unitaire × nombre, croissance, copies, puis division par un taux de remplissage de 0,7. La taille d'un message est <strong>mesurée</strong> : moyenne de 521 octets sur les 20 000 premières enveloppes JSON produites par le code du producteur.</p>
+  <table class="keep">
+    <thead><tr><th style="width:26%">Étape</th><th>Fichier complet dans HDFS</th><th>Rejeu de 200 000 mesures dans Kafka</th></tr></thead>
+    <tbody>
+      <tr><td>1. Taille unitaire</td><td>≈ 64 o par ligne (132 960 755 o / 2 075 260 lignes)</td><td>521 o par message JSON (mesuré)</td></tr>
+      <tr><td>2. Nombre</td><td>2 075 259 mesures, soit 1 440 par jour sur 1 442 jours</td><td>200 000 messages</td></tr>
+      <tr><td>3. Volume brut</td><td>133 Mo (126,8 Mio)</td><td>200 000 × 521 o = 104 Mo</td></tr>
+      <tr><td>4. Croissance</td><td>Nulle : fichier figé. En réel, 92 Ko par jour pour un logement</td><td>Débit : 100 × 521 o = 52 Ko/s, soit 0,42 Mbit/s</td></tr>
+      <tr><td>5. Copies</td><td>× 2 (<code>dfs.replication=2</code>) : 266 Mo ; ⌈126,8 / 16⌉ = 8 blocs, 16 copies de blocs</td><td>× 2 (topic RF 2) : 208 Mo</td></tr>
+      <tr><td>6. Remplissage 0,7</td><td>266 / 0,7 = <b>380 Mo</b> de disque à prévoir</td><td>208 / 0,7 = <b>298 Mo</b>, plus le journal Parquet HDFS (non mesuré)</td></tr>
+    </tbody>
+    <caption><b>Tableau 1.</b> Volumétrie. La durée d'envoi du rejeu vaut 200 000 / 100 = 2 000 s, soit 33 min 20 s. Le stockage Cassandra n'est pas estimé ici : la phase <code>nosql</code> de la campagne relève la charge de chaque nœud (annexe A).</caption>
+  </table>
+
+  <h3><span class="num">1.5</span>Le V le plus difficile : la véracité</h3>
+  <p>Le volume n'a jamais posé de problème, et la vitesse non plus : la contrainte réelle de vélocité a été la mémoire de la machine de développement (8 Go), pas le débit. En revanche, les deux défauts sérieux rencontrés sont des défauts de <strong>justesse</strong>, et aucun n'a produit d'erreur visible :</p>
+  <ul>
+    <li><b>Dates.</b> Le premier profil Spark du fichier complet a rejeté 1 716 480 horodatages sur 2 075 259 (82,7 %), car l'analyseur exigeait deux chiffres pour le jour et le mois (<code>1/1/2007</code> était refusé). Après correction du format (<code>d/M/yyyy HH:mm:ss</code>), les rejets d'horodatage sont tombés à 0.</li>
+    <li><b>Ordre.</b> Le premier rejeu de 200 mesures réelles a accepté les 200 mesures, mais 9 fenêtres sur 204 différaient du batch. Les messages sans clé se répartissaient sur trois partitions Kafka. L'étape des fenêtres a écarté 9 lignes arrivées derrière la watermark (section 6.3).</li>
+  </ul>
+  <p>Ces défauts n'apparaissent que si l'on compare à une référence. C'est pourquoi la comparaison flux / batch est le contrôle central du projet.</p>
+</section>
+
+<!-- ============ 2 DONNÉES ============ -->
+<section id="s2">
+  <h2><span class="num">2</span>Données : source, dictionnaire, rejets</h2>
+  <h3><span class="num">2.1</span>Source et traçabilité</h3>
+  <table>
+    <thead><tr><th style="width:24%">Attribut</th><th>Valeur</th></tr></thead>
+    <tbody>
+      <tr><td>Jeu de données</td><td><i>Individual Household Electric Power Consumption</i>, UCI Machine Learning Repository, jeu n° 235</td></tr>
+      <tr><td>Auteurs, licence</td><td>Georges Hebrail et Alice Berard ; CC BY 4.0 (attribution obligatoire, rappelée dans le manifeste)</td></tr>
+      <tr><td>Contenu</td><td>Mesures à la minute d'un logement, du 16/12/2006 17:24 au 26/11/2010 21:02 ; 9 colonnes</td></tr>
+      <tr><td>Acquisition</td><td>Commande <code>.venv/bin/energy download</code>, le 18/11/2026 à 22:35 UTC. Le manifeste <code>data/manifests/uci.json</code> garde l'URL, la date, la taille et les empreintes.</td></tr>
+      <tr><td>Empreintes SHA-256</td><td>fichier <code>4259c9d7…94b7</code> (132 960 755 o) ; archive <code>9f84b46a…a3ff</code>. Chaque plan de rejeu et chaque message reprennent l'empreinte du fichier.</td></tr>
+      <tr><td>Reproductibilité du rejeu</td><td>Aucun tirage aléatoire, donc pas de graine. Le rejeu est déterminé par <code>producer-plan.json</code> (premier rang, nombre, fréquence des doublons et des retards). L'identifiant de chaque mesure vaut <code>SHA-256(empreinte : capteur : n° de ligne)</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="num">2.2</span>Dictionnaire des colonnes, résumé</h3>
+  <table>
+    <thead><tr><th style="width:27%">Colonne</th><th style="width:30%">Sens et unité</th><th>Traitement</th></tr></thead>
+    <tbody>
+      <tr><td><code>Date</code>, <code>Time</code></td><td>Date et heure murale de la mesure</td><td>Combinées en <code>event_time</code> (format <code>d/M/yyyy HH:mm:ss</code>). Aucune conversion d'heure d'été.</td></tr>
+      <tr><td><code>Global_active_power</code></td><td>Puissance active moyenne sur la minute, kW</td><td>Variable principale <code>power_kw</code> : réel fini et positif ou nul. Le zéro est valide.</td></tr>
+      <tr><td><code>Global_reactive_power</code>, <code>Voltage</code>, <code>Global_intensity</code></td><td>kW, V, A (moyennes sur la minute)</td><td>Conservées telles quelles dans le journal, ni nettoyées ni imputées.</td></tr>
+      <tr><td><code>Sub_metering_1</code> à <code>_3</code></td><td>Énergie active, Wh par minute</td><td>Idem, conservées dans le journal.</td></tr>
+      <tr><td>Enveloppe ajoutée</td><td><code>event_id</code>, <code>sensor_id</code>, <code>source_sha256</code>, <code>source_line</code>, <code>emitted_at_ms</code>, <code>injection</code></td><td>Identité stable, provenance, instant d'émission (ms Unix) et étiquette de perturbation (<code>none</code>, <code>duplicate</code>, <code>delayed</code>, <code>labelled_spike</code>).</td></tr>
+    </tbody>
+    <caption><b>Tableau 2.</b> Dictionnaire résumé. La version complète est dans <code>docs/DATA_DICTIONARY.md</code>.</caption>
+  </table>
+
+  <h3><span class="num">2.3</span>Règles de rejet et comptes réels</h3>
+  <p>Chaque message reçoit au plus un motif de rejet, dans cet ordre de priorité : enveloppe ou identifiant invalide ; capteur manquant ; provenance manquante ; instant d'émission invalide ; date ou heure invalide ; puissance active manquante ou non numérique (dont <code>?</code>) ; NaN ou infini ; puissance négative. Une mesure n'est <strong>jamais imputée ni mise à zéro</strong>. Les rejets restent dans le journal HDFS avec leur motif, à part des données propres. Le fichier brut n'est jamais modifié.</p>
+  <table class="keep">
+    <thead><tr><th>Préparation Spark du fichier complet (HDFS)</th><th class="r">Lignes</th><th class="r">Part</th></tr></thead>
+    <tbody>
+      <tr><td>Lignes lues dans <code>/energy/raw/household_power_consumption.txt</code></td><td class="r">2 075 259</td><td class="r">100 %</td></tr>
+      <tr><td>Lignes propres, écrites en Parquet partitionné par <code>event_date</code></td><td class="r">2 049 280</td><td class="r">98,75 %</td></tr>
+      <tr><td>Rejets <code>missing_or_non_numeric_active_power</code>, écrits à part</td><td class="r">25 979</td><td class="r">1,25 %</td></tr>
+      <tr><td>Rejets d'horodatage après correction du format (avant : 1 716 480)</td><td class="r">0</td><td class="r">0 %</td></tr>
+    </tbody>
+    <caption><b>Tableau 3.</b> Comptes du job <code>jobs/prepare.py</code>, lus dans le plan et la sortie Spark (<code>reports/real-sensor-10k-20261124230048/source-prepare-fixed.log</code>). Total conservé : 2 049 280 + 25 979 = 2 075 259.</caption>
+  </table>
+  <p><b>Partitionnement Parquet.</b> Les sorties propres et les mesures acceptées sont partitionnées par jour (<code>event_date</code>), car toutes les lectures du projet portent sur un jour : la requête Cassandra, la calibration sur une semaine et la comparaison. Spark ne lit alors que les répertoires utiles. Le prix est connu depuis S3 : 1 442 jours d'environ 1 440 lignes donnent beaucoup de petits fichiers, qui coûtent de la mémoire au NameNode. C'est acceptable à ce volume ; une copie compactée serait nécessaire au-delà (section 7.3).</p>
+</section>
+
+<!-- ============ 3 ARCHITECTURE ============ -->
+<section id="s3">
+  <h2><span class="num">3</span>Architecture et répartition sur le cluster</h2>
+  <p class="lead">La topologie reprend le cluster EFM fourni par l'enseignant, réduit aux quatre services du sujet. Le code refuse de démarrer en mode local, ou avec des checkpoints hors de HDFS.</p>
+  <figure>
+  <svg viewBox="0 0 600 318" role="img" aria-label="Architecture : producteur, Kafka, Spark, HDFS, Cassandra, batch et comparaison">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1616be"/></marker>
+      <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#474754"/></marker>
+    </defs>
+    <g font-family="-apple-system,Helvetica Neue,Arial,sans-serif" font-size="9.5" fill="#141419">
+      <!-- row 1 -->
+      <rect x="6" y="14" width="124" height="70" rx="4" fill="#fff" stroke="#474754"/>
+      <text x="68" y="32" text-anchor="middle" font-weight="700" font-size="10.5">Fichier UCI</text>
+      <text x="68" y="48" text-anchor="middle">2 075 259 lignes</text>
+      <text x="68" y="61" text-anchor="middle">133 Mo, SHA-256</text>
+      <text x="68" y="74" text-anchor="middle" fill="#474754">CC BY 4.0</text>
+
+      <rect x="160" y="14" width="124" height="70" rx="4" fill="#eeeeff" stroke="#1616be"/>
+      <text x="222" y="32" text-anchor="middle" font-weight="700" font-size="10.5" fill="#10109d">Producteur Python</text>
+      <text x="222" y="48" text-anchor="middle">event_id stable</text>
+      <text x="222" y="61" text-anchor="middle">emitted_at_ms</text>
+      <text x="222" y="74" text-anchor="middle">acks=all, débit réglable</text>
+
+      <rect x="314" y="14" width="124" height="70" rx="4" fill="#eeeeff" stroke="#1616be"/>
+      <text x="376" y="32" text-anchor="middle" font-weight="700" font-size="10.5" fill="#10109d">Kafka, 3 brokers</text>
+      <text x="376" y="48" text-anchor="middle">topic 3 partitions</text>
+      <text x="376" y="61" text-anchor="middle">2 copies (RF 2)</text>
+      <text x="376" y="74" text-anchor="middle">clé = capteur</text>
+
+      <rect x="468" y="14" width="126" height="70" rx="4" fill="#1616be"/>
+      <text x="531" y="32" text-anchor="middle" font-weight="700" font-size="10.5" fill="#fff">Spark Streaming</text>
+      <text x="531" y="48" text-anchor="middle" fill="#fff">1 maître, 2 workers</text>
+      <text x="531" y="61" text-anchor="middle" fill="#fff">× 2 cœurs</text>
+      <text x="531" y="74" text-anchor="middle" fill="#fff">audit · accept · windows</text>
+
+      <g stroke="#1616be" stroke-width="1.5" marker-end="url(#ar)">
+        <line x1="130" y1="49" x2="158" y2="49"/>
+        <line x1="284" y1="49" x2="312" y2="49"/>
+        <line x1="438" y1="49" x2="466" y2="49"/>
+      </g>
+      <text x="145" y="10" text-anchor="middle" font-size="8" fill="#474754">rejeu</text>
+      <text x="299" y="10" text-anchor="middle" font-size="8" fill="#474754">JSON 521 o</text>
+      <text x="453" y="10" text-anchor="middle" font-size="8" fill="#474754">offsets</text>
+
+      <!-- row 2 -->
+      <rect x="314" y="136" width="124" height="84" rx="4" fill="#eeeeff" stroke="#1616be"/>
+      <text x="376" y="154" text-anchor="middle" font-weight="700" font-size="10.5" fill="#10109d">HDFS</text>
+      <text x="376" y="168" text-anchor="middle">1 NameNode, 3 DataNodes</text>
+      <text x="376" y="181" text-anchor="middle">blocs 16 Mio × 2 copies</text>
+      <text x="376" y="194" text-anchor="middle">journal, acceptées</text>
+      <text x="376" y="207" text-anchor="middle">checkpoints</text>
+
+      <rect x="468" y="136" width="126" height="84" rx="4" fill="#eeeeff" stroke="#1616be"/>
+      <text x="531" y="154" text-anchor="middle" font-weight="700" font-size="10.5" fill="#10109d">Cassandra, 2 nœuds</text>
+      <text x="531" y="168" text-anchor="middle">RF 2, cohérence ONE</text>
+      <text x="531" y="181" text-anchor="middle">measurements_by_day</text>
+      <text x="531" y="194" text-anchor="middle">windows_by_day</text>
+      <text x="531" y="207" text-anchor="middle">clés déterministes</text>
+
+      <rect x="160" y="136" width="124" height="84" rx="4" fill="#fff" stroke="#1616be" stroke-dasharray="4 3"/>
+      <text x="222" y="154" text-anchor="middle" font-weight="700" font-size="10.5" fill="#10109d">Batch de référence</text>
+      <text x="222" y="168" text-anchor="middle">Spark sur les mêmes</text>
+      <text x="222" y="181" text-anchor="middle">mesures acceptées</text>
+      <text x="222" y="194" text-anchor="middle">même calcul de</text>
+      <text x="222" y="207" text-anchor="middle">fenêtres</text>
+
+      <rect x="6" y="136" width="124" height="84" rx="4" fill="#fff" stroke="#474754"/>
+      <text x="68" y="154" text-anchor="middle" font-weight="700" font-size="10.5">Préparation batch</text>
+      <text x="68" y="168" text-anchor="middle">fichier complet</text>
+      <text x="68" y="181" text-anchor="middle">propres / rejets</text>
+      <text x="68" y="194" text-anchor="middle">calibration du seuil</text>
+      <text x="68" y="207" text-anchor="middle" fill="#474754">jobs/prepare, calibrate</text>
+
+      <!-- arrows row1 to row2 -->
+      <g stroke="#1616be" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+        <line x1="531" y1="84" x2="531" y2="134"/>
+        <path d="M500 84 L420 134"/>
+        <path d="M314 178 L286 178"/>
+      </g>
+      <g stroke="#474754" stroke-width="1.3" fill="none" marker-end="url(#ag)" stroke-dasharray="3 3">
+        <path d="M40 84 L40 110 L360 110 L360 134"/>
+        <path d="M68 134 L68 112"/>
+      </g>
+      <text x="200" y="106" font-size="8" fill="#474754">copie brute dans HDFS (make upload)</text>
+      <text x="537" y="112" font-size="8" fill="#474754">upserts</text>
+      <text x="420" y="104" font-size="8" fill="#474754" transform="rotate(-32 450 108)">Parquet</text>
+      <text x="300" y="172" font-size="8" fill="#474754" text-anchor="middle">lit</text>
+
+      <!-- row 3 -->
+      <rect x="160" y="262" width="278" height="46" rx="4" fill="#fff" stroke="#235746" stroke-width="1.5"/>
+      <text x="299" y="281" text-anchor="middle" font-weight="700" font-size="10.5" fill="#235746">Comparaison flux / batch</text>
+      <text x="299" y="296" text-anchor="middle">jointure complète par (run, capteur, jour, début de fenêtre)</text>
+
+      <rect x="468" y="262" width="126" height="46" rx="4" fill="#fff" stroke="#474754"/>
+      <text x="531" y="281" text-anchor="middle" font-weight="700" font-size="10.5">Requêtes, tableau</text>
+      <text x="531" y="296" text-anchor="middle">de bord local</text>
+
+      <g stroke="#235746" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+        <line x1="222" y1="220" x2="222" y2="260"/>
+        <path d="M500 220 L500 240 L420 240 L420 260"/>
+      </g>
+      <g stroke="#1616be" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+        <line x1="560" y1="220" x2="560" y2="260"/>
+      </g>
+      <text x="554" y="244" font-size="8" fill="#474754" text-anchor="end">3 requêtes</text>
+      <text x="228" y="244" font-size="8" fill="#474754">attendu</text>
+      <text x="426" y="254" font-size="8" fill="#474754">stocké</text>
+    </g>
+  </svg>
+  <figcaption><b>Figure 1.</b> Architecture. Traits pleins bleus : chemin du flux. Tirets : chemins batch. Une seule application Spark porte trois requêtes nommées ; chacune a son propre checkpoint dans HDFS.</figcaption>
+  </figure>
+
+  <h3><span class="num">3.1</span>Topologie et répartition</h3>
+  <table>
+    <thead><tr><th style="width:12%">Couche</th><th style="width:22%">Nœuds et réglages</th><th>Comment les données se répartissent</th><th style="width:22%">Notion du cours</th></tr></thead>
+    <tbody>
+      <tr><td><b>HDFS</b></td><td>1 NameNode, 3 DataNodes ; blocs de 16 Mio ; 2 copies ; heartbeat 3 s, recheck 15 s</td><td>Fichier brut en 8 blocs, 2 copies vivantes de chaque bloc sur 3 DataNodes (vérifié par <code>hdfs fsck</code>). Un DataNode peut tomber sans perte.</td><td>S3 : blocs, réplication, NameNode qui ne voit jamais passer les données</td></tr>
+      <tr><td><b>Kafka</b></td><td>3 brokers KRaft ; topic 3 partitions, RF 2 ; producteur <code>acks=all</code> et idempotent</td><td>La clé de message est le capteur : toutes les mesures de <code>house01</code> vont dans <b>une</b> partition, ce qui garantit leur ordre. Avec un seul logement, les deux autres partitions restent vides (section 7.2).</td><td>Vélocité, offset, rejeu ; même clé, même partition</td></tr>
+      <tr><td><b>Spark</b></td><td>1 maître, 2 workers × 2 cœurs, 1 Gio chacun ; 4 partitions de shuffle ; <code>maxPartitionBytes</code> 16 Mio</td><td>Lecture du fichier : un split par bloc HDFS, comme en MapReduce. Fenêtres : shuffle par clé (run, capteur, fenêtre) vers 4 partitions, soit une par cœur.</td><td>S4 : split, shuffle and sort, localité des données</td></tr>
+      <tr><td><b>Cassandra</b></td><td>2 nœuds ; <code>SimpleStrategy</code>, RF 2 ; cohérence ONE par défaut</td><td>Chaque partition (run, capteur, jour) a une copie sur chacun des deux nœuds. C'est de la réplication complète, pas un partage de charge.</td><td>S2 : shared nothing, « la panne est la norme »</td></tr>
+    </tbody>
+    <caption><b>Tableau 4.</b> Topologie du fichier <code>compose.yaml</code>. Versions figées : Hadoop 3.5.0, Kafka 4.1.0, Spark 4.3.0 (image épinglée par empreinte, connecteur 4.3.0 assorti), Cassandra 5.0.</caption>
+  </table>
+
+  <h3><span class="num">3.2</span>Choix reliés aux notions S2 à S4</h3>
+  <ul>
+    <li><b>Shared nothing et réplication (S2, S3).</b> Chaque couche tolère la perte d'une machine : 2 copies HDFS sur 3 DataNodes, RF 2 sur 3 brokers, RF 2 sur 2 nœuds Cassandra. On paie ce choix en disque (× 2, tableau 1).</li>
+    <li><b>Combiner (somme, effectif) (S4).</b> Une fenêtre stocke <code>sample_count</code> et <code>sum_kw</code>, et la moyenne vaut <code>sum_kw / sample_count</code>. Somme, effectif, minimum et maximum sont associatifs et commutatifs : Spark les agrège partiellement avant le shuffle, comme un combiner. Une moyenne seule ne se combine pas ; une médiane non plus.</li>
+    <li><b>Shuffle par clé (S4).</b> Le shuffle est l'étape chère : avec 4 partitions de shuffle pour 4 cœurs, chaque tâche reçoit toutes les lignes d'une même clé de fenêtre.</li>
+    <li><b>Pourquoi un cluster pour 133 Mo ?</b> Pour le volume, il n'en faut pas (section 1.3). Le cluster sert ici la disponibilité et la reprise : offsets rejouables, checkpoints répliqués, écritures qui continuent si une machine tombe.</li>
+  </ul>
+</section>
+
+<!-- ============ 4 FLUX ============ -->
+<section id="s4">
+  <h2><span class="num">4</span>Traitement en flux</h2>
+  <h3><span class="num">4.1</span>Trois requêtes chaînées par HDFS</h3>
+  <p>Spark ne permet pas d'enchaîner directement une déduplication avec état et une agrégation en mode <code>update</code> (limite documentée de Spark 4.3). Le traitement est donc découpé en trois requêtes, séparées par des fichiers Parquet immuables dans HDFS :</p>
+  <table>
+    <thead><tr><th style="width:12%">Requête</th><th style="width:31%">Entrée → sortie</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><code>audit</code></td><td>Kafka → journal Parquet des livraisons</td><td>Garde chaque message brut, son topic, sa partition, son offset, les champs lus et le motif de rejet. Aucun état.</td></tr>
+      <tr><td><code>accept</code></td><td>journal → <code>accepted/batch-&lt;id&gt;/</code> + Cassandra (mesures)</td><td>Filtre les valides, puis dédoublonne sous watermark. Chaque micro-lot est écrit dans un répertoire caché, puis renommé d'un coup (opération atomique). Un micro-lot rejoué retrouve ce répertoire et ne le réécrit pas.</td></tr>
+      <tr><td><code>windows</code></td><td>acceptées → Cassandra (fenêtres)</td><td>Fenêtres glissantes avec watermark, sortie <code>update</code>, écriture par <code>foreachBatch</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="num">4.2</span>Temps de l'événement, fenêtres et watermark</h3>
+  <p>On regroupe par l'heure de la mesure (<code>event_time</code>), jamais par l'heure d'arrivée. Les fenêtres durent <b>5 minutes</b> et glissent d'<b>1 minute</b> : chaque mesure appartient à 5 fenêtres. Un rejeu de <i>n</i> minutes consécutives produit donc <i>n</i> + 4 fenêtres (200 mesures donnent 204 fenêtres). La <b>watermark de 10 minutes</b> fixe la politique de retard : Spark attend les retardataires jusqu'à 10 minutes derrière le plus grand <code>event_time</code> déjà vu. Au-delà, l'événement est écarté, et l'opérateur le <b>compte</b> (<code>numRowsDroppedByWatermark</code>). Le compte est enregistré à chaque micro-lot dans <code>reports/&lt;run&gt;/progress/</code>.</p>
+  <figure>
+  <svg viewBox="0 0 600 118" role="img" aria-label="Fenêtres de 5 minutes glissant d'une minute et watermark de 10 minutes">
+    <defs><marker id="aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#873c31"/></marker></defs>
+    <g font-family="-apple-system,Helvetica Neue,Arial,sans-serif" font-size="9" fill="#141419">
+      <line x1="20" y1="96" x2="590" y2="96" stroke="#474754"/>
+      <g fill="#474754" text-anchor="middle" font-size="8.5">
+        <text x="40" y="110">02:00</text><text x="80" y="110">02:01</text><text x="120" y="110">02:02</text><text x="160" y="110">02:03</text><text x="200" y="110">02:04</text><text x="240" y="110">02:05</text><text x="280" y="110">02:06</text><text x="320" y="110">02:07</text><text x="360" y="110">02:08</text><text x="400" y="110">02:09</text><text x="440" y="110">02:10</text>
+      </g>
+      <g fill="#eeeeff" stroke="#1616be">
+        <rect x="40" y="8" width="200" height="11" rx="2"/>
+        <rect x="80" y="22" width="200" height="11" rx="2"/>
+        <rect x="120" y="36" width="200" height="11" rx="2"/>
+        <rect x="160" y="50" width="200" height="11" rx="2"/>
+        <rect x="200" y="64" width="200" height="11" rx="2" fill="#1616be"/>
+      </g>
+      <text x="408" y="73" fill="#10109d" font-weight="700">[02:04, 02:09) : 5 mesures</text>
+      <line x1="200" y1="4" x2="200" y2="92" stroke="#235746" stroke-dasharray="3 2"/>
+      <circle cx="200" cy="96" r="4" fill="#235746"/>
+      <text x="410" y="17" fill="#235746">la mesure de 02:04 appartient aux 5 fenêtres</text>
+      <text x="410" y="30" fill="#235746">qui commencent de 02:00 à 02:04</text>
+      <line x1="590" y1="89" x2="140" y2="89" stroke="#873c31" stroke-width="1.3" marker-end="url(#aw)"/>
+      <text x="590" y="85" text-anchor="end" fill="#873c31">watermark = plus grand event_time vu − 10 min</text>
+    </g>
+  </svg>
+  <figcaption><b>Figure 2.</b> Fenêtres de 5 min glissant d'1 min, sur des mesures réelles du 24/12/2006. La fenêtre pleine [02:04, 02:09) est recalculée à la main en section 6.4.</figcaption>
+  </figure>
+
+  <h3><span class="num">4.3</span>Dédoublonnage par identifiant stable</h3>
+  <p>Un producteur relancé renvoie des messages déjà publiés. Chaque mesure porte donc un <code>event_id</code> qui dépend seulement du fichier, du capteur et du numéro de ligne. La requête <code>accept</code> applique <code>dropDuplicates(["event_id", "event_time"])</code> sous la même watermark : l'état gardé pour reconnaître un doublon est borné à 10 minutes de temps d'événement. Une protection contre un rejeu illimité dans le temps n'est pas promise. Une nouvelle expérience prend un nouvel identifiant de run et un nouveau topic. Un contrat de run (empreinte des paramètres dans HDFS) refuse de reprendre des checkpoints avec une fenêtre, une watermark ou un seuil différents.</p>
+
+  <h3><span class="num">4.4</span>Checkpoints et écritures idempotentes</h3>
+  <p>Chaque requête a son checkpoint dans HDFS (<code>/energy/runs/&lt;run&gt;/checkpoints/{audit,accept,windows}</code>). Il garde les offsets Kafka lus et l'état des fenêtres et du dédoublonnage. Après un arrêt, Spark rejoue le dernier micro-lot non validé. La sortie supporte ce rejeu, car les écritures Cassandra sont des <b>upserts sur une clé fixe</b> : la même fenêtre (run, capteur, jour, début) réécrite avec la même somme et le même effectif remplace la ligne, sans en créer une seconde. La table stocke des valeurs complètes, jamais des compteurs incrémentaux. Une alerte devenue fausse est effacée par la réécriture <code>is_alert=false</code>. La garantie annoncée est donc : <b>livraison au moins une fois vers une sortie idempotente</b>. L'exactly-once de bout en bout n'est pas revendiqué tant que l'arrêt brutal n'a pas été démontré sur la topologie complète (annexe A).</p>
+
+  <h3><span class="num">4.5</span>Règle d'alerte et calibration du seuil à 4,31 kW</h3>
+  <p class="keep">Règle : <code>is_alert = (mean_kw &gt; 4,31) AND (sample_count &gt;= 3)</code>. Une fenêtre de moins de 3 mesures est stockée avec son effectif, mais ne déclenche pas d'alerte. Le seuil de 2,5 kW des premiers essais était illustratif. Le seuil final est <b>calibré</b> avec le calcul de fenêtres du flux, appliqué en batch sur les lignes propres de HDFS (<code>jobs/calibrate.py</code>). La semaine du 17 au 23/12/2006 sert de base, la suivante de contrôle. Seules les fenêtres entièrement contenues dans chaque semaine comptent. Le 95<sup>e</sup> percentile de la base vaut 4,3072 kW, arrondi au centième supérieur : <b>4,31 kW</b>.</p>
+  <table class="keep">
+    <thead><tr><th>Période</th><th class="r">Fenêtres éligibles</th><th class="r">Au-dessus de 2,50 kW</th><th class="r">Au-dessus de 4,31 kW</th></tr></thead>
+    <tbody>
+      <tr><td>Base, 17 au 23/12/2006</td><td class="r">10 076</td><td class="r">2 854 (28,32 %)</td><td class="r">504 (5,00 %)</td></tr>
+      <tr><td>Contrôle, 24 au 30/12/2006</td><td class="r">10 076</td><td class="r">2 722 (27,01 %)</td><td class="r">542 (5,38 %)</td></tr>
+    </tbody>
+    <caption><b>Tableau 5.</b> Calibration (<code>reports/calibration-20261125/calibration.json</code>). Un calcul indépendant sur le fichier UCI d'origine retrouve les six comptes et le percentile. Le seuil à 2,5 kW alerterait sur plus d'une fenêtre sur quatre. La semaine de contrôle contient Noël, d'où un taux un peu plus haut. Une alerte signale une forte consommation, pas une panne : un pic n'est pas une panne.</caption>
+  </table>
+</section>
+
+<!-- ============ 5 NOSQL ============ -->
+<section id="s5">
+  <h2><span class="num">5</span>Modèle NoSQL</h2>
+  <h3><span class="num">5.1</span>Partir des requêtes</h3>
+  <p>En Cassandra, on dessine une table par requête. Le sujet impose de servir sans parcourir toute la table :</p>
+  <table>
+    <thead><tr><th style="width:4%">#</th><th style="width:30%">Question</th><th>Requête servie</th></tr></thead>
+    <tbody>
+      <tr><td>Q1</td><td>Toutes les mesures d'un capteur pour un jour</td><td><code>SELECT * FROM measurements_by_day WHERE run_id=? AND sensor_id=? AND day=?</code></td></tr>
+      <tr><td>Q2</td><td>Les N dernières fenêtres d'un capteur</td><td><code>SELECT * FROM windows_by_day WHERE run_id=? AND sensor_id=? AND day=? LIMIT ?</code>, déjà triées par début de fenêtre décroissant</td></tr>
+      <tr><td>Q3</td><td>Les alertes d'un capteur pour un jour</td><td>Même partition que Q2 ; le client garde les lignes <code>is_alert</code>. Une partition compte au plus environ 1 440 lignes : la lecture reste bornée, sans <code>ALLOW FILTERING</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="num">5.2</span>Tables réelles</h3>
+<pre><code>CREATE KEYSPACE energy WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 2};
+
+CREATE TABLE energy.measurements_by_day (
+  run_id text, sensor_id text, day date, event_time timestamp, event_id text,
+  power_kw double, source_line bigint, source_sha256 text, emitted_at_ms bigint,
+  PRIMARY KEY ((run_id, sensor_id, day), event_time, event_id));
+
+CREATE TABLE energy.windows_by_day (
+  run_id text, sensor_id text, day date, window_start timestamp, window_end timestamp,
+  sample_count bigint, sum_kw double, mean_kw double, min_kw double, max_kw double,
+  threshold_kw double, is_alert boolean, latest_emitted_at_ms bigint,
+  PRIMARY KEY ((run_id, sensor_id, day), window_start))
+  WITH CLUSTERING ORDER BY (window_start DESC);</code></pre>
+  <p class="small">Source : <code>src/energy_streaming/cassandra_io.py</code>. Le keyspace est créé une seule fois, puis vérifié (SimpleStrategy, RF 2) à chaque démarrage.</p>
+  <ul>
+    <li><b>Clé de partition (run, capteur, jour).</b> Elle correspond à la consigne « table partitionnée par capteur et jour ». Le <code>run_id</code> isole les expériences. Une partition contient au plus 1 440 mesures : elle est bornée et ne grossit pas avec le temps.</li>
+    <li><b>Clés de tri.</b> Pour les mesures, <code>event_time</code> puis <code>event_id</code> : c'est l'ordre « horodatage puis identifiant » de la fiche, et l'identifiant rend la clé unique. Pour les fenêtres, <code>window_start DESC</code> : les dernières fenêtres se lisent dans l'ordre naturel de la partition.</li>
+    <li><b>Idempotence.</b> En CQL, un <code>INSERT</code> sur une clé existante remplace la ligne. La clé (run, capteur, jour, début de fenêtre) est déterministe, donc rejouer un agrégat ne crée pas de doublon.</li>
+  </ul>
+
+  <h3><span class="num">5.3</span>Pourquoi Cassandra, et pas Redis ou MongoDB</h3>
+  <table>
+    <thead><tr><th style="width:15%">Base</th><th>Ce qu'elle ferait ici</th><th style="width:32%">Verdict</th></tr></thead>
+    <tbody>
+      <tr><td><b>Cassandra</b></td><td>Écritures continues absorbées par le commit log et la memtable. Lecture d'une journée = une partition. Pas de nœud maître. Cohérence réglable requête par requête.</td><td>Retenue : elle colle aux deux accès du sujet (écrire sans fin, relire par capteur et par jour).</td></tr>
+      <tr><td>Redis (sujet 10)</td><td>Excellente pour des compteurs en direct en mémoire. Mais l'historique de plusieurs années devrait tenir en RAM, et sa persistance est secondaire.</td><td>Adaptée au comptage du sujet 10, pas à un historique relisible.</td></tr>
+      <tr><td>MongoDB</td><td>Un document par jour et par capteur serait possible. Mais les écritures passent par un primaire unique par jeu de réplicas.</td><td>Possible, moins naturelle pour un flux d'écritures sans maître.</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="num">5.4</span>RF 2, cohérence ONE contre QUORUM</h3>
+  <p>Avec RF 2, le quorum vaut ⌊2 / 2⌋ + 1 = <b>2</b> : une requête QUORUM attend les <b>deux</b> copies. Si un nœud s'arrête, ONE continue d'écrire et de lire sur le nœud restant ; la copie manquante est rattrapée au retour du nœud. QUORUM, lui, est refusé (indisponibilité). Le flux écrit en ONE : on choisit la disponibilité, et la cohérence est rétablie au retour du nœud. En QUORUM, le micro-lot échoue, la requête Spark s'arrête, et le checkpoint permet de rejouer le micro-lot après le retour du nœud. Les deux comportements seront observés en direct (annexe A, tableau 9). Note de développement : l'expérience « 2 nœuds actifs pendant le calcul » n'a pas tenu dans 8 Go (arrêts mémoire de Cassandra). La topologie réduite a donc mis le second nœud en pause après la création du schéma.</p>
+</section>
+
+<!-- ============ 6 VALIDATION ============ -->
+<section id="s6">
+  <h2><span class="num">6</span>Validation et expériences chiffrées</h2>
+  <h3><span class="num">6.1</span>Protocole</h3>
+  <ul>
+    <li><b>Référence.</b> Après vidage du flux, un batch Spark relit les mesures acceptées dans HDFS, les dédoublonne et applique <b>le même</b> calcul de fenêtres (<code>transforms.windows</code>). La référence porte sur les mêmes mesures acceptées que le flux, pas sur les 2 millions de lignes, car on ne compare pas un rejeu de 200 000 mesures à un fichier complet.</li>
+    <li><b>Comparaison.</b> Jointure complète entre la référence et une lecture Cassandra, sur la clé (run, capteur, jour, début de fenêtre). Est un écart : une fenêtre absente d'un côté, un effectif différent, une somme ou une moyenne qui diffère de plus de 10<sup>-9</sup>, ou un drapeau d'alerte différent. Les écarts sont écrits dans HDFS (<code>validation/mismatches</code>) pour être inspectés.</li>
+    <li><b>Comptes.</b> <code>quality.json</code> donne les messages livrés, les mesures acceptées et les valides non acceptées ; les fichiers de progression donnent les doublons et les retards écartés par chaque opérateur.</li>
+    <li><b>Environnement des essais de cette section.</b> Mac M3 (Apple Silicon, arm64), 8 Go ; Docker ≈ 3,8 Gio utilisables. Topologie réduite : 3 brokers Kafka, 3 DataNodes, <b>1 worker Spark actif</b>, <b>1 nœud Cassandra actif</b> (RF 2 configuré, second nœud en pause), cohérence ONE.</li>
+  </ul>
+
+  <h3><span class="num">6.2</span>Résultats mesurés en développement</h3>
+  <table>
+    <thead><tr><th style="width:21%">Run (<code>reports/…</code>)</th><th style="width:37%">Entrée rejouée</th><th class="r">Livrés</th><th class="r">Acceptés</th><th class="r">Fenêtres<br>att. / stockées</th><th class="r">Écarts</th><th class="r">Rejets<br>watermark</th></tr></thead>
+    <tbody>
+      <tr><td class="run"><code>smoke-mac</code></td><td>Fixture synthétique de 5 lignes, rejouée 2 fois avec doublons</td><td class="r">12</td><td class="r">5</td><td class="r">9 / 9</td><td class="r ok">0</td><td class="r">0</td></tr>
+      <tr><td class="run"><code>real-slow-20261124223513</code></td><td>200 lignes UCI, 10 msg/s, <b>sans clé Kafka</b></td><td class="r">200</td><td class="r">200</td><td class="r">204 / 204</td><td class="r ko">9</td><td class="r ko">9</td></tr>
+      <tr><td class="run"><code>real-sensor-key-20261124225641</code></td><td>Mêmes 200 lignes, clé = capteur</td><td class="r">200</td><td class="r">200</td><td class="r">204 / 204</td><td class="r ok">0</td><td class="r">0</td></tr>
+      <tr><td class="run"><code>real-sensor-batches-20261124225831</code></td><td>Idem, 50 offsets au plus par micro-lot</td><td class="r">200</td><td class="r">200</td><td class="r">204 / 204</td><td class="r ok">0</td><td class="r">0</td></tr>
+      <tr><td class="run"><code>real-sensor-10k-20261124230048</code></td><td>10 000 lignes UCI, 1 000 msg/s demandés, reprise sur checkpoints</td><td class="r">10 000</td><td class="r">9 998</td><td class="r">10 004 / 10 004</td><td class="r ok">0</td><td class="r">0</td></tr>
+      <tr><td class="run"><code>real-date-boundary-20261124231349</code></td><td>200 lignes à cheval sur le 31/12/2006 et le 01/01/2007</td><td class="r">200</td><td class="r">200</td><td class="r">204 / 204</td><td class="r ok">0</td><td class="r">0</td></tr>
+      <tr><td class="run"><code>real-calibrated-20261125</code></td><td>200 lignes du 24/12/2006 (dès la ligne 10 601), seuil 4,31 kW</td><td class="r">200</td><td class="r">200</td><td class="r">204 / 204</td><td class="r ok">0</td><td class="r">0</td></tr>
+    </tbody>
+    <caption><b>Tableau 6.</b> Un essai par ligne, topologie réduite. Les 2 mesures non acceptées du run 10 000 ont une puissance manquante. Sur <code>smoke-mac</code>, 7 doublons ont été écartés et l'unique alerte (seuil 2,5 kW) est retrouvée. Sur <code>real-calibrated</code>, Cassandra renvoie les 7 alertes prévues à partir des lignes source. Sur 10 000 mesures, l'envoi a duré 11,6 s pour 1 000 msg/s demandés (un seul essai : ce n'est pas une mesure de performance).</caption>
+  </table>
+
+  <h3><span class="num">6.3</span>Un résultat négatif, expliqué : 9 fenêtres fausses</h3>
+  <p>Le premier rejeu réel envoyait les messages <b>sans clé</b>. Le client Kafka les répartissait donc entre les 3 partitions, et l'ordre global des mesures était perdu. Or la watermark avance avec le plus grand <code>event_time</code> vu, toutes partitions confondues. Quand une partition prenait de l'avance, des mesures plus anciennes d'une autre partition arrivaient derrière la watermark. L'étape des fenêtres a écarté 9 lignes, et 9 fenêtres sur 204 différaient du batch. Les mesures elles-mêmes étaient bien toutes acceptées (200 sur 200), car le dédoublonnage a sa propre progression en temps d'événement. <b>Correction</b> : clé Kafka = capteur, l'identifiant restant dans le message pour le dédoublonnage. Trois reprises isolées donnent ensuite 0 écart et 0 rejet par la watermark. Un test de non-régression vérifie la clé et l'identifiant.</p>
+
+  <h3><span class="num">6.4</span>Les quatre contrôles demandés</h3>
+  <table>
+    <thead><tr><th style="width:21%">Contrôle</th><th>Preuve</th><th style="width:11%">État</th></tr></thead>
+    <tbody>
+      <tr><td><b>Agrégat recalculé à la main</b></td><td>Fenêtre [02:04, 02:09) du 24/12/2006, run <code>real-calibrated-20261125</code>. Lignes source 10 601 à 10 605 : 5,502 + 5,394 + 3,552 + 5,346 + 5,694 = <b>25,488 kW</b> ; 25,488 / 5 = <b>5,0976 kW</b> &gt; 4,31 et effectif 5 ≥ 3, donc alerte. Cassandra stocke <code>sum_kw=25.488</code>, <code>mean_kw=5.0976</code>, <code>min_kw=3.552</code>, <code>max_kw=5.694</code>, <code>is_alert=true</code>. Sur la fixture : fenêtre de 10:00, (1 + 1 + 2 + 2 + 4) / 5 = 2 kW, retrouvée par le test Spark et par Cassandra.</td><td class="ok">Fait</td></tr>
+      <tr><td><b>Unicité des clés</b></td><td>Par construction, la clé primaire Cassandra est unique : un second <code>INSERT</code> remplace la ligne. Mesuré : sur 10 000 mesures, la jointure complète trouve 10 004 fenêtres attendues et 10 004 stockées, sans fenêtre en trop ni manquante.</td><td class="ok">Fait</td></tr>
+      <tr><td><b>Totaux conservés</b></td><td>Préparation : 2 049 280 propres + 25 979 rejets = 2 075 259 lignes lues. Rejeu de 10 000 : 9 998 acceptées + 2 rejets = 10 000 livraisons, et 0 valide non acceptée.</td><td class="ok">Fait</td></tr>
+      <tr><td><b>Relance sans doublon</b></td><td>Fixture rejouée deux fois avec doublons : 12 livraisons, 7 doublons écartés, toujours 5 mesures, 9 fenêtres, 1 alerte, 0 écart. Relance ordinaire sur les checkpoints HDFS : sortie normale, comptes inchangés. L'arrêt <b>brutal</b> en cours d'écriture reste à démontrer (tableau 9).</td><td>Fait en dév., panne à faire</td></tr>
+    </tbody>
+    <caption><b>Tableau 7.</b> Contrôles de justesse. Tests automatiques associés : 16 tests Python (identité des messages, perturbations, contrat de run, p95 sur au moins 100 observations, tableau de bord) et 2 tests Spark (analyse, fenêtres, doublons, retard écarté, reprise sur checkpoint, égalité avec le batch).</caption>
+  </table>
+
+  <h3 id="s65"><span class="num">6.5</span>Mesures de la campagne finale</h3>
+  <p>Les mesures de performance, la p95 de bout en bout, le rejeu de 200 000 mesures sur la topologie complète et les pannes en direct ne sont <b>pas encore faites</b>. Elles sont regroupées en <b>annexe A</b> (tableaux 8 à 10), en blanc, avec la commande exacte qui produira chaque valeur, et seront reportées ici après la campagne sur le PC 16 Go.</p>
+</section>
+
+<!-- ============ 7 RÉSULTATS ============ -->
+<section id="s7">
+  <h2><span class="num">7</span>Résultats et limites</h2>
+  <h3><span class="num">7.1</span>Ce qui est établi</h3>
+  <ul>
+    <li>La chaîne réelle Kafka (3 brokers) → Spark sur le cluster → HDFS → Cassandra fonctionne de bout en bout, sur des données UCI réelles.</li>
+    <li>Sur 10 000 mesures, le flux et le batch donnent les mêmes 10 004 fenêtres (0 écart), sans rejet par la watermark, après une reprise sur checkpoints.</li>
+    <li>Le passage de minuit et le passage d'année ne cassent ni les partitions par jour ni les fenêtres (204 sur 204).</li>
+    <li>Le fichier complet est profilé par Spark dans HDFS : 2 075 259 lignes, chaque rejet gardé avec son motif.</li>
+    <li>Le seuil de 4,31 kW est calibré sur une semaine, contrôlé sur la suivante (5,00 % puis 5,38 % de fenêtres en alerte) et retrouvé de bout en bout dans Cassandra (7 alertes prévues, 7 lues).</li>
+  </ul>
+
+  <h3><span class="num">7.2</span>Limites, dites et non cachées</h3>
+  <ul>
+    <li><b>Topologie réduite.</b> Tous les chiffres de la section 6.2 viennent d'un Mac de 8 Go, avec 1 worker et 1 nœud Cassandra actifs. Ils prouvent la justesse, pas la performance ni la tolérance aux pannes. La campagne finale (annexe A) est la seule source valable pour ces deux points.</li>
+    <li><b>Un worker contre deux sur une seule machine.</b> On s'attend à un gain faible ou nul : les deux workers partagent le même processeur et la même mémoire hôte. Les micro-lots de 5 s sont dominés par des coûts fixes (planification, écritures Cassandra), et une seule partition Kafka est active. D'après Amdahl, la partie non parallélisable borne le gain. Si le résultat est négatif, il sera expliqué, pas caché.</li>
+    <li><b>Une seule partition Kafka utile.</b> La clé par capteur garantit l'ordre, mais avec un seul logement, la lecture Kafka n'est pas parallèle. C'est le prix de la justesse (section 6.3).</li>
+    <li><b>Délais de développement non retenus.</b> Les rapports de développement contiennent assez d'observations (800 sur le run 10 000). Mais le flux y vide un arriéré accumulé dans Kafka, si bien que la p95 obtenue mesure surtout cette attente, pas un régime établi. Elle n'est donc pas citée comme indicateur. De même, le débit par micro-lot de la requête <code>audit</code> varie de 22 à 453 lignes/s sur ce run unique : sans médiane de 3 essais, on ne peut rien conclure.</li>
+    <li><b>Garanties.</b> Livraison au moins une fois vers une sortie idempotente ; pas d'exactly-once revendiqué. Le topic accepte <code>min.insync.replicas=1</code> : un message acquitté par le seul leader peut être perdu si ce leader tombe avant sa copie.</li>
+    <li><b>Temps.</b> Les heures UCI sont des heures murales sans fuseau. Spark les traite en UTC par convention de calcul, sans conversion d'heure d'été.</li>
+    <li><b>Portée.</b> Un logement, des perturbations injectées et étiquetées. Ni l'échelle d'une ville ni le diagnostic automatique de pannes ne sont démontrés.</li>
+  </ul>
+
+  <h3><span class="num">7.3</span>Dix fois plus de données : qu'est-ce qui casse ?</h3>
+  <table>
+    <thead><tr><th style="width:24%">Si on multiplie par 10</th><th>Ce qui tient</th><th style="width:38%">Ce qui casse en premier, et la parade</th></tr></thead>
+    <tbody>
+      <tr><td>Le fichier (1,3 Go, 80 blocs)</td><td>HDFS et la préparation Spark : 80 splits au lieu de 8, et 2,7 Go de disque après copies (calcul du tableau 1 × 10).</td><td>Les petits fichiers Parquet partitionnés par jour. Parade : compacter hors ligne une copie analytique.</td></tr>
+      <tr><td>Le débit (1 000 msg/s)</td><td>Kafka (≈ 4,2 Mbit/s) ; Cassandra en écriture.</td><td>Spark sur une seule partition Kafka. Parade : plusieurs capteurs, donc plusieurs clés, et plus de partitions.</td></tr>
+      <tr><td>Les capteurs (10 logements)</td><td>Le modèle Cassandra : une partition par (capteur, jour), toujours bornée.</td><td>Avec 2 nœuds et RF 2, aucune répartition de charge. Parade : un 3<sup>e</sup> nœud, ou plus, pour que RF 2 répartisse vraiment.</td></tr>
+      <tr><td>La mémoire</td><td>L'état des fenêtres est borné par la watermark (10 min).</td><td>Le pilote à 2 Go et les exécuteurs à 768 Mio, déjà justes en développement.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 8 QUI A FAIT QUOI ============ -->
+<section id="s8">
+  <h2><span class="num">8</span>Qui a fait quoi</h2>
+  <p>Les responsabilités ci-dessous sont celles prévues dans <code>docs/TEAM.md</code>. La colonne « travail réalisé » ne doit contenir que ce qui est prouvé par un commit ou un rapport d'expérience. Le socle initial commun n'est attribué à personne en particulier.</p>
+  <table>
+    <thead><tr><th style="width:17%">Membre</th><th style="width:25%">Responsabilité</th><th>Travail réalisé (commit, run)</th><th style="width:25%">Question technique préparée</th></tr></thead>
+    <tbody>
+      <tr><td><span class="todo">[Membre A]</span><br>chef de projet</td><td>Architecture et intégration : producteur, pipeline Spark, contrats de run, checkpoints</td><td><span class="todo">[à compléter : commits, runs]</span></td><td>Que se passe-t-il quand le flux repart de son checkpoint ?</td></tr>
+      <tr><td><span class="todo">[Membre B]</span></td><td>Qualité des données et validation indépendante : dictionnaire, rejets, calcul à la main, seuil, batch</td><td><span class="todo">[à compléter]</span></td><td>Pourquoi une mesure est-elle rejetée, et comment le seuil a-t-il été choisi ?</td></tr>
+      <tr><td><span class="todo">[Membre C]</span></td><td>Cassandra et résilience : requêtes, clés, RF et cohérence, pannes, mesures de latence et avant / après</td><td><span class="todo">[à compléter]</span></td><td>Que deviennent les écritures avec RF 2, en ONE puis en QUORUM ?</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 9 REPRODUIRE ============ -->
+<section id="s9">
+  <h2><span class="num">9</span>Reproduire</h2>
+  <p>Depuis un clone propre, avec Git, Python 3.12, Make et Docker Compose. Toute la campagne finale tient en une commande ; chaque phase prend un run, un topic et des checkpoints neufs, donc une relance ne mélange jamais deux essais.</p>
+<pre><code># Installation, tests et données
+make setup &amp;&amp; make image
+make test &amp;&amp; make test-spark                # 16 tests Python, 2 tests Spark
+.venv/bin/energy download                   # archive UCI, manifeste et SHA-256
+
+# Campagne complète sur le PC 16 Go (2 h 15 à 2 h 30, sans surveillance)
+make campagne                               # 9 phases, de cluster à export
+make campagne PHASE=200k                    # relancer une seule phase
+cat reports/validation-*/verdicts.txt       # une ligne OK, À VÉRIFIER ou ÉCHEC par phase
+
+# Commandes du cours, une à une (démonstration de soutenance)
+make repartition RUN=&lt;run&gt;                  # blocs HDFS, topic Kafka, nœuds et répliques Cassandra
+make panne-flux ; make reprise-flux RUN=&lt;run&gt;
+make panne-cassandra ; make retour-cassandra
+make lecture-one RUN=&lt;run&gt; ; make lecture-quorum RUN=&lt;run&gt;
+make un-worker ; make deux-workers
+
+# Développement (Mac 8 Go) et restitution
+make smoke-dev &amp;&amp; make dashboard            # http://127.0.0.1:8090</code></pre>
+  <p class="small">Preuves dans <code>reports/&lt;campagne&gt;/</code> : <code>commandes.log</code> (chaque commande exacte), <code>console.log</code>, <code>verdicts.txt</code> et les fichiers <code>&lt;phase&gt;-*</code>. Procédure : <code>docs/FULL_TEST_RUNBOOK.md</code>. Démonstration de 2 min avec panne : <code>docs/DEMO_SOUTENANCE.md</code>. Guide : <code>docs/guide.html</code>.</p>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section id="src">
+  <h2>Sources</h2>
+  <ol class="sources">
+    <li>Hebrail, G. et Berard, A. <i>Individual Household Electric Power Consumption</i> [jeu de données]. UCI Machine Learning Repository. Licence CC BY 4.0. https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption (DOI 10.24432/C58K54).</li>
+    <li>Menounga Mbilong, P. <i>Big Data et NoSQL</i>, séances S1 à S4 ; fiche du projet EFM, sujet 09 ; cluster EFM. Dépôt <code>github.com/M2P-git/tp-big-data</code>, révision <code>d8f4cba</code>. CI3 AI, 2026-2027.</li>
+    <li>Apache Spark 4.3.0, <i>Structured Streaming Programming Guide</i> : opérations non prises en charge, watermark, <code>foreachBatch</code>. https://spark.apache.org/docs/4.3.0/streaming/</li>
+    <li>Apache Kafka 4.1 (partitions, clés, <code>acks</code>, <code>min.insync.replicas</code>) et Apache Cassandra 5.0 (modélisation par les requêtes, niveaux de cohérence), documentations officielles : https://kafka.apache.org/documentation/ ; https://cassandra.apache.org/doc/5.0/</li>
+    <li>Dépôt du projet : <code>docs/STATUS.md</code> (mesures), <code>docs/ARCHITECTURE.md</code>, <code>docs/DATA_DICTIONARY.md</code>, <code>docs/PROVENANCE.md</code>, <code>reports/*/</code> (rapports JSON des runs cités).</li>
+  </ol>
+</section>
+</div>
+
+
+<div class="sheet">
+<section id="annA">
+  <h2><span class="num">A</span>Annexe : campagne finale, à compléter</h2>
+  <div class="pending">
+    <div class="pending-title">À compléter après la campagne sur le PC 16 Go</div>
+    <p style="margin-top:.3em">Rien ici n'est encore mesuré. Tout vient de <code>make campagne</code> (topologie complète, <code>compose.yaml</code> seul). « Phase · preuve » donne la phase et son fichier dans <code>reports/&lt;campagne&gt;/</code> ; résumé dans <code>verdicts.txt</code>, commandes exactes dans <code>commandes.log</code>.</p>
+    <p><b>Machine :</b> <span class="todo">[processeur, RAM, OS, mémoire Docker : <code>doctor.json</code>]</span> · <b>Cache :</b> non vidé entre essais (<code>workers-mediane.json</code>) · <b>Captures</b> Spark :8080 et :4040 pendant <code>200k</code> <span class="todo">[à joindre]</span></p>
+
+    <table class="cmd">
+      <thead><tr><th style="width:36%">Mesure</th><th style="width:14%">Valeur</th><th>Phase · preuve</th></tr></thead>
+      <tbody>
+        <tr><td>Topologie en charge : workers, DataNodes, nœuds UN, brokers</td><td><span class="blank">&nbsp;</span></td><td><code>cluster</code> · <code>cluster-spark-master.json</code>, <code>cluster-cassandra-status.log</code>, <code>cluster-kafka-brokers.log</code></td></tr>
+        <tr><td>Fichier brut dans HDFS : blocs, copies, état</td><td><span class="blank">&nbsp;</span></td><td><code>cluster</code> · <code>cluster-hdfs-fsck.log</code></td></tr>
+        <tr><td>Fichier complet : propres / rejets ; seuil recalibré</td><td><span class="blank">&nbsp;</span></td><td><code>prepare</code> · <code>prepare-spark.log</code>, <code>prepare-calibration.log</code></td></tr>
+        <tr><td>Rejeu 200 000 : livrés / acceptés / rejets</td><td><span class="blank">&nbsp;</span></td><td><code>200k</code> · <code>quality.json</code> du run nommé dans <code>200k-run.txt</code></td></tr>
+        <tr><td>Rejeu 200 000 : fenêtres attendues / stockées / écarts</td><td><span class="blank">&nbsp;</span></td><td><code>200k</code> · <code>200k-validation.log</code>, <code>comparison.json</code> du run</td></tr>
+        <tr><td>Répartition : leaders et ISR Kafka, exécuteurs Spark, répliques d'une clé</td><td><span class="blank">&nbsp;</span></td><td><code>200k</code> · <code>200k-kafka-topic.log</code>, <code>200k-spark-executeurs.json</code> ; <code>nosql</code> · <code>nosql-getendpoints.log</code></td></tr>
+        <tr><td>Cassandra : charge et part de chaque nœud</td><td><span class="blank">&nbsp;</span></td><td><code>nosql</code> · <code>nosql-nodetool-status.log</code></td></tr>
+      </tbody>
+      <caption><b>Tableau 8.</b> Volume, justesse et répartition sur la topologie complète.</caption>
+    </table>
+
+    <table class="cmd">
+      <thead><tr><th style="width:24%">Panne ou perturbation</th><th style="width:25%">Résultat attendu</th><th style="width:14%">Observé</th><th>Phase · preuve</th></tr></thead>
+      <tbody>
+        <tr><td>Doublons injectés (1 sur 10)</td><td>220 livrés, 20 écartés, 200 acceptés, 0 écart</td><td><span class="blank">&nbsp;</span></td><td><code>defauts</code> · <code>doublons-metrics.json</code>, <code>doublons-validation.log</code></td></tr>
+        <tr><td>Retards de 64 min injectés</td><td>retards comptés par la watermark, écarts expliqués</td><td><span class="blank">&nbsp;</span></td><td><code>defauts</code> · <code>retards-metrics.json</code>, <code>retards-validation.log</code></td></tr>
+        <tr><td>kill -9 du driver, reprise sur checkpoints</td><td>0 perdu, 0 double compte, 0 écart</td><td><span class="blank">&nbsp;</span></td><td><code>reprise</code> · <code>reprise-validation.log</code>, <code>reprise-checkpoints-*.log</code></td></tr>
+        <tr><td><code>cassandra2</code> arrêté, écritures en ONE</td><td>flux actif ; lecture et écriture ONE réussies</td><td><span class="blank">&nbsp;</span></td><td><code>cassandra</code> · <code>cassandra-one-flux.log</code>, <code>cassandra-one-sondes.log</code></td></tr>
+        <tr><td><code>cassandra2</code> arrêté, écritures en QUORUM</td><td>QUORUM refusé ; 0 écart après retour du nœud</td><td><span class="blank">&nbsp;</span></td><td><code>cassandra</code> · <code>cassandra-quorum-flux.log</code>, <code>-sondes.log</code>, <code>-validation.log</code></td></tr>
+      </tbody>
+      <caption><b>Tableau 9.</b> Pannes. Mêmes gestes un par un pour la soutenance : <code>make panne-flux</code>, <code>panne-cassandra</code>, etc. (section 9).</caption>
+    </table>
+
+    <table class="cmd">
+      <thead><tr><th style="width:36%">Indicateur</th><th style="width:11%">1 worker</th><th style="width:11%">2 workers</th><th>Phase · preuve</th></tr></thead>
+      <tbody>
+        <tr><td>Batch sur 2 075 259 lignes (s, médiane de 3 essais)</td><td><span class="blank">&nbsp;</span></td><td><span class="blank">&nbsp;</span></td><td rowspan="2"><code>workers</code> · <code>workers-mediane.json</code>, <code>workers-essais.tsv</code></td></tr>
+        <tr><td>Vidage de 20 000 messages (s, médiane de 3 essais)</td><td><span class="blank">&nbsp;</span></td><td><span class="blank">&nbsp;</span></td></tr>
+        <tr><td>Débit <code>audit</code> du rejeu 200 000 (lignes/s, médiane des micro-lots)</td><td class="small">sans objet</td><td><span class="blank">&nbsp;</span></td><td rowspan="2"><code>200k</code> · <code>200k-metrics.json</code></td></tr>
+        <tr><td>p95 émission → acquittement Cassandra (ms ; nb d'observations ≥ 100)</td><td class="small">sans objet</td><td><span class="blank">&nbsp;</span></td></tr>
+        <tr><td>p95 requête par clé de partition (ms, 100 essais)</td><td colspan="2"><span class="blank">&nbsp;</span></td><td><code>200k</code> · <code>200k-requete-p95.json</code></td></tr>
+        <tr><td>NoSQL avant / après : tri croissant contre décroissant (médianes, ms)</td><td colspan="2"><span class="blank">&nbsp;</span> / <span class="blank">&nbsp;</span></td><td><code>nosql</code> · <code>nosql-avant-apres.json</code></td></tr>
+      </tbody>
+      <caption><b>Tableau 10.</b> Performances : même machine, mêmes réglages Spark.</caption>
+    </table>
+    <p><b>Phrases de résultat à compléter :</b></p>
+    <ul>
+      <li>Sur 2 075 259 lignes lues dans HDFS, la préparation batch prend <span class="blank">&nbsp;</span> s avec 2 workers et <span class="blank">&nbsp;</span> s avec 1 worker (médiane de 3 essais, cache non vidé), sur <span class="todo">[machine]</span>.</li>
+      <li>Sur 200 000 mesures rejouées à 100 msg/s, le délai émission → acquittement Cassandra a une p95 de <span class="blank">&nbsp;</span> ms sur <span class="blank">&nbsp;</span> observations (un rejeu), sur <span class="todo">[machine]</span>.</li>
+      <li>Sur une partition d'un jour, les 10 dernières fenêtres se lisent en <span class="blank">&nbsp;</span> ms (médiane) avec le tri décroissant, contre <span class="blank">&nbsp;</span> ms avec le tri croissant (100 mesures chacun), sur <span class="todo">[machine]</span>.</li>
+    </ul>
+  </div>
+</section>
+</div>
+</body>
+</html>

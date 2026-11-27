@@ -1,5 +1,10 @@
-"""Check the known synthetic fixture through the three real Cassandra queries."""
-from datetime import date
+"""Vérifier la fixture synthétique par les trois vraies requêtes Cassandra.
+
+Résultat connu à l'avance : 5 mesures, 9 fenêtres, 1 alerte, moyenne 2 kW à 10 h.
+
+    python /workspace/jobs/check_fixture.py
+"""
+from datetime import date, datetime, timezone
 from pathlib import Path
 from energy_streaming.cassandra_io import query
 from energy_streaming.config import Settings
@@ -18,4 +23,9 @@ result = {'fixture': 'synthetic', 'measurements': len(measurements), 'windows': 
           'active_spark_workers': 1, 'active_cassandra_nodes': 1,
           'scope': 'development integration; not full course topology or throughput acceptance'}
 write_json_atomic(Path(settings.reports) / settings.run_id / 'fixture-check.json', result)
+write_json_atomic(Path(settings.reports) / settings.run_id / 'query-results.json', {
+    'origin': 'cassandra', 'captured_at_utc': datetime.now(timezone.utc).isoformat(),
+    'sensor_id': 'house01', 'day': '2007-01-01',
+    'measurements': measurements, 'windows': windows, 'alerts': alerts,
+})
 print(result)

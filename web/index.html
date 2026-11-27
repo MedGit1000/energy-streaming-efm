@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Résultats du moteur de suivi électrique : trajet des mesures, fenêtres glissantes, alertes et contrôle batch.">
+  <meta name="theme-color" content="#1616be">
+  <title>Énergie · EFM · Tableau de bord</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Aller aux résultats</a>
+
+<header class="bar">
+  <a class="brand" href="/">Énergie · EFM</a>
+  <div class="picker">
+    <label for="run-select">Expérience</label>
+    <select id="run-select" disabled><option>Chargement…</option></select>
+  </div>
+  <div class="bar-tools">
+    <label class="toggle" title="Relit les rapports de l’expérience toutes les 5 secondes, pratique pendant un rejeu.">
+      <input type="checkbox" id="auto"><span>Suivi auto</span>
+    </label>
+    <button type="button" id="refresh">Actualiser</button>
+    <button type="button" id="present" aria-pressed="false">Mode soutenance</button>
+    <a class="bar-link" href="/guide.html" target="_blank" rel="noopener">Guide</a>
+  </div>
+</header>
+
+<main id="main">
+  <p id="notice" class="notice" role="status" hidden></p>
+
+  <section id="empty-state" class="state-panel" hidden>
+    <h1>Aucune expérience enregistrée.</h1>
+    <p>Dans le terminal intégré de VS Code, lancez le petit test, puis actualisez cette page.</p>
+    <pre>make smoke-dev</pre>
+  </section>
+
+  <section id="run-error" class="state-panel" hidden>
+    <h1>Cette expérience ne peut pas être affichée.</h1>
+    <p id="run-error-text"></p>
+    <p>Choisissez une autre expérience dans la liste ou relancez la lecture des rapports.</p>
+    <button type="button" id="retry">Relire les rapports</button>
+  </section>
+
+  <div id="loading" class="loading" hidden><span></span><span></span><span></span><p>Lecture des rapports…</p></div>
+
+  <div id="results" hidden>
+    <section class="intro" aria-labelledby="run-title">
+      <div class="intro-text">
+        <h1 id="run-title">…</h1>
+        <p class="lead" id="run-summary"></p>
+        <p class="meta" id="run-meta"></p>
+      </div>
+      <div class="verdict" id="verdict" data-state="none">
+        <p class="verdict-figure" id="verdict-figure">…</p>
+        <p class="verdict-label" id="verdict-label">Contrôle batch</p>
+        <p class="verdict-detail" id="verdict-detail"></p>
+      </div>
+    </section>
+
+    <section class="flow" aria-labelledby="flow-heading">
+      <h2 id="flow-heading">Le trajet des mesures</h2>
+      <ol class="stages">
+        <li class="stage" id="st-source"><h3>Fichier UCI</h3><p class="figure" data-f>…</p><p class="caption" data-c></p><p class="sub" data-s></p></li>
+        <li class="stage" id="st-kafka"><h3>Kafka</h3><p class="figure" data-f>…</p><p class="caption" data-c></p><p class="sub" data-s></p></li>
+        <li class="stage" id="st-spark"><h3>Spark</h3><p class="figure" data-f>…</p><p class="caption" data-c></p><dl class="tally" id="spark-tally"></dl></li>
+        <li class="stage stage-store" id="st-hdfs"><h3>HDFS</h3><p class="figure" data-f>…</p><p class="caption" data-c></p><p class="sub" data-s></p></li>
+        <li class="stage" id="st-cassandra"><h3>Cassandra</h3><p class="figure" data-f>…</p><p class="caption" data-c></p><p class="sub" data-s></p></li>
+        <li class="stage stage-end" id="st-board"><h3>Tableau de bord</h3><p class="figure" data-f>…</p><p class="caption" data-c></p><p class="sub" data-s></p></li>
+        <li class="flow-note"><strong>Contrôle batch :</strong> Spark relit les mesures acceptées dans HDFS, recalcule les fenêtres et les compare à celles de Cassandra.</li>
+      </ol>
+    </section>
+
+    <section class="power" aria-labelledby="power-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="power-heading">Puissance et alertes</h2>
+          <p id="chart-context">Aucune lecture Cassandra enregistrée.</p>
+        </div>
+        <ul class="legend" aria-label="Légende du graphe">
+          <li><i class="k-measure"></i>Mesure brute</li>
+          <li><i class="k-mean"></i>Moyenne glissante 5 min</li>
+          <li><i class="k-threshold"></i><span id="legend-threshold">Seuil d’alerte</span></li>
+          <li><i class="k-alert"></i>Fenêtre en alerte</li>
+        </ul>
+      </div>
+      <div class="power-body">
+        <div class="chart-wrap" id="chart-wrap">
+          <svg id="chart" viewBox="0 0 900 320" role="img" aria-labelledby="chart-title chart-description"><title id="chart-title">Puissance en kilowatts</title><desc id="chart-description">Aucune donnée chargée.</desc></svg>
+          <div id="chart-empty" class="chart-empty"><p>Pas encore de courbe pour cette expérience.</p><p>Démarrez les services puis utilisez « Lire Cassandra » en bas de l’écran.</p></div>
+          <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+        </div>
+        <aside class="alerts" aria-labelledby="alerts-heading">
+          <h3 id="alerts-heading">Alertes lues <span id="alert-total"></span></h3>
+          <p class="alerts-rule" id="alerts-rule"></p>
+          <ol id="alert-list"></ol>
+          <p class="alerts-more" id="alerts-more" hidden></p>
+        </aside>
+      </div>
+      <p class="chart-foot" id="chart-foot"></p>
+    </section>
+
+    <section class="check" id="validation" aria-labelledby="check-heading">
+      <h2 id="check-heading">Le flux donne-t-il le même résultat que le batch ?</h2>
+      <dl class="check-figures" id="check-figures"></dl>
+      <p class="check-text" id="check-text"></p>
+      <p class="check-text" id="calibration-text" hidden></p>
+      <details>
+        <summary>Ce que cette vérification permet d’affirmer</summary>
+        <p>Elle compare, pour cette expérience, les fenêtres écrites par le flux avec celles recalculées en batch à partir des mêmes mesures acceptées dans HDFS. C’est un instantané après vidage : elle ne prouve ni la tenue à tous les volumes, ni la reprise après chaque type de panne, ni les performances du cluster complet.</p>
+      </details>
+    </section>
+
+    <details class="raw" id="raw">
+      <summary>Données brutes de la dernière lecture <span id="raw-context"></span></summary>
+      <div class="tabs" role="group" aria-label="Type de résultats">
+        <button type="button" data-table="windows" aria-pressed="true">Fenêtres</button>
+        <button type="button" data-table="measurements" aria-pressed="false">Mesures</button>
+        <button type="button" data-table="alerts" aria-pressed="false">Alertes</button>
+        <span class="row-count" id="row-count"></span>
+      </div>
+      <div class="table-wrap"><table><caption class="sr-only">Résultats Cassandra de la dernière lecture</caption><thead id="table-head"></thead><tbody id="table-body"></tbody></table><p id="table-empty" class="table-empty" hidden></p></div>
+      <button type="button" class="more" id="more" hidden>Afficher plus de lignes</button>
+    </details>
+  </div>
+  <noscript><p class="notice">Activez JavaScript pour consulter les résultats. Les rapports restent disponibles dans le dossier reports.</p></noscript>
+</main>
+
+<footer class="command" aria-label="Lecture Cassandra en direct">
+  <div class="cmd-state" id="cmd-state" data-state="idle" role="status">
+    <span class="led" aria-hidden="true"></span>
+    <p><strong id="cmd-title">Cassandra</strong> <span id="cmd-text">Lecture à la demande. Les résultats enregistrés restent affichés.</span></p>
+  </div>
+  <div class="cmd-form">
+    <div class="field"><label for="sensor">Capteur</label><input id="sensor" value="house01" maxlength="63" pattern="[A-Za-z0-9_\-]+" autocomplete="off" spellcheck="false"></div>
+    <div class="field"><label for="day">Jour</label><input id="day" type="date"></div>
+    <button type="button" class="primary" id="query" disabled>Lire Cassandra</button>
+  </div>
+</footer>
+</body>
+</html>

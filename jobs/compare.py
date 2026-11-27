@@ -1,4 +1,7 @@
-"""spark-submit jobs/compare.py. Exit nonzero when a window differs."""
+"""Comparer les fenêtres de Cassandra au calcul par lots ; code de sortie 1 au moindre écart.
+
+    spark-submit /workspace/jobs/compare.py
+"""
 import json
 from energy_streaming.batch import compare
 from energy_streaming.config import Settings
@@ -12,6 +15,8 @@ try:
     result = compare(spark, settings)
     write_json_atomic(Path(settings.reports) / settings.run_id / "comparison.json", result)
     print(json.dumps(result, indent=2))
+    print(f"Fenêtres attendues : {result['expected_windows']}, stockées : {result['stored_windows']}, "
+          f"écarts : {result['mismatched_windows']}")
     if result["mismatched_windows"]:
         raise SystemExit(1)
 finally:

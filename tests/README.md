@@ -19,3 +19,7 @@ acceptance; see docs/STATUS.md.
 
 Full-cluster acceptance, failure and benchmark evidence must be collected on the
 required >=16 GB host. A test pass is not a claim that the complete project passes.
+
+Dashboard tests cover missing/corrupt reports, report path boundaries, validated
+query arguments and persistence of the actual query response. Browser checks
+exercise the real read action, series/table controls, empty and failure states.

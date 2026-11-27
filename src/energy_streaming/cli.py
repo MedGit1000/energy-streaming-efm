@@ -1,4 +1,14 @@
-"""Commands for setup, replay, queries and measurements."""
+"""Commandes du projet : vérifier la machine, créer le topic, rejouer, interroger, mesurer.
+
+Chaque commande écrit du JSON sur la sortie standard : les rapports et le tableau
+de bord le relisent tel quel. Depuis l'hôte, via le conteneur Jupyter (driver) :
+
+    docker compose exec jupyter python -m energy_streaming.cli init-topic
+    docker compose exec jupyter python -m energy_streaming.cli replay \\
+        --file /workspace/data/raw/household_power_consumption.txt --count 10000 --rate 100
+    docker compose exec jupyter python -m energy_streaming.cli query recent --day 2006-12-16
+    docker compose exec jupyter python -m energy_streaming.cli metrics
+"""
 from __future__ import annotations
 
 import argparse
@@ -19,8 +29,11 @@ def emit(value):
 
 
 def doctor():
+    """La machine a-t-elle les 16 Go demandés pour la pile complète du sujet 09 ?"""
     memory = None
-    if platform.system() == "Darwin":
+    system = platform.system()
+    is_wsl = system == "Linux" and "microsoft" in platform.release().lower()
+    if system == "Darwin":
         result = subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True)
         if result.returncode == 0:
             memory = int(result.stdout)
@@ -31,13 +44,28 @@ def doctor():
               "ram_gib": round(memory / 1024**3, 1) if memory else None,
               "disk_free_gib": round(shutil.disk_usage(".").free / 1024**3, 1),
               "docker_cli": bool(shutil.which("docker")), "git": bool(shutil.which("git"))}
+    if is_wsl:
+        checks["wsl_ram_gib"] = checks["ram_gib"]
+        memory = None
+        try:
+            result = subprocess.run([
+                "powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                "[uint64]((Get-CimInstance Win32_PhysicalMemory | Measure-Object Capacity -Sum).Sum)",
+            ], capture_output=True, text=True, timeout=10)
+            if result.returncode == 0 and result.stdout.strip().isdecimal():
+                memory = int(result.stdout.strip())
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        checks["ram_gib"] = round(memory / 1024**3, 1) if memory else None
     if checks["docker_cli"]:
         result = subprocess.run(["docker", "info", "--format", "{{.MemTotal}}"], capture_output=True, text=True)
         checks["docker_running"] = result.returncode == 0
         if result.returncode == 0:
             checks["docker_ram_gib"] = round(int(result.stdout.strip()) / 1024**3, 1)
     checks["full_cluster_ram_requirement_met"] = memory is not None and memory >= 15 * 1024**3
-    checks["note"] = "Subject 09 requires a 16 GB host. The 8 GB Mac uses a constrained development profile; final workloads need measured validation."
+    checks["note"] = "Use a host with at least 16 GB of RAM for the full Subject 09 validation. See docs/FULL_TEST_RUNBOOK.md."
+    if is_wsl and memory is None:
+        checks["note"] += " Windows host RAM could not be read from WSL. Check that powershell.exe is available."
     return checks
 
 
@@ -88,6 +116,7 @@ def main(argv=None):
         plan_path = Path(settings.reports) / settings.run_id / "producer-plan.json"
         if plan_path.exists() and json.loads(plan_path.read_text()) != plan:
             parser.error("Dataset/replay plan changed: use a new ENERGY_RUN_ID and topic")
+        # Le plan de rejeu est gardé : relancer le même run doit rejouer exactement les mêmes lignes.
         write_json_atomic(plan_path, plan)
         result = replay(args.file, settings, count=args.count, start=args.start, rate=args.rate,
                         duplicate_every=args.duplicate_every, delay_every=args.delay_every,
@@ -101,7 +130,7 @@ def main(argv=None):
         from .cassandra_io import query
         from .metrics import percentile
         if args.repetitions < 100:
-            parser.error("Use at least 100 observations for query p95")
+            parser.error("Use at least 100 observations for query p95")   # p95 sur >= 100 observations
         durations = []
         for _ in range(args.repetitions):
             start = time.perf_counter()
