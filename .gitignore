@@ -19,3 +19,20 @@ reports/*
 artifacts/
 metastore_db/
 derby.log
+
+# Fichiers d'agents IA (Claude, Codex, Cursor...) : règle du projet, jamais dans Git
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.agents/
+GEMINI.md
+.gemini/
+.codex/
+.cursor/
+.cursorrules
+.github/copilot-instructions.md
+.mcp.json
+.planning/
+PRODUCT.md
+DESIGN.md
