@@ -561,30 +561,31 @@ footer{border-top:1px solid var(--line);padding:2rem 0;color:var(--muted);font-s
         écrit comme il doit s'afficher, par exemple "1 240 év./s (médiane de 3)".
         Tant qu'une valeur vaut null, la diapositive affiche, en pointillés,
         « à mesurer sur le PC 16 Go ». Recopier ensuite le chiffre dans docs/STATUS.md.
-     Après modification, régénérer le PDF depuis la racine du projet (macOS) :
+     Le PDF de soutenance (docs/soutenance-efm.pdf) est produit depuis docs/presentation/index.html.
+     Pour imprimer ce carnet en diapositives, depuis la racine du projet (macOS) :
        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
-         --no-pdf-header-footer --print-to-pdf=docs/soutenance-efm.pdf \
+         --no-pdf-header-footer --print-to-pdf=carnet-diapositives.pdf \
          "file://$PWD/docs/carnet-efm.html#diapo-debut"
      Ou, dans Chrome sur une diapositive : Imprimer, Enregistrer en PDF, marges Aucune.
      ===================================================================== -->
 <script type="application/json" id="donnees-soutenance">
 {
   "equipe": {
-    "A": { "nom": "Membre A", "role": "Architecture et intégration : producteur Kafka, flux Spark, contrats de run, checkpoints" },
-    "B": { "nom": "Membre B", "role": "Qualité des données et validation : dictionnaire, rejets, seuil de 4,31 kW, batch de référence" },
-    "C": { "nom": "Membre C", "role": "Cassandra, pannes et mesures : 3 requêtes, RF 2, ONE et QUORUM, p95, avant / après" }
+    "A": { "nom": "REZQI Mehdi", "role": "Architecture et intégration : producteur Kafka, flux Spark, contrats de run, checkpoints" },
+    "B": { "nom": "AIDAOUI Rachida", "role": "Qualité des données et validation : dictionnaire, rejets, seuil de 4,31 kW, batch de référence" },
+    "C": { "nom": "BANI Intissar", "role": "Cassandra, pannes et mesures : 3 requêtes, RF 2, ONE et QUORUM, p95, avant / après" }
   },
   "mesures": {
-    "rejeu_200k": null,
-    "debit": null,
-    "p95": null,
-    "workers": null,
-    "cassandra": null,
-    "demo_rejeu": null,
-    "demo_panne_flux": null,
-    "demo_reprise": null,
-    "demo_one_quorum": null,
-    "demo_retour": null,
+    "rejeu_200k": "1 écart sur 196 285 fenêtres",
+    "debit": "136 msg/s en vidage (2 workers)",
+    "p95": "18,8 s sur 111 713 obs.",
+    "workers": "batch 106 → 74 s ; flux 159 → 148 s",
+    "cassandra": "3,61 → 4,05 ms (pas de gain) ; p95 98 ms",
+    "demo_rejeu": "20 / 20 doublons retirés ; 18 retards comptés",
+    "demo_panne_flux": "kill -9 à 90 s ; checkpoints intacts",
+    "demo_reprise": "10 000 livrés, 0 perdu, 0 écart",
+    "demo_one_quorum": "ONE répond ; QUORUM refusé (1 réplique sur 2)",
+    "demo_retour": "2 nœuds UN ; 0 écart sur 10 004",
     "video": null
   }
 }
@@ -783,7 +784,7 @@ footer{border-top:1px solid var(--line);padding:2rem 0;color:var(--muted);font-s
 <ol class="registre" aria-label="Risques et parades">
 <li><span class="risque">Doublon</span><span class="parade"><b>event_id stable</b> (SHA-256 du fichier, du capteur, de la ligne), dédupliqué sous watermark</span><span class="preuve">Fixture rejouée deux fois : 12 livraisons, 7 doublons retirés, 5 mesures</span></li>
 <li><span class="risque">Retard</span><span class="parade">Fenêtres en <b>temps d’événement</b>, 5 min, pas de 1 min, <b>watermark 10 min</b> ; les relevés écartés sont comptés</span><span class="preuve">Compteur « dropped by watermark » dans chaque rapport de progression</span></li>
-<li><span class="risque">Arrêt brutal</span><span class="parade"><b>Checkpoint dans HDFS</b> : offsets Kafka et état des fenêtres, un par requête</span><span class="preuve">Reprise ordinaire vérifiée ; le kill en direct reste à montrer</span></li>
+<li><span class="risque">Arrêt brutal</span><span class="parade"><b>Checkpoint dans HDFS</b> : offsets Kafka et état des fenêtres, un par requête</span><span class="preuve">Kill -9 du driver sur le cluster complet : 0 perte, 0 écart</span></li>
 <li><span class="risque">Réécriture</span><span class="parade"><b>Clé fixe</b> (run, capteur, jour, début de fenêtre) et valeurs complètes, jamais d’incrément</span><span class="preuve">Rejouer un lot remplace la même ligne Cassandra</span></li>
 </ol>
 <div class="justesse-droite">
@@ -810,7 +811,7 @@ footer{border-top:1px solid var(--line);padding:2rem 0;color:var(--muted);font-s
 <figcaption>Temps de l’événement · watermark = plus récent vu − 10 min</figcaption>
 </figure>
 </div>
-<p class="honnete"><b>Ce que l’on affirme :</b> livraison au moins une fois vers un puits idempotent. L’exactly-once de bout en bout n’est pas revendiqué tant que la panne n’est pas démontrée sur le cluster complet.</p>
+<p class="honnete"><b>Ce que l’on affirme :</b> livraison au moins une fois vers un puits idempotent. Driver tué puis relancé sur le cluster complet : 0 perte, 0 écart. L’exactly-once de bout en bout n’est pas revendiqué pour autant.</p>
 </div>
 </div>
 <div class="slide-foot"><span class="cours"><b>S4</b>Combiner : opération associative, moyenne seulement en (somme, effectif) ; shuffle par clé de fenêtre</span><span class="temps">3:00–3:30 · <b>30 s</b></span><span class="num">4 / 8</span></div>
@@ -860,12 +861,12 @@ footer{border-top:1px solid var(--line);padding:2rem 0;color:var(--muted);font-s
 </tbody>
 </table>
 </div>
-<ul class="protocole" aria-label="Mesures du protocole à réaliser">
+<ul class="protocole" aria-label="Mesures du protocole, campagne finale">
 <li><b>Rejeu 200 000</b><span>topologie complète, écart flux / batch</span><span class="mesure" data-mesure="rejeu_200k">à mesurer sur le PC 16 Go</span></li>
 <li><b>Débit du flux</b><span>événements/s, médiane de 3</span><span class="mesure" data-mesure="debit">à mesurer sur le PC 16 Go</span></li>
 <li><b>Délai p95</b><span>émission vers écriture Cassandra, ≥ 100 obs.</span><span class="mesure" data-mesure="p95">à mesurer sur le PC 16 Go</span></li>
 <li><b>1 worker contre 2</b><span>même volume, médiane de 3</span><span class="mesure" data-mesure="workers">à mesurer sur le PC 16 Go</span></li>
-<li><b>Cassandra avant / après</b><span>3 requêtes, p95 sur ≥ 100 lectures</span><span class="mesure" data-mesure="cassandra">à mesurer sur le PC 16 Go</span></li>
+<li><b>Cassandra avant / après</b><span>10 dernières fenêtres, 100 lectures</span><span class="mesure" data-mesure="cassandra">à mesurer sur le PC 16 Go</span></li>
 </ul>
 </div>
 </div>
@@ -1186,7 +1187,7 @@ CREATE TABLE energy.measurements_by_day ( …,
 
 <section class="chapter" id="demo">
 <h2>Démo en direct avec panne</h2>
-<p class="subtitle">Deux pannes, chacune avec son attendu écrit avant de lancer la commande. La colonne « Observé » se remplit sur le PC de 16 Go, dans le bloc de données en haut du fichier.</p>
+<p class="subtitle">Deux pannes, chacune avec son attendu écrit avant de lancer la commande. La colonne « Observé » reprend la campagne du 28/11/2026 sur le PC de 16 Go (topologie complète).</p>
 <div class="table-wrap"><table class="result-table">
 <thead><tr><th scope="col">Étape</th><th scope="col">Commande</th><th scope="col">Attendu</th><th scope="col">Observé</th></tr></thead>
 <tbody>
@@ -1201,7 +1202,7 @@ CREATE TABLE energy.measurements_by_day ( …,
 
 <section class="chapter" id="resultats">
 <h2>Résultats face au batch</h2>
-<p class="subtitle">Ces observations viennent des essais de développement. Les résultats de la validation complète seront ajoutés après exécution du protocole.</p>
+<p class="subtitle">Le tableau reprend les essais de développement ; les mesures du protocole, plus bas, viennent de la campagne du 28/11/2026 sur la topologie complète.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Tableau des résultats mesurés"><table class="result-table">
 <thead><tr><th scope="col">Essai</th><th scope="col">Mesures acceptées</th><th scope="col">Fenêtres Cassandra / batch</th><th scope="col">Écarts</th></tr></thead>
 <tbody>
@@ -1218,7 +1219,7 @@ CREATE TABLE energy.measurements_by_day ( …,
 <div id="calibration"><h3>D’où vient 4,31 kW ?</h3><p>Sur les fenêtres éligibles du 17 au 23 décembre 2006, le 95e percentile est 4,3072 kW, arrondi au centième supérieur. Sur le 24 au 30 décembre, 542 des 10 076 fenêtres éligibles (5,38 %) dépassent le seuil, contre 2 722 (27,01 %) à 2,50 kW. Les 200 lignes du test dédié ont produit les 7 alertes attendues.</p></div>
 <div><h3>Deux mesures différentes</h3><p>Le percentile de calibration porte sur la puissance moyenne. La p95 de délai demandée par le sujet part de l’émission du producteur jusqu’à l’accusé d’écriture Cassandra. Une p95 de requête chronomètre les lectures. Le protocole du professeur demande au moins 100 lectures pour cette dernière.</p></div>
 </div>
-<h3 id="mesures">Mesures du protocole, à faire sur le PC de 16 Go</h3>
+<h3 id="mesures">Mesures du protocole, campagne du 28/11/2026 sur le PC de 16 Go</h3>
 <div class="table-wrap"><table class="result-table">
 <thead><tr><th scope="col">Indicateur</th><th scope="col">Protocole</th><th scope="col">Résultat</th></tr></thead>
 <tbody>
@@ -1226,7 +1227,7 @@ CREATE TABLE energy.measurements_by_day ( …,
 <tr><th scope="row">Débit du flux</th><td>Événements/s, médiane de 3 essais. Déjà mesuré côté producteur : 10 000 messages en 11,6 s (topologie réduite).</td><td><span class="mesure" data-mesure="debit">à mesurer sur le PC 16 Go</span></td></tr>
 <tr><th scope="row">Délai p95</th><td>De l’émission du producteur à l’écriture Cassandra, au moins 100 observations</td><td><span class="mesure" data-mesure="p95">à mesurer sur le PC 16 Go</span></td></tr>
 <tr><th scope="row">1 worker contre 2</th><td>Même volume, médiane de 3 (<code>make un-worker</code>, <code>make deux-workers</code>)</td><td><span class="mesure" data-mesure="workers">à mesurer sur le PC 16 Go</span></td></tr>
-<tr><th scope="row">Cassandra avant / après</th><td>Les 3 requêtes, p95 sur au moins 100 lectures</td><td><span class="mesure" data-mesure="cassandra">à mesurer sur le PC 16 Go</span></td></tr>
+<tr><th scope="row">Cassandra avant / après</th><td>Lecture des 10 dernières fenêtres, tri croissant puis décroissant (médianes) ; p95 sur 100 lectures</td><td><span class="mesure" data-mesure="cassandra">à mesurer sur le PC 16 Go</span></td></tr>
 </tbody></table></div>
 <section id="limites">
 <h3>Limites et passage à l’échelle</h3>
@@ -1243,7 +1244,7 @@ CREATE TABLE energy.measurements_by_day ( …,
 <details><summary>Pourquoi Cassandra et pas Redis, comme le sujet 10 ?</summary><p>Nos lectures visent l’historique d’un capteur pour un jour, écrit en continu. Cassandra range cette partition sur disque, triée par temps, répliquée sans maître. Redis excelle pour l’état courant en mémoire ; garder quatre ans d’historique en RAM n’est pas son usage.</p></details>
 <details><summary>Que se passe-t-il si on relance deux fois ?</summary><p>Les doublons ont le même <code>event_id</code> et sont retirés sous watermark. Une fenêtre recalculée a la même clé (run, capteur, jour, début) et remplace la ligne existante. La fixture rejouée deux fois donne 12 livraisons, 7 doublons retirés et 5 mesures.</p></details>
 <details><summary>Avec RF 2, que donnent ONE et QUORUM si un nœud tombe ?</summary><p>Chaque partition a une copie sur chaque nœud. ONE demande une réponse et fonctionne avec le nœud restant. QUORUM demande deux réponses sur deux et échoue. Démonstration : <code>make panne-cassandra</code>, puis <code>make lecture-one</code> et <code>make lecture-quorum</code>.</p></details>
-<details><summary>Que fait le flux après un arrêt brutal ?</summary><p>Le checkpoint HDFS garde les offsets Kafka et l’état des fenêtres. Au redémarrage avec le même run, Spark rejoue les micro-lots non validés ; comme l’écriture Cassandra est idempotente, une fenêtre réécrite remplace la même ligne. Nous affirmons « au moins une fois vers un puits idempotent », pas un exactly-once de bout en bout.</p></details>
+<details><summary>Que fait le flux après un arrêt brutal ?</summary><p>Le checkpoint HDFS garde les offsets Kafka et l’état des fenêtres. Au redémarrage avec le même run, Spark rejoue les micro-lots non validés ; comme l’écriture Cassandra est idempotente, une fenêtre réécrite remplace la même ligne. Nous affirmons « au moins une fois vers un puits idempotent », pas un exactly-once de bout en bout. Mesuré le 28/11 sur le cluster complet : driver tué après 90 s, 10 000 livrés, 9 998 acceptés, 0 perdu, 0 écart avec le batch.</p></details>
 <details><summary>Pourquoi 200 mesures acceptées et quand même neuf écarts ?</summary><p>La déduplication et l’agrégation sont deux étapes. Avec <code>event_id</code> comme clé Kafka, les relevés d’un capteur étaient dispersés sur trois partitions : un lot contenait des relevés de 19:39 alors que son watermark était à 19:48. Avec <code>sensor_id</code> comme clé, l’ordre est gardé par partition et les rejeux suivants donnent zéro écart.</p></details>
 <details><summary>Que veut dire une alerte de 4,31 kW ?</summary><p>Au moins trois mesures et une moyenne sur cinq minutes strictement supérieure au 95e percentile de la semaine de référence (4,3072 kW, arrondi). Sur la semaine suivante, 5,38 % des fenêtres le dépassent. C’est une forte consommation, pas une panne prouvée.</p></details>
 <details><summary>Où est MapReduce si vous lancez Spark ?</summary><p>Le <code>groupBy</code> par fenêtre suit le même schéma : map vers (clé, valeur), shuffle par clé, reduce. Garder (somme, effectif) est le raisonnement du combiner : (8 + 6) ÷ (1 + 3) = 3,5 kW, et non la moyenne des moyennes.</p></details>

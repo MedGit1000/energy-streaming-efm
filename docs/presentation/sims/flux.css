@@ -1,0 +1,93 @@
+/* Simulation « flux » : parcours d'une mesure (diapositive 5). Toutes les règles sous .sim-flux. */
+.sim-flux{position:relative;width:1120px;height:500px;color:var(--ink);font-family:var(--font)}
+.sim-flux svg{position:absolute;left:0;top:0;overflow:visible}
+.sim-flux text{font-family:var(--font)}
+.sim-flux .fx-name{font-size:19px;font-weight:650;letter-spacing:-.012em;fill:var(--ink)}
+.sim-flux .fx-sec{fill:var(--ink-2)}
+.sim-flux .fx-role,.sim-flux .fx-lab{font-size:16px;fill:var(--ink-2)}
+.sim-flux .fx-mono{font-family:var(--mono);font-size:16px;font-weight:500;fill:var(--ink)}
+.sim-flux .fx-ter,.sim-flux .fx-rest text{fill:var(--ink-3)}
+
+/* Structure */
+.sim-flux .fx-frame{fill:#f0f3f8}
+.sim-flux .fx-row{fill:#fff;stroke:#d5dde7}
+.sim-flux .fx-box{fill:#fff;stroke:#c3cdd9}
+.sim-flux .fx-sheet{fill:#fff;stroke:#c3cdd9}
+.sim-flux .fx-fold{fill:none;stroke:#c3cdd9}
+.sim-flux .fx-sep{stroke:var(--rule)}
+.sim-flux .fx-base{fill:none;stroke:#b3bfcd;stroke-width:1.5}
+.sim-flux .fx-fan{stroke:#d0d8e2}
+.sim-flux .fx-dash{stroke-dasharray:4 4}
+.sim-flux .fx-junc{fill:#b3bfcd}
+.sim-flux .fx-ink{fill:none;stroke:var(--signal);stroke-width:2.25;transition:stroke-opacity .6s var(--ease)}
+.sim-flux .fx-pz{transform-box:fill-box;transform-origin:50% 50%}
+
+/* Mise en avant : les autres composants s'estompent un peu */
+.sim-flux [data-u]{transition:opacity .5s var(--ease)}
+.sim-flux.focus [data-u]:not(.in){opacity:.4}
+.sim-flux.instant,.sim-flux.instant *{transition:none!important}
+
+/* 1 · ligne du fichier */
+.sim-flux .fx-hl{fill:var(--tint);opacity:0;transform:scaleX(.25);transform-box:fill-box;transform-origin:0 50%;transition:opacity .35s var(--ease),transform .7s var(--ease)}
+.sim-flux .fx-hl.on{opacity:1;transform:none}
+.sim-flux .fx-r1 text{transition:fill .4s var(--ease)}
+.sim-flux .fx-r1.on text{fill:var(--signal);font-weight:700}
+
+/* 2 · identifiant et clé */
+.sim-flux .fx-rolep{transition:opacity .3s var(--ease)}
+.sim-flux .fx-rolep.on{opacity:0}
+.sim-flux .fx-id{font-family:var(--mono);font-size:16px;font-weight:600;fill:var(--signal);opacity:0;transition:opacity .3s var(--ease)}
+.sim-flux .fx-id.on{opacity:1}
+.sim-flux .fx-idl{fill:var(--ink-3);font-weight:500}
+.sim-flux .fx-key{opacity:0;transition:opacity .4s var(--ease)}
+.sim-flux .fx-key.on{opacity:1}
+.sim-flux .fx-keyv{font-family:var(--mono);font-size:16px;fill:var(--ink);transition:fill .4s var(--ease)}
+.sim-flux .fx-keyv.on{fill:var(--signal);font-weight:700}
+
+/* 3 · Kafka */
+.sim-flux .fx-plab{transition:fill .4s var(--ease)}
+.sim-flux .fx-plab.on{fill:var(--signal);font-weight:700}
+.sim-flux .fx-lead{fill:#dde7f4;stroke:#7f9dc5}
+.sim-flux .fx-copy{fill:#fff;stroke:#7f9dc5;stroke-dasharray:3 2.5}
+.sim-flux .fx-tick{fill:#9cb2d0}
+.sim-flux .fx-lead,.sim-flux .fx-copy{transition:stroke .4s var(--ease)}
+.sim-flux .fx-pz.on .fx-lead,.sim-flux .fx-pz.on .fx-copy{stroke:var(--signal);stroke-width:1.5}
+.sim-flux .fx-new{fill:var(--signal);opacity:0;transform:scaleY(0);transform-box:fill-box;transform-origin:50% 100%;transition:opacity .2s,transform .45s var(--ease)}
+.sim-flux .fx-new.on{opacity:1;transform:none}
+
+/* 4 · Spark */
+.sim-flux .fx-w1 rect{fill:#fff;stroke:#c3cdd9;stroke-dasharray:3 3;transition:fill .4s,stroke .4s}
+.sim-flux .fx-w1 text{opacity:0;transition:opacity .3s}
+.sim-flux .fx-w1.on rect{fill:var(--tint);stroke:var(--signal);stroke-dasharray:none}
+.sim-flux .fx-w1.on text{opacity:1;fill:var(--signal);font-weight:700}
+.sim-flux .fx-ck{fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1.01;stroke-dashoffset:1}
+.sim-flux .fx-bar rect{fill:#fff;stroke:#c3cdd9;transition:fill .35s var(--ease),stroke .35s var(--ease)}
+.sim-flux .fx-bar text{fill:var(--ink-3);transition:fill .35s var(--ease)}
+.sim-flux .fx-bar.on rect{fill:#dde7f4;stroke:var(--signal)}
+.sim-flux .fx-bar.on text{fill:var(--signal)}
+.sim-flux .fx-band{fill:var(--signal);opacity:0;transition:opacity .4s var(--ease)}
+.sim-flux .fx-band.on{opacity:.14}
+.sim-flux .fx-bandl{opacity:0;fill:var(--signal);font-weight:700;transition:opacity .4s var(--ease)}
+.sim-flux .fx-bandl.on{opacity:1}
+
+/* 5 · 6 · blocs HDFS et lignes Cassandra */
+.sim-flux .fx-blk{fill:#eef2f7;stroke:#b7c4d4;transition:fill .35s var(--ease),stroke .35s var(--ease)}
+.sim-flux .fx-blk.on{fill:var(--signal);stroke:var(--signal)}
+
+/* 7 · batch */
+.sim-flux .fx-batch{fill:#fff;stroke:#9fb0c4;stroke-dasharray:5 4;transition:stroke .4s var(--ease)}
+.sim-flux .fx-batch.on{stroke:var(--signal)}
+.sim-flux .fx-ident{font-size:18px;font-weight:650;fill:var(--ok);opacity:0;transition:opacity .4s var(--ease)}
+.sim-flux .fx-ident.on{opacity:1}
+
+/* Particules */
+.sim-flux .fx-dot{opacity:0;pointer-events:none}
+.sim-flux .fx-halo{fill:var(--signal);opacity:.16}
+.sim-flux .fx-core{fill:var(--signal);stroke:#fff;stroke-width:2}
+.sim-flux .fx-fd{fill:var(--signal);stroke:#fff;stroke-width:1.5;opacity:0}
+.sim-flux.calm .fx-ink{stroke-opacity:.3}
+
+/* Légende de l'étape, à place fixe */
+.sim-flux .fx-cap{position:absolute;left:0;right:0;top:448px;margin:0;padding-top:15px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:baseline;gap:24px;font-size:21px;line-height:1.3;font-weight:500;letter-spacing:-.005em;color:var(--ink);white-space:nowrap}
+.sim-flux .fx-capt{display:block}
+.sim-flux .fx-count{font:500 16px/1 var(--mono);color:var(--ink-2)}

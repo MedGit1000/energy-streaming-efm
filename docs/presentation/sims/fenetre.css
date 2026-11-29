@@ -1,0 +1,55 @@
+/* Simulation « fenetre » : graphique éditorial clair, étiquetage direct, une seule couleur d'état à la fois */
+.sim-fenetre svg{display:block;width:1120px;height:500px;overflow:visible}
+.sim-fenetre text{font-family:var(--font);fill:var(--ink);font-feature-settings:"tnum" 1}
+.sim-fenetre .halo{paint-order:stroke;stroke:var(--paper);stroke-width:6px;stroke-linejoin:round}
+
+.sim-fenetre .cap{font-size:22px;font-weight:560;letter-spacing:-.005em}
+
+.sim-fenetre .grid{stroke:var(--rule);stroke-width:1}
+.sim-fenetre .axis{stroke:var(--ink-3);stroke-width:1.2}
+.sim-fenetre .tick{font-size:16px;fill:var(--ink-3);text-anchor:end}
+.sim-fenetre .tlab{font-size:16px;fill:var(--ink-3);text-anchor:middle}
+.sim-fenetre .tlab.in{fill:var(--ink);font-weight:620}
+.sim-fenetre .vlab{font-size:18px;fill:var(--ink-2);text-anchor:middle}
+.sim-fenetre .vlab.in{fill:var(--ismagi);font-weight:680}
+.sim-fenetre .vlab.spk{fill:var(--amber);font-weight:720}
+
+.sim-fenetre .bar{fill:#d3dae3}
+.sim-fenetre .bar.in{fill:#a9c5ea}
+.sim-fenetre .bar.spk{fill:var(--amber)}
+.sim-fenetre .brk{stroke:var(--paper);stroke-width:3.5}
+.sim-fenetre .spk-l{font-size:20px;font-weight:720;fill:var(--amber);text-anchor:end}
+
+.sim-fenetre .frame{fill:var(--tint);stroke:var(--ismagi);stroke-width:1.5}
+.sim-fenetre .frame.al{fill:#fcefed;stroke:var(--alert)}
+
+.sim-fenetre .thr{stroke:var(--alert);stroke-width:1.6;stroke-dasharray:7 5}
+.sim-fenetre .thr-l{font-size:18px;font-weight:680;fill:var(--alert)}
+
+.sim-fenetre .mline{stroke:var(--signal);stroke-width:3;stroke-linecap:round}
+.sim-fenetre .trail{fill:none;stroke:var(--ismagi-deep);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sim-fenetre .dot{fill:var(--ismagi-deep);stroke:var(--paper);stroke-width:2}
+.sim-fenetre .dot.al{fill:var(--alert)}
+.sim-fenetre .alab{font-size:18px;font-weight:700;fill:var(--alert);text-anchor:middle}
+.sim-fenetre .brkt{fill:none;stroke:var(--alert);stroke-width:1.5}
+.sim-fenetre .tlabel{font-size:16px;font-weight:620;fill:var(--ismagi-deep)}
+
+/* Lecture de la fenêtre courante */
+.sim-fenetre .head{font-size:20px;font-weight:520;fill:var(--ink-2)}
+.sim-fenetre .sum{font-size:26px;fill:var(--ink-2)}
+.sim-fenetre .sum .num{fill:var(--ink);font-weight:680}
+.sim-fenetre .mean{font-size:84px;font-weight:720;letter-spacing:-.035em;fill:var(--ink)}
+.sim-fenetre .mean .unit{font-size:30px;font-weight:520;letter-spacing:0;fill:var(--ink-2)}
+.sim-fenetre .status{font-size:20px;font-weight:650}
+.sim-fenetre .status.ok{fill:var(--ok)}
+.sim-fenetre .status.al{fill:var(--alert)}
+.sim-fenetre .cnt{font-size:22px;fill:var(--ink)}
+
+/* Ce que Spark stocke */
+.sim-fenetre .rule{stroke:var(--rule);stroke-width:1}
+.sim-fenetre .ins-h{font-size:20px;font-weight:520;fill:var(--ink-2)}
+.sim-fenetre .ins-pair{font-weight:700;fill:var(--ink)}
+.sim-fenetre .ins-s{font-size:18px;fill:var(--ink-2)}
+.sim-fenetre .ins-ok{font-size:20px;font-weight:680;fill:var(--ink)}
+
+.sim-fenetre .fly{font-size:20px;font-weight:720;fill:var(--ismagi);text-anchor:middle}

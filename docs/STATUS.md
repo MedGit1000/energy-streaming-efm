@@ -21,7 +21,7 @@ latency reports, course-derived cluster configuration and CI.
 - Ordinary restart using the existing HDFS checkpoints exits successfully and
   retains those result counts. This is not a mid-write crash demonstration.
 - Both Spark workers registered and both Cassandra nodes reached health during
-  the startup check. The full-topology workload results are pending.
+  the startup check. The full-topology results are in the campaign section below.
 - Engine image build, both Compose profiles and initial GitHub CI passed.
 
 Retained compact evidence: [Mac synthetic check](evidence/mac-smoke-2026-11-18.json).
@@ -142,3 +142,39 @@ they are not described as continuous live monitoring. No hosting is used.
 Sixteen Python tests pass, including seven dashboard report/query checks and a
 regression test for the Kafka key and event ID. The final report, slides and
 backup video remain later work.
+
+## Full-topology validation campaign, 28 November 2026
+
+Run `validation-20261128-150331` on the 16 GB Windows PC (7.7 GiB given to Docker), from
+15:03 to 21:04, all nine phases. Verdict lines: [campaign verdicts](evidence/campagne-2026-11-28-verdicts.txt).
+The full export is `validation-20261128-150331-results.zip`; its run folders are copied
+into the ignored `reports/` so the dashboard can show them.
+
+- Cluster: 2 Spark workers, 3 DataNodes, 2 Cassandra nodes UN, 3 brokers. Source file
+  HEALTHY in HDFS, 8 blocks of 16 MB, 2 copies each.
+- Preparation: 2,049,280 clean rows, 25,979 rejected, 127 s. Calibration again gives a
+  baseline p95 of 4.3072 kW, so the 4.31 kW threshold.
+- 200k replay: 200,000 delivered, 196,268 accepted. The 3,732 rejections equal the
+  missing-power rows among the first 200,000 source lines. 196,285 windows on both sides,
+  **1 mismatch**, 0 watermark drops. Equal counts mean the mismatch is a window value,
+  not a missing window. Its row is in HDFS `validation/mismatches`, which was not
+  exported, so it is not explained. p95 emission to Cassandra acknowledgement 18.8 s over
+  111,713 observations, at 100 messages/s. Partition leaders on brokers 1, 2 and 3; one
+  executor per worker; each Cassandra partition on both nodes.
+- Duplicates: 220 delivered, 20 removed, 200 accepted, 0 mismatches.
+- Late events: 300 delivered, one in 20 delayed by 64 minutes. 8 dropped at acceptance,
+  10 accepted then dropped at the window stage. The batch reads accepted rows, so it
+  counts those 10 and the stream does not: 10 differing windows, as expected.
+- Driver kill: killed after 90 s, resumed from HDFS checkpoints. 10,000 delivered, 9,998
+  accepted, 0 lost, 0 mismatches.
+- Cassandra node stopped for 70 s: at ONE the stream kept writing and ONE probes succeeded;
+  QUORUM reads and writes were refused (2 required, 1 alive) and the QUORUM stream stopped.
+  After recovery, 10,004/10,004 windows and 0 mismatches in both cases.
+- Workers, median of 3 trials, cache not cleared: batch over 2 M rows 106.2 s (1 worker)
+  vs 74.2 s (2 workers); draining 20,000 messages 158.5 s vs 147.5 s. The third 2-worker
+  drain took 9,692 s: its log is silent from 17:25 to 20:02 UTC, then the running task
+  finishes normally, so the host most likely slept. The median is kept and the trial flagged.
+- NoSQL: reading the 10 latest windows takes 3.61 ms with the ascending design and 4.05 ms
+  with the descending one (medians, same result). No speed gain at 1,440 rows per
+  partition; the benefit is that `LIMIT 10` returns the newest windows directly.
+  p95 of that query over 100 reads, connection included: 98 ms.

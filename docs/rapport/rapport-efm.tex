@@ -1,0 +1,620 @@
+% Rapport EFM, sujet 09 : Énergie, surveiller une consommation en continu
+% Compilation : tectonic -X compile rapport-efm.tex   (ou pdflatex deux fois)
+\documentclass[11pt,a4paper]{report}
+
+% ---------- À compléter ----------
+\newcommand{\ecole}{ISMAGI}
+\newcommand{\filiere}{Cycle ingénieur, CI3 Intelligence artificielle}
+\newcommand{\membreA}{REZQI Mehdi}
+\newcommand{\membreB}{AIDAOUI Rachida}
+\newcommand{\membreC}{BANI Intissar}
+\newcommand{\encadrant}{Dr Paul Menounga Mbilong}
+\newcommand{\annee}{2026/2027}
+% Logo : logo-ismagi.png, à côté de ce fichier.
+
+% ---------- Paquets ----------
+\usepackage{iftex}
+\ifXeTeX\usepackage{fontspec}\else\usepackage[T1]{fontenc}\usepackage{lmodern}\fi
+\usepackage[french]{babel}
+\usepackage{microtype}
+\usepackage[a4paper,top=3cm,bottom=2.8cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage[table]{xcolor}
+\definecolor{ismagi}{RGB}{0,69,147}
+\colorlet{ismagiclair}{ismagi!9}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage[font=small,labelfont={bf,color=ismagi}]{caption}
+\DeclareCaptionLabelSeparator{fr}{~:\ }\captionsetup{labelsep=fr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{etoolbox}
+\usepackage{hyperref}
+
+\colorlet{lien}{ismagi}
+\hypersetup{colorlinks=true,linkcolor=lien,urlcolor=lien,citecolor=lien,
+  pdftitle={Énergie : surveiller une consommation en continu},
+  pdfsubject={Rapport EFM, Big Data et NoSQL}}
+
+\addto\captionsfrench{%
+  \renewcommand{\tablename}{Tableau}%
+  \renewcommand{\listtablename}{Liste des tableaux}%
+  \renewcommand{\contentsname}{Table des matières}%
+  \renewcommand{\bibname}{Bibliographie}}
+\addto\extrasfrench{%
+  \def\figureautorefname{figure}\def\tableautorefname{tableau}%
+  \def\chapterautorefname{chapitre}\def\sectionautorefname{section}%
+  \def\subsectionautorefname{section}\def\appendixautorefname{annexe}}
+
+% Titres de chapitre (style fncychap Sonny, plus compact)
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{{\parindent\z@\raggedleft\color{ismagi}
+  {\Large\scshape \@chapapp\ \thechapter}\par\vskip 3pt\hrule height 0.8pt\vskip 7pt
+  {\huge\bfseries #1\strut\par}\vskip 7pt\hrule height 0.8pt\vskip 18pt}}
+\renewcommand{\@makeschapterhead}[1]{{\parindent\z@\centering\color{ismagi}
+  \hrule height 0.8pt\vskip 7pt{\huge\bfseries #1\strut\par}\vskip 7pt\hrule height 0.8pt\vskip 18pt}}
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-3.2ex \@plus -1ex \@minus -.2ex}{1.8ex \@plus .2ex}{\normalfont\Large\bfseries\color{ismagi}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ismagi}\leaders\hrule height\headrulewidth\hfill}\vskip-\headrulewidth}
+\renewcommand{\footrule}{\vskip-\footruleskip\vskip-\footrulewidth\hbox to\headwidth{\color{ismagi}\leaders\hrule height\footrulewidth\hfill}\vskip\footruleskip}
+\patchcmd{\listoffigures}{\chapter*{\listfigurename}}{\section*{\listfigurename}}{}{}
+\patchcmd{\listoftables}{\chapter*{\listtablename}}{\section*{\listtablename}}{}{}
+\makeatother
+\setcounter{tocdepth}{1}
+\frenchsetup{AutoSpacePunctuation=false,StandardLists=true}
+\renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{\floatsep}\setlength{\@fpbot}{0pt plus 1fil}\makeatother
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{2pt}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}\setlength{\extrarowheight}{1.5pt}
+\hyphenation{figure tableau section annexe chapitre}
+\arrayrulecolor{ismagi}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\aMesurer}{\textcolor{gray}{\textit{à mesurer}}}
+\newcommand{\cmd}[1]{\texttt{#1}}
+
+\lstset{basicstyle=\ttfamily\footnotesize,frame=lines,columns=fullflexible,
+  keepspaces=true,breaklines=true,aboveskip=6pt,belowskip=4pt}
+
+% En-têtes et pieds de page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\nouppercase{\leftmark}}
+\fancyhead[R]{\small\thepage}
+\fancyfoot[L]{\small\ecole}
+\fancyfoot[R]{\small Rapport EFM, Big Data et NoSQL}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}%
+  \fancyfoot[L]{\small\ecole}\fancyfoot[C]{\small\thepage}%
+  \fancyfoot[R]{\small Rapport EFM, Big Data et NoSQL}%
+  \renewcommand{\headrulewidth}{0pt}}
+
+% Styles TikZ
+\tikzset{
+  bloc/.style={draw=ismagi!70!black,rounded corners=2pt,align=center,font=\small,
+    minimum width=3.1cm,minimum height=1.35cm,inner sep=3pt},
+  fort/.style={bloc,fill=ismagi!18,thick},
+  pointille/.style={bloc,dashed},
+  fl/.style={-{Stealth[length=2.2mm]},thick,ismagi},
+  flb/.style={-{Stealth[length=2.2mm]},dashed,ismagi},
+  lab/.style={font=\scriptsize,fill=white,inner sep=1pt}
+}
+
+\newcommand{\logo}[2]{\IfFileExists{#1}{\includegraphics[height=1.8cm]{#1}}%
+  {\fbox{\parbox[c][1.6cm][c]{3cm}{\centering\footnotesize\color{gray}#2}}}}
+
+\begin{document}
+
+% =====================================================================
+% Page de titre
+% =====================================================================
+\pagenumbering{alph}
+\begin{titlepage}
+\centering
+\begin{minipage}[c]{0.5\textwidth}\raggedright
+  \IfFileExists{logo-ismagi.png}{\includegraphics[width=5.2cm]{logo-ismagi.png}}{\logo{}{Logo ISMAGI}}
+\end{minipage}%
+\begin{minipage}[c]{0.5\textwidth}\raggedleft\small
+  Cycle ingénieur\\ CI3 Intelligence artificielle
+\end{minipage}
+
+\vspace{3mm}{\color{ismagi}\rule{\textwidth}{0.8pt}}
+
+\vfill
+{\large\scshape Rapport de l'examen de fin de module (EFM)}\\[1mm]
+{\itshape Big Data et NoSQL, sujet 09}
+
+\vspace{9mm}
+{\color{ismagi}\rule{\textwidth}{2pt}}\\[6mm]
+{\color{ismagi}\fontsize{27}{33}\selectfont\bfseries Énergie : surveiller une\\[1mm] consommation en continu\par}
+\vspace{5mm}
+{\color{ismagi}\rule{\textwidth}{0.5pt}}\\[4mm]
+{\large\itshape Traitement en flux avec Kafka, Spark, HDFS et Cassandra}
+
+\vfill
+\begin{minipage}[t]{0.48\textwidth}\raggedright
+  {\color{ismagi}\underline{\textbf{Réalisé par :}}}\\[2mm] \membreA\\ \membreB\\ \membreC
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\raggedleft
+  {\color{ismagi}\underline{\textbf{Encadré par :}}}\\[2mm] \encadrant
+\end{minipage}
+
+\vspace{1.6cm}
+Année universitaire : \annee
+\end{titlepage}
+
+% =====================================================================
+% Pages liminaires
+% =====================================================================
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+\markboth{Résumé}{}
+
+Un compteur électrique envoie une mesure par minute. Ce projet construit une chaîne de traitement en flux qui calcule des moyennes glissantes sur 5~minutes, lève une alerte quand la consommation dépasse un seuil justifié, et conserve un historique relisible par capteur et par jour. Les résultats doivent rester exacts après un arrêt : aucune mesure perdue, aucune comptée deux fois.
+
+Les mesures réelles du jeu UCI \emph{Individual Household Electric Power Consumption}~\cite{uci} sont rejouées dans Kafka. Spark Structured Streaming les contrôle, les dédoublonne et calcule des fenêtres de 5~minutes glissant d'une minute. Les données acceptées et les points de reprise sont stockés dans HDFS, les mesures et les fenêtres dans Cassandra (\autoref{fig:archi}). Un calcul batch sur les mêmes mesures sert de référence : chaque fenêtre stockée lui est comparée.
+
+\paragraph{Résultats principaux.}
+\begin{itemize}
+  \item Sur 10\,000 mesures réelles, les 10\,004 fenêtres stockées dans Cassandra sont identiques à la référence batch, après une reprise sur checkpoints (\autoref{tab:runs}).
+  \item Le fichier complet (2\,075\,259 lignes) est préparé par Spark dans HDFS : 2\,049\,280 lignes propres et 25\,979 rejets, chacun avec son motif (\autoref{tab:rejets}).
+  \item Le seuil d'alerte de 4,31~kW est calibré sur une semaine et contrôlé sur la suivante (\autoref{fig:calib}).
+  \item Deux erreurs de justesse ont été détectées puis corrigées : un format de date qui rejetait 82,7~\% des lignes, révélé par les comptes de rejet (\autoref{sec:rejets}), et une absence de clé Kafka qui faussait 9 fenêtres sur 204, révélée par la comparaison au batch (\autoref{sec:negatif}).
+\end{itemize}
+
+Ces essais ont d'abord été réalisés sur une topologie réduite (Mac doté de 8~Go de mémoire). La campagne finale sur la topologie complète (PC de 16~Go, 28/11/2026, \autoref{ann:campagne}) les confirme : sur 200\,000 mesures rejouées, une seule des 196\,285 fenêtres diffère du batch ; le flux tué en plein rejeu reprend sur ses checkpoints sans perte ni double compte ; un nœud Cassandra arrêté laisse passer les écritures en ONE et fait refuser QUORUM, comme le prévoit RF~2.
+
+\paragraph{Mots-clés.} Spark Structured Streaming, Kafka, HDFS, Cassandra, fenêtres glissantes, watermark, idempotence, validation flux / batch.
+
+\tableofcontents
+\clearpage
+\thispagestyle{plain}
+\listoffigures
+\vspace{6mm}
+\listoftables
+
+\cleardoublepage
+\pagenumbering{arabic}
+
+% =====================================================================
+\chapter{Contexte et objectifs}\label{ch:contexte}
+% =====================================================================
+
+\section{Le besoin}
+Le sujet attend trois sorties : des \textbf{moyennes glissantes}, une \textbf{alerte} fondée sur un seuil justifié et un \textbf{historique} interrogeable. La difficulté du streaming n'est pas la vitesse, mais la justesse quand tout ne se passe pas comme prévu : messages en double, en retard ou dans le désordre, arrêt du traitement.
+
+\section{Périmètre}
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{l Y Y}
+\toprule
+\rowcolor{ismagiclair} Élément & Dans le périmètre & Hors périmètre \\
+\midrule
+Source & Fichier UCI d'origine, un logement, capteur logique \cmd{house01} & Capteurs simulés : un logement n'est pas une ville \\
+Flux & Rejeu à débit réglable ; doublons, retards et pics injectés et étiquetés & Exactly-once de bout en bout, non démontré \\
+Volumes & 10\,000 mesures en développement ; 200\,000 pour le rendu ; fichier complet dans HDFS & Détection d'anomalies (extension facultative) \\
+Sorties & Fenêtres de 5~min, alerte, historique Cassandra, comparaison flux / batch & Hébergement en ligne \\
+\bottomrule
+\end{tabularx}
+\caption{Périmètre retenu}\label{tab:perimetre}
+\end{table}
+
+\section{Lecture par les 5 V}
+Le \textbf{volume} est faible : 133~Mo de texte, soit 8 blocs HDFS de 16~Mio. Le volume seul ne justifie pas un cluster. La \textbf{vélocité} est moyenne : le rejeu à 100 messages par seconde accélère le temps 6\,000 fois, et le flux ne s'arrête jamais. La \textbf{variété} est faible : un seul format CSV. La \textbf{véracité} est le point dur : valeurs manquantes notées \cmd{?}, dates à un ou deux chiffres, doublons, retards et ordre perdu entre partitions. La \textbf{valeur} est ciblée : repérer une forte consommation en quelques minutes et relire une journée en une requête.
+
+Le cluster sert donc la disponibilité et la reprise (offsets rejouables, checkpoints répliqués, écritures qui continuent si une machine tombe), pas le volume.
+
+\section{Volumétrie}\label{sec:volumetrie}
+La taille d'un message est mesurée : 521 octets en moyenne sur les 20\,000 premières enveloppes JSON. Avec la méthode du cours (taille × nombre, × 2 copies, ÷ 0,7 de remplissage), le fichier complet demande \textbf{380~Mo} de disque dans HDFS (133~Mo bruts, 8 blocs de 16~Mio) et le rejeu de 200\,000 messages \textbf{298~Mo} dans Kafka (104~Mo bruts). À 100 messages par seconde demandés, le rejeu envoie 52~ko/s et dure au moins 33~min~20~s ; le PC de 16~Go n'a atteint qu'environ 30 messages par seconde lors d'un premier essai, donc le rejeu réel sera plus long.
+
+% =====================================================================
+\chapter{Données}\label{ch:donnees}
+% =====================================================================
+
+\section{Source et traçabilité}
+Le jeu \emph{Individual Household Electric Power Consumption}~\cite{uci} contient les mesures à la minute d'un logement, du 16/12/2006 au 26/11/2010, en 9 colonnes (licence CC~BY~4.0). Le fichier est téléchargé par la commande \cmd{energy download} ; le manifeste \cmd{data/manifests/uci.json} conserve l'URL, la date, la taille et l'empreinte SHA-256 (\cmd{4259c9d7…94b7}, 132\,960\,755 octets). Chaque message rejoué reprend cette empreinte. Le rejeu ne fait aucun tirage aléatoire : l'identifiant d'une mesure vaut \cmd{SHA-256(empreinte : capteur : n° de ligne)}, donc il est identique à chaque relance.
+
+\section{Colonnes utilisées}
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{l l Y}
+\toprule
+\rowcolor{ismagiclair} Colonne & Sens et unité & Traitement \\
+\midrule
+\cmd{Date}, \cmd{Time} & Date et heure de la mesure & Combinées en \cmd{event\_time}, format \cmd{d/M/yyyy HH:mm:ss} \\
+\cmd{Global\_active\_power} & Puissance active, kW & Variable principale \cmd{power\_kw} ; réel fini, positif ou nul \\
+Autres mesures & kW, V, A, Wh & Conservées telles quelles dans le journal \\
+Enveloppe ajoutée & Identité et provenance & \cmd{event\_id}, \cmd{sensor\_id}, \cmd{source\_line}, \cmd{emitted\_at\_ms}, étiquette d'injection \\
+\bottomrule
+\end{tabularx}
+\caption{Dictionnaire résumé des données}\label{tab:dico}
+\end{table}
+
+\section{Règles de rejet}\label{sec:rejets}
+Chaque message reçoit au plus un motif de rejet, par ordre de priorité : enveloppe invalide, capteur ou provenance manquants, horodatage d'émission invalide, date invalide, puissance manquante ou non numérique, valeur NaN ou infinie, puissance négative. Une mesure n'est \textbf{jamais imputée ni mise à zéro}. Les rejets restent dans le journal HDFS avec leur motif ; le fichier brut n'est jamais modifié.
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{l r r}
+\toprule
+\rowcolor{ismagiclair} Préparation Spark du fichier complet & Lignes & Part \\
+\midrule
+Lignes lues dans HDFS & 2\,075\,259 & 100~\% \\
+Lignes propres (Parquet partitionné par jour) & 2\,049\,280 & 98,75~\% \\
+Puissance manquante ou non numérique & 25\,979 & 1,25~\% \\
+Horodatages invalides après correction (avant : 1\,716\,480) & 0 & 0~\% \\
+\bottomrule
+\end{tabular}
+\caption{Comptes de la préparation du fichier complet}\label{tab:rejets}
+\end{table}
+
+Le premier passage rejetait 82,7~\% des horodatages, car l'analyseur exigeait deux chiffres pour le jour et le mois (\cmd{1/1/2007} était refusé). Ce défaut ne produisait aucune erreur visible : seuls les comptes l'ont révélé.
+
+% =====================================================================
+\chapter{Architecture}\label{ch:archi}
+% =====================================================================
+
+La topologie reprend le cluster EFM fourni en cours~\cite{cours}, réduit aux quatre services du sujet (\autoref{fig:archi}). Le code refuse de démarrer en mode local ou avec des checkpoints hors de HDFS.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=1.0cm and 1.0cm]
+  \node[bloc] (uci) {\textbf{Fichier UCI}\\2\,075\,259 lignes\\SHA-256};
+  \node[bloc,right=of uci] (prod) {\textbf{Producteur}\\\cmd{event\_id} stable\\débit réglable};
+  \node[bloc,right=of prod] (kafka) {\textbf{Kafka}\\3 brokers\\3 partitions, RF 2};
+  \node[fort,right=of kafka] (spark) {\textbf{Spark Structured}\\\textbf{Streaming}\\2 workers, 3 requêtes};
+  \node[bloc,below=1.1cm of uci] (prep) {\textbf{Préparation batch}\\propres / rejets\\calibration du seuil};
+  \node[pointille,below=1.1cm of prod] (ref) {\textbf{Batch de référence}\\mêmes mesures\\même calcul};
+  \node[bloc,below=1.1cm of kafka] (hdfs) {\textbf{HDFS}\\3 DataNodes\\2 copies, checkpoints};
+  \node[bloc,below=1.1cm of spark] (cass) {\textbf{Cassandra}\\2 nœuds, RF 2\\clés déterministes};
+  \node[bloc,minimum width=7.2cm,anchor=north] (cmp) at ($(ref.south)!0.5!(hdfs.south)+(0,-0.9)$) {\textbf{Comparaison flux / batch}\\jointure par (run, capteur, jour, début)};
+  \node[bloc,anchor=north] (dash) at (cmp.north -| cass) {\textbf{Requêtes}\\tableau de bord};
+  \draw[fl] (uci) -- node[lab,above]{rejeu} (prod);
+  \draw[fl] (prod) -- node[lab,above]{JSON} (kafka);
+  \draw[fl] (kafka) -- node[lab,above]{offsets} (spark);
+  \draw[fl] (spark.south west) -- node[lab,above,sloped]{Parquet} (hdfs.north east);
+  \draw[fl] (spark) -- node[lab,right]{upserts} (cass);
+  \draw[flb] (uci) -- (prep);
+  \draw[flb] (hdfs) -- node[lab,above]{lit} (ref);
+  \draw[flb] (ref.south) -- node[lab,right]{attendu} (ref.south |- cmp.north);
+  \draw[flb] (cass.south west) -- node[lab,above,sloped]{stocké} (cmp.east);
+  \draw[fl] (cass) -- node[lab,right]{3 requêtes} (dash);
+\end{tikzpicture}
+\caption{Architecture de la chaîne. Traits pleins : chemin du flux ; tirets : chemins batch}\label{fig:archi}
+\end{figure}
+
+\section{Topologie et répartition des données}
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{5.2cm} Y}
+\toprule
+\rowcolor{ismagiclair} Couche & Nœuds et réglages & Répartition des données \\
+\midrule
+HDFS & 1 NameNode, 3 DataNodes ; blocs de 16~Mio ; 2 copies & Fichier brut en 8 blocs, 2 copies de chaque bloc. Un DataNode peut tomber sans perte \\
+Kafka~\cite{kafka} & 3 brokers ; topic à 3 partitions, RF~2 ; \cmd{acks=all} & Clé = capteur : toutes les mesures de \cmd{house01} vont dans une seule partition, ce qui garantit leur ordre \\
+Spark & 1 maître, 2 workers × 2 cœurs ; 4 partitions de shuffle & Un split par bloc HDFS à la lecture ; shuffle par clé de fenêtre vers 4 partitions, une par cœur \\
+Cassandra & 2 nœuds ; RF~2 ; cohérence ONE & Chaque partition (run, capteur, jour) a une copie sur chaque nœud \\
+\bottomrule
+\end{tabularx}
+\caption{Topologie de \cmd{compose.yaml} (Hadoop 3.5, Kafka 4.1, Spark 4.3, Cassandra 5.0)}\label{tab:topo}
+\end{table}
+
+\section{Choix reliés au cours}
+\begin{itemize}
+  \item \textbf{Réplication et shared nothing.} Chaque couche est configurée pour survivre à la perte d'une machine : 2 copies HDFS, RF~2 dans Kafka et dans Cassandra. Le prix est un disque doublé (\autoref{sec:volumetrie}) ; la perte d'un nœud Cassandra et l'arrêt brutal du flux sont démontrés sur la topologie complète (\autoref{tab:pannes}).
+  \item \textbf{Agrégats combinables.} Une fenêtre stocke la somme et l'effectif ; la moyenne vaut somme / effectif. Somme, effectif, minimum et maximum sont associatifs : Spark les agrège partiellement avant le shuffle, comme un combiner MapReduce.
+\end{itemize}
+
+% =====================================================================
+\chapter{Traitement en flux}\label{ch:flux}
+% =====================================================================
+
+\section{Trois requêtes chaînées par HDFS}
+Spark ne permet pas d'enchaîner directement un dédoublonnage avec état et une agrégation en mode \cmd{update}~\cite{spark}. Le traitement est donc découpé en trois requêtes séparées par des fichiers Parquet immuables (\autoref{fig:requetes}). Chacune a son propre checkpoint dans HDFS.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=0.42cm,
+  q/.style={draw,fill=ismagi!18,thick,rounded corners=2pt,font=\footnotesize,align=center,minimum width=1.75cm,minimum height=1.1cm},
+  d/.style={draw,cylinder,shape border rotate=90,aspect=0.18,font=\footnotesize,align=center,minimum width=1.75cm,minimum height=1.2cm},
+  c/.style={draw,dashed,font=\scriptsize,align=center,minimum width=1.75cm}]
+  \node[d] (k) {Kafka};
+  \node[q,right=of k] (a) {\textbf{audit}};
+  \node[d,right=of a] (j) {Journal\\HDFS};
+  \node[q,right=of j] (acc) {\textbf{accept}};
+  \node[d,right=of acc] (m) {Acceptées\\HDFS};
+  \node[q,right=of m] (w) {\textbf{windows}};
+  \node[d,right=of w] (cw) {Cassandra\\fenêtres};
+  \node[d,below=0.7cm of m] (cm) {Cassandra\\mesures};
+  \foreach \x/\y in {k/a,a/j,j/acc,acc/m,m/w,w/cw} \draw[fl] (\x) -- (\y);
+  \draw[fl] (acc.south) |- (cm.west);
+  \foreach \n in {a,w} \node[c,above=0.35cm of \n] {checkpoint};
+  \node[c,above=0.35cm of acc] {checkpoint};
+\end{tikzpicture}
+\caption{Les trois requêtes Spark et leurs sorties}\label{fig:requetes}
+\end{figure}
+
+La requête \cmd{audit} conserve chaque message brut avec son offset et son motif de rejet. La requête \cmd{accept} filtre les mesures valides, les dédoublonne, puis écrit chaque micro-lot dans un répertoire caché renommé de façon atomique : un micro-lot rejoué retrouve ce répertoire et ne le réécrit pas. La requête \cmd{windows} calcule les fenêtres et les écrit dans Cassandra.
+
+\section{Fenêtres et watermark}\label{sec:fenetres}
+Les mesures sont regroupées par l'heure de la mesure (\cmd{event\_time}), jamais par l'heure d'arrivée. Les fenêtres durent \textbf{5 minutes} et glissent d'\textbf{une minute} : chaque mesure appartient à 5 fenêtres, et 200 mesures consécutives donnent 204 fenêtres (\autoref{fig:fenetres}). La \textbf{watermark de 10 minutes} fixe la politique de retard : un événement en retard de plus de 10 minutes sur le plus grand \cmd{event\_time} déjà vu est écarté et compté.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1.15cm,y=0.42cm]
+  \draw[->] (0,0) -- (11.2,0);
+  \foreach \m in {0,...,10} {\draw (\m,0.15) -- (\m,-0.15); \node[font=\scriptsize,below] at (\m,-0.2) {02:\ifnum\m<10 0\fi\m};}
+  \foreach \i in {0,...,3} \draw[fill=ismagi!10] (\i,1+\i*1.1) rectangle (\i+5,1.8+\i*1.1);
+  \draw[fill=ismagi!45,thick] (4,1+4*1.1) rectangle (9,1.8+4*1.1);
+  \node[font=\scriptsize,right] at (9.05,5.8) {[02:04~; 02:09[ : 5 mesures};
+  \draw[dashed] (4,-0.1) -- (4,6.6);
+  \fill (4,0) circle (2.5pt);
+  \node[font=\scriptsize,align=left,right] at (9.05,2.4) {la mesure de 02:04\\appartient aux 5 fenêtres\\commençant de 02:00 à 02:04};
+  \draw[{Stealth[length=2mm]}-,thick] (0.5,7.4) -- (10.8,7.4) node[font=\scriptsize,above left,pos=0.98] {watermark = plus grand \cmd{event\_time} vu moins 10 min};
+\end{tikzpicture}
+\caption{Fenêtres de 5 minutes glissant d'une minute (mesures du 24/12/2006)}\label{fig:fenetres}
+\end{figure}
+
+\section{Dédoublonnage et reprise}
+Un producteur relancé renvoie des messages déjà publiés. Chaque mesure porte donc un \cmd{event\_id} qui ne dépend que du fichier, du capteur et du numéro de ligne, et la requête \cmd{accept} applique \cmd{dropDuplicates} sur le couple (\cmd{event\_id}, \cmd{event\_time}), sous la même watermark : l'état conservé reste borné à 10 minutes de temps d'événement. Un contrat de run, enregistré dans HDFS, refuse de reprendre des checkpoints si la fenêtre, la watermark ou le seuil ont changé.
+
+Après un arrêt, Spark relit le checkpoint (offsets Kafka et état des opérateurs) et rejoue le dernier micro-lot non validé. Ce rejeu est sans effet sur le résultat, car les écritures Cassandra sont des \textbf{upserts sur une clé fixe} : la même fenêtre réécrite remplace la ligne au lieu d'en créer une seconde, et une alerte devenue fausse est effacée par la réécriture \cmd{is\_alert = false}. La garantie annoncée est donc une \textbf{livraison au moins une fois vers une sortie idempotente}. Sur la topologie complète, le driver tué après 90~s puis relancé sur ses checkpoints donne 10\,000 messages livrés, 9\,998 acceptés, 0 perdu et 0 écart avec le batch (\autoref{tab:pannes}). L'exactly-once de bout en bout n'est pas revendiqué pour autant : Kafka peut perdre un message acquitté par le seul leader (\autoref{ch:conclusion}).
+
+\section{Règle d'alerte et calibration du seuil}\label{sec:seuil}
+Une fenêtre est en alerte si sa moyenne dépasse 4,31~kW et si elle contient au moins 3 mesures. Le seuil est calibré avec le même calcul de fenêtres, appliqué en batch sur les lignes propres : la semaine du 17 au 23/12/2006 sert de base, la suivante de contrôle, et seules les fenêtres entièrement contenues dans chaque semaine comptent. Le 95\textsuperscript{e} percentile de la base vaut 4,3072~kW, arrondi à \textbf{4,31~kW} ; un calcul indépendant sur le fichier d'origine retrouve les mêmes comptes. Le seuil illustratif de 2,5~kW des premiers essais déclencherait une alerte sur plus d'une fenêtre sur quatre (\autoref{fig:calib}). La semaine de contrôle contient Noël, d'où un taux un peu plus élevé.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,width=11cm,height=5.4cm,bar width=0.9cm,
+  ymin=0,ymax=34,ylabel={\small fenêtres en alerte (\%)},
+  symbolic x coords={Base,Controle},xtick=data,
+  xticklabels={{Base, 17 au 23/12/2006},{Contrôle, 24 au 30/12/2006}},
+  enlarge x limits=0.45,nodes near coords,
+  every node near coord/.append style={font=\scriptsize,/pgf/number format/use comma,/pgf/number format/fixed,/pgf/number format/fixed zerofill,/pgf/number format/precision=2},
+  yticklabel style={font=\scriptsize},xticklabel style={font=\small},
+  legend style={font=\scriptsize,at={(0.5,1.03)},anchor=south,legend columns=2,draw=none},area legend,
+  axis lines*=left,ymajorgrids,grid style={gray!25}]
+  \addplot[fill=ismagi!25,draw=ismagi] coordinates {(Base,28.32) (Controle,27.01)};
+  \addplot[fill=ismagi!85,draw=ismagi] coordinates {(Base,5.00) (Controle,5.38)};
+  \legend{{seuil 2,5 kW},{seuil 4,31 kW}}
+\end{axis}
+\end{tikzpicture}
+\caption{Part des fenêtres en alerte selon le seuil (10\,076 fenêtres par semaine)}\label{fig:calib}
+\end{figure}
+
+% =====================================================================
+\chapter{Stockage NoSQL}\label{ch:nosql}
+% =====================================================================
+
+\section{Partir des requêtes}
+Avec Cassandra, on conçoit une table par requête. Le sujet impose trois lectures, toutes servies sans parcourir la table :
+\begin{itemize}
+  \item \textbf{Q1} : toutes les mesures d'un capteur pour un jour (\cmd{measurements\_by\_day}) ;
+  \item \textbf{Q2} : les N dernières fenêtres d'un capteur (\cmd{windows\_by\_day} avec \cmd{LIMIT}) ;
+  \item \textbf{Q3} : les alertes d'un capteur pour un jour (même partition que Q2, au plus 1\,440 lignes).
+\end{itemize}
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE energy.windows_by_day (
+  run_id text, sensor_id text, day date, window_start timestamp,
+  window_end timestamp, sample_count bigint, sum_kw double, mean_kw double,
+  min_kw double, max_kw double, threshold_kw double, is_alert boolean,
+  latest_emitted_at_ms bigint,
+  PRIMARY KEY ((run_id, sensor_id, day), window_start))
+  WITH CLUSTERING ORDER BY (window_start DESC);
+\end{lstlisting}
+
+Le keyspace \cmd{energy} utilise \cmd{SimpleStrategy} avec RF~2. La clé de partition (run, capteur, jour) suit la consigne «~partitionné par capteur et jour~» ; le \cmd{run\_id} isole les expériences. Une partition contient au plus 1\,440 lignes et ne grossit pas avec le temps. Le tri \cmd{window\_start DESC} place les fenêtres les plus récentes en tête de partition, lisibles sans tri (\autoref{fig:partition}). La table des mesures suit le même principe, triée par \cmd{event\_time} puis \cmd{event\_id}.
+
+\begin{figure}[htbp]\centering\small
+\begin{tikzpicture}
+  \node[draw,thick,fill=ismagi!18,align=center,minimum height=2.6cm,text width=3.6cm] (pk) {\textbf{Clé de partition}\\[2pt]\cmd{run\_id}, \cmd{sensor\_id}, \cmd{day}\\[4pt]\footnotesize real-calibrated-20261125\\house01\\2006-12-24};
+  \node[draw,right=0.6cm of pk,inner sep=0pt] (rows) {%
+    \begin{tabular}{l r r r c}
+    \toprule
+\rowcolor{ismagiclair}     \cmd{window\_start} \(\downarrow\) & \cmd{sample\_count} & \cmd{sum\_kw} & \cmd{mean\_kw} & \cmd{is\_alert}\\
+    \midrule
+    \dots & \dots & \dots & \dots & \dots\\
+    02:04 & 5 & 25,488 & 5,0976 & vrai\\
+    \dots & \dots & \dots & \dots & \dots\\
+    \bottomrule
+    \end{tabular}};
+  \draw[fl] (pk) -- (rows);
+\end{tikzpicture}
+\caption{Une partition de \cmd{windows\_by\_day} : une ligne par fenêtre, triée par début décroissant}\label{fig:partition}
+\end{figure}
+
+\section{Pourquoi Cassandra}
+Cassandra absorbe des écritures continues sans nœud maître, lit une journée en une seule partition et règle la cohérence requête par requête~\cite{cassandra}. Redis serait plus rapide pour des compteurs en mémoire, mais l'historique de plusieurs années devrait tenir en RAM. MongoDB pourrait stocker un document par jour, mais chaque replica set n'accepte les écritures que sur son primaire.
+
+\section{Réplication et cohérence}
+Avec RF~2, le quorum vaut \(\lfloor 2/2 \rfloor + 1 = 2\) : une requête QUORUM attend les deux copies. Si un nœud s'arrête, une écriture en ONE réussit sur le nœud restant, et la copie manquante est rattrapée au retour du nœud ; une écriture en QUORUM est refusée. Le flux écrit en ONE : il privilégie la disponibilité. En QUORUM, le micro-lot échoue et le checkpoint permet de le rejouer après le retour du nœud. Les deux comportements seront observés en direct (\autoref{tab:pannes}).
+
+% =====================================================================
+\chapter{Validation et résultats}\label{ch:validation}
+% =====================================================================
+
+\section{Protocole}
+Après vidage du flux, un batch Spark relit les mesures acceptées dans HDFS, les dédoublonne et applique le même calcul de fenêtres. Une jointure externe complète compare cette référence à la lecture de Cassandra, sur la clé (run, capteur, jour, début de fenêtre). Un écart est une fenêtre absente d'un côté, un effectif différent, une somme ou une moyenne qui diffère de plus de \(10^{-9}\), ou un drapeau d'alerte différent. Les essais de ce chapitre ont été réalisés sur un Mac M3 doté de 8~Go de mémoire, en topologie réduite (1 worker Spark et 1 nœud Cassandra actifs).
+
+\section{Résultats en développement}
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{l Y r r r}
+\toprule
+\rowcolor{ismagiclair} Essai & Entrée rejouée & Acceptées & Fenêtres & Écarts \\
+\midrule
+\cmd{smoke-mac} & Jeu d'essai de 6 messages (5 mesures distinctes) rejoué 2 fois, soit 12 livraisons & 5 & 9 / 9 & 0 \\
+\cmd{real-slow} & 200 lignes UCI, sans clé Kafka & 200 & 204 / 204 & \textbf{9} \\
+\cmd{real-sensor-key} & Mêmes lignes, clé = capteur & 200 & 204 / 204 & 0 \\
+\cmd{real-sensor-batches} & Idem, 50 offsets au plus par micro-lot & 200 & 204 / 204 & 0 \\
+\cmd{real-sensor-10k} & 10\,000 lignes, reprise sur checkpoints & 9\,998 & 10\,004 / 10\,004 & 0 \\
+\cmd{real-date-boundary} & 200 lignes du 31/12/2006 au 01/01/2007 & 200 & 204 / 204 & 0 \\
+\cmd{real-calibrated} & 200 lignes du 24/12/2006, seuil 4,31~kW & 200 & 204 / 204 & 0 \\
+\bottomrule
+\end{tabularx}
+\caption{Comparaison flux / batch, un essai par ligne (fenêtres attendues / stockées)}\label{tab:runs}
+\end{table}
+
+Les 2 mesures non acceptées de l'essai de 10\,000 ont une puissance manquante. Sur \cmd{smoke-mac}, 7 doublons sont écartés. Seul \cmd{real-calibrated} utilise le seuil de 4,31~kW, les autres essais le seuil illustratif de 2,5~kW ; Cassandra y renvoie les 7 alertes prévues à partir des lignes source.
+
+\section{Un résultat négatif, expliqué}\label{sec:negatif}
+Le premier rejeu réel envoyait les messages \textbf{sans clé}. Kafka les répartissait entre les 3 partitions et l'ordre global des mesures était perdu. Or la watermark avance avec le plus grand \cmd{event\_time} vu, toutes partitions confondues : quand une partition prenait de l'avance, des mesures plus anciennes d'une autre partition arrivaient derrière la watermark (\autoref{fig:cle}). L'étape des fenêtres a écarté 9 lignes, et 9 fenêtres sur 204 différaient du batch. Avec la clé capteur, deux rejeux indépendants donnent 0 écart ; un test de non-régression vérifie la clé.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=0.52cm,y=0.62cm,
+  m/.style={draw,minimum size=0.48cm,inner sep=0pt,font=\scriptsize},
+  late/.style={m,fill=ismagi!55}]
+  \begin{scope}
+    \node[font=\small\bfseries,anchor=west] at (-2.2,3.3) {Sans clé : messages répartis};
+    \foreach \p in {0,1,2} \node[font=\scriptsize,anchor=east] at (-0.6,2-\p) {P\p};
+    \foreach \v [count=\i] in {1,4,7,10} \node[m] at (\i,2) {\v};
+    \foreach \v [count=\i] in {2,5,8,11} \node[late] at (\i,1) {\v};
+    \foreach \v [count=\i] in {3,6,9,12} \node[m] at (\i,0) {\v};
+    \node[font=\scriptsize,align=left,anchor=west] at (-2.2,-1.3) {P1 en retard : ses mesures passent\\derrière la watermark et sont écartées};
+  \end{scope}
+  \begin{scope}[xshift=8.1cm]
+    \node[font=\small\bfseries,anchor=west] at (-2.2,3.3) {Clé = capteur : une seule partition};
+    \foreach \p in {0,1,2} \node[font=\scriptsize,anchor=east] at (-0.6,2-\p) {P\p};
+    \foreach \v in {1,...,12} \node[m] at (\v,2) {\v};
+    \node[font=\scriptsize,gray] at (3,1) {vide};
+    \node[font=\scriptsize,gray] at (3,0) {vide};
+    \node[font=\scriptsize,align=left,anchor=west] at (-2.2,-1.3) {ordre conservé : 0 ligne écartée,\\0 écart avec le batch};
+  \end{scope}
+\end{tikzpicture}
+\caption{Effet de la clé Kafka sur l'ordre des mesures (schéma illustratif, minutes numérotées)}\label{fig:cle}
+\end{figure}
+
+\section{Les quatre contrôles de justesse}
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{p{3.3cm} Y l}
+\toprule
+\rowcolor{ismagiclair} Contrôle & Preuve & État \\
+\midrule
+Agrégat recalculé à la main & Fenêtre [02:04~; 02:09[ du 24/12/2006 : 5,502 + 5,394 + 3,552 + 5,346 + 5,694 = 25,488~kW ; moyenne 5,0976~kW \(>\) 4,31~kW, donc alerte. Valeurs identiques dans Cassandra (\autoref{fig:partition}) & Fait \\
+Unicité des clés & Clé primaire unique par construction ; sur 10\,000 mesures, 10\,004 fenêtres attendues et 10\,004 stockées & Fait \\
+Totaux conservés & 2\,049\,280 + 25\,979 = 2\,075\,259 lignes ; 9\,998 + 2 = 10\,000 livraisons & Fait \\
+Relance sans doublon & Jeu d'essai rejoué deux fois : 7 doublons écartés, toujours 5 mesures et 0 écart ; relance sur checkpoints sans changement ; arrêt brutal du driver sur la topologie complète : 0 perte, 0 double compte (\autoref{tab:pannes}) & Fait \\
+\bottomrule
+\end{tabularx}
+\caption{Contrôles de justesse}\label{tab:controles}
+\end{table}
+
+Les tests automatiques (20 tests Python et 3 tests Spark) couvrent l'identité des messages, les fenêtres, les doublons, les retards et la reprise sur checkpoint ; les totaux proviennent des comptes Spark. Les essais sur la topologie complète (rejeu de 200\,000 mesures, pannes, performances) sont regroupés en \autoref{ann:campagne}.
+
+% =====================================================================
+\chapter*{Conclusion}\label{ch:conclusion}
+\addcontentsline{toc}{chapter}{Conclusion}
+\markboth{Conclusion}{}
+% =====================================================================
+
+\section*{Ce qui est établi}
+La chaîne Kafka, Spark, HDFS et Cassandra fonctionne de bout en bout sur des données réelles, y compris au changement de jour et d'année. Sur la topologie complète, elle tient les deux pannes du protocole : arrêt brutal du flux et perte d'un nœud Cassandra, sans écart après reprise. La leçon principale porte sur la méthode : les deux défauts rencontrés ne produisaient aucune erreur visible. Le premier a été révélé par les comptes de rejet, le second par la comparaison au batch ; sans ces contrôles, ils seraient passés inaperçus. Un traitement en flux n'est donc crédible que s'il est confronté à une référence et que ses comptes sont conservés.
+
+\section*{Limites}
+\begin{itemize}
+  \item \textbf{Une seule machine.} La campagne finale (\autoref{ann:campagne}) tourne sur un PC de 16~Go dont Docker reçoit 7,7~Gio : les 13 conteneurs partagent un processeur et un disque. Elle établit la justesse et la tenue aux pannes ; les temps mesurés ne valent que pour cette machine.
+  \item \textbf{Un écart non expliqué.} Une fenêtre sur 196\,285 du rejeu de 200\,000 diffère du batch. Son détail est resté dans HDFS et n'a pas été exporté ; il n'est donc pas expliqué. La formule des fenêtres, commune au flux et au batch, est vérifiée à la main sur une fenêtre.
+  \item \textbf{Deux workers sur une seule machine.} Mesuré : le batch de 2~M lignes passe de 106,2~s à 74,2~s (×1,43), mais le vidage de 20\,000 messages seulement de 158,5~s à 147,5~s. Les workers partagent le même processeur, le flux ne lit qu'une partition Kafka active et paie un coût fixe à chaque micro-lot.
+  \item \textbf{Garanties.} Livraison au moins une fois vers une sortie idempotente ; pas d'exactly-once revendiqué. Le topic accepte \cmd{min.insync.replicas=1} : un message acquitté par le seul leader peut être perdu si ce leader tombe avant sa copie.
+  \item \textbf{Portée et temps.} Un seul logement : l'échelle d'une ville n'est pas démontrée. Les heures UCI, sans fuseau, sont traitées en UTC par convention, sans passage à l'heure d'été.
+\end{itemize}
+
+\section*{Avec dix fois plus de données}
+Le fichier (1,3~Go) tiendrait dans HDFS, mais les petits fichiers Parquet par jour deviendraient coûteux : il faudrait compacter une copie analytique. Un débit de 1\,000 messages par seconde reste à la portée de Kafka (l'essai de 10\,000 mesures a été envoyé en 11,6~s), mais Spark lirait une seule partition : il faudrait plusieurs capteurs, donc plusieurs clés et plusieurs partitions actives. Avec dix logements, deux nœuds Cassandra en RF~2 ne répartiraient aucune charge : un troisième nœud serait nécessaire.
+
+\section*{Répartition du travail}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{l Y}
+\toprule
+\rowcolor{ismagiclair} Membre & Responsabilité \\
+\midrule
+\membreA & Architecture et intégration : producteur, pipeline Spark, contrats de run, checkpoints \\
+\membreB & Qualité des données : dictionnaire, règles de rejet, calcul à la main, calibration du seuil, batch \\
+\membreC & Cassandra et résilience : requêtes, clés, réplication et cohérence, pannes, mesures \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{chapter}{Bibliographie}
+\bibitem{uci} G.~Hébrail et A.~Bérard. \emph{Individual Household Electric Power Consumption} [jeu de données]. UCI Machine Learning Repository, licence CC~BY~4.0, DOI 10.24432/C58K54. \url{https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption}
+\bibitem{cours} P.~Menounga Mbilong. \emph{Big Data et NoSQL}, séances S1 à S4, fiche du projet EFM (sujet 09) et cluster EFM, révision \cmd{d8f4cba}. \url{https://github.com/M2P-git/tp-big-data}
+\bibitem{spark} Apache Spark 4.3. \emph{Structured Streaming Programming Guide} : watermark, opérations non prises en charge, \cmd{foreachBatch}. \url{https://spark.apache.org/docs/latest/streaming/}
+\bibitem{kafka} Apache Kafka 4.1. \emph{Documentation} : partitions, clés, \cmd{acks}, réplication. \url{https://kafka.apache.org/documentation/}
+\bibitem{cassandra} Apache Cassandra 5.0. \emph{Documentation} : modélisation par les requêtes, niveaux de cohérence. \url{https://cassandra.apache.org/doc/latest/}
+\end{thebibliography}
+
+% =====================================================================
+\appendix
+\chapter{Campagne finale sur la topologie complète}\label{ann:campagne}
+% =====================================================================
+
+La campagne \cmd{make campagne} a été exécutée le 28/11/2026, de 15~h~03 à 21~h~04, sur un PC de 16~Go sous Windows (7,7~Gio attribués à Docker) avec la topologie complète : 3 brokers Kafka, 3 DataNodes, 2 workers Spark et 2 nœuds Cassandra au statut UN. Le fichier source est sain dans HDFS (8 blocs de 16~Mo, 2 copies chacun). La préparation du fichier complet redonne 2\,049\,280 lignes propres et 25\,979 rejets en 127~s, et la calibration redonne un 95\textsuperscript{e} percentile de 4,3072~kW, soit le seuil de 4,31~kW. Huit phases sur neuf passent leur critère automatique ; le rejeu de 200\,000 passe à une fenêtre près. Toutes les preuves sont dans l'archive \cmd{validation-20261128-150331-results.zip}.
+
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{Y Y}
+\toprule
+\rowcolor{ismagiclair} Mesure & Résultat \\
+\midrule
+Rejeu de 200\,000 mesures : livrées / acceptées / rejetées & 200\,000 / 196\,268 / 3\,732, soit exactement les lignes sans puissance parmi les 200\,000 premières du fichier \\
+Rejeu de 200\,000 mesures : fenêtres attendues / stockées / écarts & 196\,285 / 196\,285 / 1 ; 0 ligne écartée par le watermark \\
+Répartition : leaders Kafka, exécuteurs Spark, répliques Cassandra & 3 partitions menées par les brokers 1, 2 et 3 ; un exécuteur sur chaque worker ; chaque partition Cassandra sur les 2 nœuds \\
+\bottomrule
+\end{tabularx}
+\caption{Volume et justesse sur la topologie complète}\label{tab:200k}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} Y Y}
+\toprule
+\rowcolor{ismagiclair} Panne ou perturbation & Résultat attendu & Observé \\
+\midrule
+Doublons injectés (1 sur 10) & 220 livrés, 20 écartés, 200 acceptés, 0 écart & 220 livrés, 20 écartés, 200 acceptés, 0 écart \\
+Retards de 64~min injectés & Retards comptés par la watermark, écarts expliqués & 300 livrés ; 18 retards écartés et comptés (8 à l'acceptation, 10 aux fenêtres) ; 10 fenêtres diffèrent du batch, expliquées ci-dessous \\
+Arrêt brutal du driver, reprise & Aucune perte, aucun double comptage, 0 écart & Driver tué après 90~s ; 10\,000 livrés, 9\,998 acceptés, 0 perdu, 0 écart \\
+Un nœud Cassandra arrêté, écritures ONE & Flux actif, lectures et écritures réussies & Flux actif pendant 70~s de panne ; lecture et écriture ONE réussies ; 10\,004 / 10\,004 fenêtres, 0 écart après retour \\
+Un nœud Cassandra arrêté, écritures QUORUM & QUORUM refusé ; 0 écart après retour & Lecture et écriture QUORUM refusées (2 répliques exigées, 1 vivante), flux arrêté ; 10\,004 / 10\,004 fenêtres, 0 écart après retour \\
+\bottomrule
+\end{tabularx}
+\caption{Pannes et perturbations}\label{tab:pannes}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{Y l l}
+\toprule
+\rowcolor{ismagiclair} Indicateur & 1 worker & 2 workers \\
+\midrule
+Préparation batch des 2\,075\,259 lignes (s, médiane de 3 essais) & 106,2 & 74,2 \\
+Vidage de 20\,000 messages (s, médiane de 3 essais) & 158,5 & 147,5\textsuperscript{*} \\
+Débit de vidage déduit (messages/s) & 126 & 136 \\
+p95 émission vers acquittement Cassandra (ms, rejeu de 200\,000 à 100~messages/s, 111\,713 observations) & & 18\,798 \\
+p95 lecture des 10 dernières fenêtres (ms, 100 lectures, connexion comprise ; médiane 65,4) & & 98,0 \\
+NoSQL avant / après : lecture des 10 dernières fenêtres, tri croissant puis décroissant (ms, médianes) & \multicolumn{2}{l}{3,61 puis 4,05} \\
+\bottomrule
+\end{tabularx}
+\caption{Performances}\label{tab:perf}
+\end{table}
+
+\paragraph{Lecture des résultats.}
+\begin{itemize}
+  \item \textbf{L'écart du rejeu de 200\,000.} Les deux côtés comptent 196\,285 fenêtres : une fenêtre absente d'un côté et en trop de l'autre donnerait deux écarts. L'écart porte donc sur le contenu d'une fenêtre (effectif, somme, moyenne ou alerte), pas sur une fenêtre perdue. Aucune ligne n'a été écartée par le watermark pendant ce rejeu. Le détail est écrit dans HDFS (\cmd{validation/mismatches}) et n'a pas été exporté : cet écart reste non expliqué.
+  \item \textbf{Les retards.} Une ligne sur 20 est retardée de 64~min (64 lignes), bien au-delà du watermark de 10~min. Huit retards sont écartés à l'acceptation : ni le flux ni le batch ne les voient. Les dix autres sont acceptés, puis écartés par l'étape des fenêtres : le batch, qui relit les mesures acceptées, les compte, le flux non. D'où les 10 fenêtres en écart, qui mesurent exactement le coût du watermark.
+  \item \textbf{Les workers.} Le batch gagne 30~\% avec un second worker ; le flux presque rien, car une seule partition Kafka est active. \textsuperscript{*}Le troisième vidage à 2 workers a duré 9\,692~s : son journal est muet de 17~h~25 à 20~h~02 (UTC), puis la tâche en cours se termine normalement. La machine s'est très probablement mise en veille ; la médiane des trois essais est conservée et cet essai est signalé. Les essais varient beaucoup (batch de 91,8 à 129,9~s à 1 worker), le cache n'étant pas vidé entre eux.
+  \item \textbf{Le délai p95.} Le sujet ne fixe pas de cible. Le flux absorbe les 100 messages émis par seconde, mais avec peu de marge (environ 136 messages/s en vidage) : le délai de 18,8~s reflète des micro-lots qui s'allongent sur une machine partagée.
+  \item \textbf{NoSQL avant / après.} Le tri décroissant ne rend pas la lecture plus rapide à cette taille (1\,440 lignes par partition) : 4,05~ms contre 3,61~ms, les deux restant sous 5~ms et donnant le même résultat. Son intérêt est ailleurs : \cmd{LIMIT 10} renvoie directement les fenêtres les plus récentes, sans tri côté client.
+\end{itemize}
+
+\enlargethispage{2\baselineskip}
+\paragraph{Reproduire.} Depuis un clone du dépôt, avec Python 3.12, Make et Docker :
+\begin{lstlisting}
+make setup && make image && make test && make test-spark
+make campagne                    # 9 phases, cluster puis export
+make panne-flux ; make reprise-flux RUN=<run> SEUIL=4.31
+make panne-cassandra ; make lecture-one RUN=<run> ; make retour-cassandra
+\end{lstlisting}
+
+\end{document}

@@ -1,0 +1,277 @@
+/* =====================================================================
+   Soutenance EFM · feuille de style commune
+   1. Jetons de design (partagés par les diapositives et les simulations)
+   2. Cadre des diapositives (1280 × 720, en-tête, pied, scène des simulations)
+   3. Diapositives statiques
+   4. Modes : écran, vue d'ensemble, script, impression
+   ===================================================================== */
+
+@font-face{font-family:"Geist EFM";font-style:normal;font-weight:100 900;font-display:block;src:url(fonts/geist.woff2) format("woff2")}
+
+/* ---------- 1. Jetons ---------- */
+:root{
+  /* Couleurs : bleu ISMAGI comme couleur de marque, une seule couleur d'accent fonctionnelle par état */
+  --ismagi:#004593;      /* marque */
+  --ismagi-deep:#00285a;
+  --signal:#1f6fd1;      /* mouvement, élément actif */
+  --tint:#eaf1fa;        /* fond bleuté très léger */
+  --paper:#ffffff;
+  --paper-2:#f5f7fa;     /* fond secondaire */
+  --ink:#0d1b2e;         /* texte principal */
+  --ink-2:#4a5a70;       /* texte secondaire */
+  --ink-3:#5f6e83;       /* texte tertiaire, axes */
+  --rule:#dfe5ed;        /* filets */
+  --ok:#14804f;          /* réussite */
+  --alert:#d13a2a;       /* alerte, panne, rejet */
+  --amber:#9a6100;       /* doublon, avertissement */
+  /* Typographie */
+  --font:"Geist EFM",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  /* Mouvement */
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --ease-in-out:cubic-bezier(.65,0,.35,1);
+  --t-fast:220ms;--t-mid:480ms;--t-slow:900ms;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#0a1220;color:var(--ink);font:22px/1.45 var(--font);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+button{font:inherit;color:inherit}
+code{font:600 .82em/1.3 var(--mono);color:var(--ismagi-deep)}
+
+/* ---------- 2. Cadre ---------- */
+.slide{width:1280px;height:720px;position:relative;overflow:hidden;background:var(--paper)}
+/* Repères : le symbole ISMAGI seul en haut à droite (logo complet sur la couverture), la partie en pied de page à gauche */
+.slide[data-section]::after,.slide > .mark{content:"";position:absolute;right:80px;top:28px;width:36px;height:36px;background:url(logo-ismagi.png) no-repeat -1.6px -2px/128.5px 40px}
+.slide[data-section]::before{content:attr(data-section);position:absolute;left:80px;bottom:22px;font-size:16px;line-height:1.45;font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.slide[data-section] .foot > span:first-child{visibility:hidden}
+.slide h2{position:absolute;left:80px;right:80px;top:76px;font-size:40px;line-height:1.12;font-weight:720;letter-spacing:-.022em;color:var(--ink)}
+.foot{position:absolute;left:80px;right:80px;bottom:22px;display:flex;justify-content:space-between;font-size:16px;color:var(--ink-2)}
+.foot [data-num]{font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+
+/* Scène des simulations : boîte fixe de 1120 × 500 px, identique sur toutes les diapositives .s-sim */
+.s-sim .sim{position:absolute;left:80px;top:150px;width:1120px;height:500px}
+
+.notes{display:none}
+
+/* ---------- 3. Diapositives statiques ---------- */
+/* Grille : marges de 80 px, 12 colonnes de 64 px, gouttières de 32 px (colonne n à x = 80 + 96·(n−1)).
+   Zone de contenu : de y = 150 à y = 660. Filets fins plutôt que des cadres ; une seule couleur de marque. */
+.slide h3{font-weight:650}
+.slide strong,.slide b{font-weight:650}
+.slide:not(.s-sim) p,.slide:not(.s-sim) dd,.slide:not(.s-sim) li{text-wrap:pretty}
+
+/* Ligne d’énoncé : intitulé sur 3 colonnes, phrase clé sur les 9 suivantes, filet encre au-dessus */
+.statement{position:absolute;left:80px;right:80px;display:grid;grid-template-columns:288px 1fr;padding-top:20px;border-top:1px solid var(--ink)}
+.statement > :first-child{max-width:236px;font-size:20px;line-height:1.4;padding-top:4px;font-weight:650;color:var(--ismagi)}
+.statement > :last-child{font-size:28px;line-height:1.3;font-weight:560;letter-spacing:-.012em;color:var(--ink);text-wrap:pretty}
+
+/* Colonnes séparées par des filets verticaux */
+.cols3{position:absolute;left:80px;right:80px;display:grid;grid-template-columns:repeat(3,1fr)}
+.cols3 > *{padding:0 32px}
+.cols3 > :first-child{padding-left:0}
+.cols3 > * + *{border-left:1px solid var(--rule)}
+.cols3 h3,.cols3 dt{font-size:20px;line-height:1.35;font-weight:650;color:var(--ink)}
+.cols3 p,.cols3 dd{margin-top:6px;font-size:20px;line-height:1.45;color:var(--ink-2)}
+
+/* ----- 1 et 16 · Couverture et fin ----- */
+.cover-main{position:absolute;left:80px;top:60px;bottom:60px;width:840px;display:flex;flex-direction:column}
+.cover-main .logo{display:block;width:200px;height:auto}
+.s-cover h1{margin-top:auto;font-size:76px;line-height:1;font-weight:740;letter-spacing:-.038em;color:var(--ink);text-wrap:balance}
+.s-cover .subtitle{margin-top:26px;max-width:600px;font-size:24px;line-height:1.4;color:var(--ink-2)}
+.cover-main .baseline{margin-top:auto;padding-top:18px;border-top:1px solid var(--rule);font-size:18px;line-height:1.45}
+.baseline .module{font-weight:600;color:var(--ink)}
+.baseline .stack{margin-top:2px;color:var(--ink-2)}
+.s-end .logo{position:absolute;left:80px;top:60px;width:200px;height:auto}
+.s-end h2{top:178px;font-size:96px;line-height:.98;font-weight:740;letter-spacing:-.04em;text-wrap:balance}
+.s-end .payoff{position:absolute;left:80px;top:404px;font-size:26px;line-height:1.35;font-weight:500;color:var(--ink)}
+.s-end .ask{position:absolute;left:80px;top:448px;font-size:26px;line-height:1.35;font-weight:650;color:var(--ismagi)}
+.s-end .scale{left:0;right:0;top:536px}
+.s-end .scale .bar{height:28px}
+.s-end .credits{position:absolute;left:80px;right:80px;top:612px;display:flex;justify-content:space-between;padding-top:16px;border-top:1px solid var(--rule);font-size:18px;color:var(--ink-2)}
+
+.field{position:absolute;top:0;right:0;bottom:0;width:328px;padding:60px 44px;display:flex;flex-direction:column;overflow:hidden;background:var(--ismagi);color:#fff}
+/* Le symbole ISMAGI, agrandi et recadré, en filigrane blanc */
+.field .watermark{position:absolute;left:60px;top:318px;width:700px;height:760px;background:url(logo-ismagi.png) no-repeat 0 0/auto 760px;filter:brightness(0) invert(1);opacity:.12;pointer-events:none}
+.people{position:relative}
+.people > div + div{margin-top:34px;padding-top:30px;border-top:1px solid rgba(255,255,255,.24)}
+.people dt{margin-bottom:10px;font-size:16px;color:#b3cdf0}
+.people dd{font-size:22px;line-height:1.38;font-weight:560}
+.field .year{position:relative;margin-top:auto;font-size:16px;line-height:1.55;color:#d3e2f6}
+
+/* ----- 2 · Plan ----- */
+.agenda{position:absolute;left:80px;right:80px;top:166px;border-bottom:1px solid var(--rule)}
+.agenda li{display:grid;grid-template-columns:96px 480px 1fr;align-items:baseline;padding:24px 0 25px;border-top:1px solid var(--rule)}
+.agenda li:first-child{border-top-color:var(--ink)}
+.agenda .n{font-size:20px;font-weight:600;color:var(--ismagi);font-variant-numeric:tabular-nums}
+.agenda strong{font-size:31px;line-height:1.15;font-weight:650;letter-spacing:-.018em;color:var(--ink)}
+.agenda .d{font-size:20px;line-height:1.4;color:var(--ink-2)}
+
+/* ----- 3 · Contexte ----- */
+.s-context .lead{position:absolute;left:80px;top:150px;font-size:24px;line-height:1.35;color:var(--ink-2)}
+.sample{position:absolute;left:0;right:0;top:204px;height:176px;background:var(--tint)}
+.sample .line{position:absolute;left:80px;top:74px;font:500 26px/1 var(--mono);letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+.sample i{font-style:normal;color:var(--ink-3)}
+.sample .g{position:relative}
+.sample .g::after{content:attr(data-l);position:absolute;left:0;width:100%;top:calc(100% + 16px);padding-top:8px;border-top:1px solid var(--ink-3);font:500 16px/1.2 var(--font);letter-spacing:0;color:var(--ink-2);white-space:nowrap}
+.sample .g-power{font-weight:700;color:var(--ismagi)}
+.sample .g-power::after{top:auto;bottom:calc(100% + 16px);padding:0 0 8px;border-top:0;border-bottom:2px solid var(--ismagi);font-weight:650;color:var(--ismagi)}
+.s-context .facts{top:404px}
+.s-context .question{top:550px}
+
+/* ----- 4 · Objectifs ----- */
+.motto{position:absolute;left:80px;right:80px;top:160px;font-size:56px;line-height:1.05;font-weight:720;letter-spacing:-.034em;color:var(--ink)}
+.goals{position:absolute;left:80px;right:80px;top:268px;display:grid;grid-template-columns:repeat(4,1fr);gap:32px;border-top:1px solid var(--rule)}
+.goals li{display:flex;flex-direction:column;padding-top:18px}
+.goals h3{font-size:22px;line-height:1.25;color:var(--ink)}
+.goals p{margin-top:6px;font-size:20px;line-height:1.45;color:var(--ink-2)}
+.goals .tool{margin-top:10px;font-size:18px;font-weight:600;color:var(--ink-2)}
+.s-goals .aim{top:500px}
+
+/* ----- 6 · Traitement ----- */
+.s-process .band{position:absolute;left:0;right:0;top:146px;height:206px;background:var(--tint)}
+.pipeline{position:absolute;left:80px;right:80px;top:192px;display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+.pipeline::before{content:"";position:absolute;left:0;right:12px;top:0;height:2px;background:var(--ismagi);transform-origin:0 50%}
+.pipeline::after{content:"";position:absolute;right:0;top:-6px;width:14px;height:14px;background:var(--ismagi);clip-path:polygon(0 0,100% 50%,0 100%)}
+.pipeline li{position:relative;padding-top:36px}
+.pipeline li::before{content:"";position:absolute;left:0;top:-6px;width:14px;height:14px;background:var(--paper);border:2px solid var(--ismagi)}
+.pipeline li:last-child::before{background:var(--ismagi)}
+.pipeline h3{font-size:30px;line-height:1.1;letter-spacing:-.02em;color:var(--ink)}
+.pipeline p{margin-top:12px;max-width:240px;font-size:20px;line-height:1.45;color:var(--ink-2)}
+.pipeline p strong{color:var(--ink)}
+.risks{position:absolute;left:80px;right:80px;top:390px;display:grid;grid-template-columns:288px 1fr;border-top:1px solid var(--ink)}
+.risks h3{padding-top:20px;max-width:230px;font-size:22px;line-height:1.3;color:var(--ink)}
+.risks dl > div{display:grid;grid-template-columns:160px 1fr;align-items:baseline;padding:19px 0 20px}
+.risks dl > div + div{border-top:1px solid var(--rule)}
+.risks dt{font-size:22px;color:var(--ink);font-weight:650}
+.risks dd{font-size:20px;line-height:1.4;color:var(--ink-2)}
+
+/* ----- 9 · Cassandra ----- */
+.s-cassandra .side{position:absolute;left:80px;top:160px;width:448px}
+.side h3{font-size:24px;line-height:1.25;letter-spacing:-.012em;color:var(--ink)}
+.queries{margin-top:12px;border-top:1px solid var(--ink)}
+.queries li{padding:15px 0 16px;border-bottom:1px solid var(--rule);font-size:22px;line-height:1.3;font-weight:500;letter-spacing:-.01em;color:var(--ink)}
+.partition{position:absolute;left:656px;right:80px;top:150px}
+.partition figcaption strong{display:block;font-size:24px;line-height:1.25;letter-spacing:-.012em;color:var(--ink)}
+.partition figcaption span{display:block;margin-top:2px;font-size:16px;color:var(--ink-2)}
+.partition table{margin-top:14px;width:100%;border-collapse:collapse;font-size:22px;font-variant-numeric:tabular-nums}
+.partition .key th{padding:10px 16px 8px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);color:var(--ink-2);font-size:16px;font-weight:500;text-align:left}
+.partition .key code{margin-left:12px;font-size:18px;color:var(--ink)}
+.partition th{padding:10px 16px 4px;font-size:16px;font-weight:600;color:var(--ink-3);text-align:left}
+.partition td{padding:5px 16px;border-top:1px solid var(--rule);color:var(--ink)}
+.partition tbody{border-bottom:2px solid var(--ink)}
+.partition th:nth-child(2),.partition td:nth-child(2){text-align:right}
+.partition .key th{text-align:left}
+.partition .gap td{padding:0 16px 2px;line-height:1.1;color:var(--ink-3);text-align:left}
+.partition .alert td{color:var(--alert);font-weight:600}
+.s-cassandra .why{top:534px;padding-top:20px;border-top:1px solid var(--ink)}
+
+/* ----- 12 · Démonstration ----- */
+.demo{position:absolute;left:80px;right:80px;top:154px;display:grid;grid-template-columns:1fr 1fr}
+.demo > div{padding-right:48px}
+.demo > div + div{padding:0 0 0 48px;border-left:1px solid var(--rule)}
+.demo h3{font-size:28px;line-height:1.2;letter-spacing:-.016em;color:var(--ink)}
+.demo ol{margin-top:18px;counter-reset:step;border-bottom:1px solid var(--rule)}
+.demo li{position:relative;padding:10px 0 11px 36px;border-top:1px solid var(--rule);font-size:20px;line-height:1.35;color:var(--ink);counter-increment:step}
+.demo li:first-child{border-top-color:var(--ink)}
+.demo li::before{content:counter(step);position:absolute;left:0;top:10px;font-weight:600;color:var(--ismagi);font-variant-numeric:tabular-nums}
+.demo code{display:block;margin-top:3px;font:500 17px/1.3 var(--mono);color:var(--ismagi-deep)}
+.demo .expect{margin-top:18px;font-size:20px;line-height:1.42;color:var(--ink-2)}
+.demo .expect b{color:var(--ink)}
+.demo .seen{margin-top:12px;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;color:var(--ok)}
+.ok-mark{flex:none;width:22px;height:22px}
+
+/* ----- 13 · Résultats ----- */
+.s-results .headline{position:absolute;left:80px;right:80px;top:142px;display:grid;grid-template-columns:640px 448px;gap:32px;align-items:end}
+.s-results .figure{font-size:188px;line-height:.86;font-weight:750;letter-spacing:-.045em;color:var(--ink);white-space:nowrap}
+.s-results .of{font-size:36px;line-height:1.15;font-weight:600;letter-spacing:-.015em;color:var(--ink)}
+.s-results .sub{margin-top:10px;padding-bottom:6px;font-size:20px;line-height:1.45;color:var(--ink-2)}
+.scale{position:absolute;left:0;right:0;top:324px}
+/* Une barre = les 196 285 fenêtres ; la fenêtre en écart est tracée à 2 px, bien plus large que son échelle réelle */
+.scale .bar{position:relative;height:56px;background:repeating-linear-gradient(90deg,#9db9de 0 1px,var(--tint) 1px 4px)}
+.scale .tick{position:absolute;left:71.4%;top:-12px;bottom:-12px;width:2px;background:var(--alert)}
+.scale figcaption{display:flex;justify-content:space-between;margin-top:16px;padding:0 80px;font-size:16px;color:var(--ink-2)}
+.scale .red{color:var(--alert)}
+.outcomes{position:absolute;left:80px;right:80px;top:440px;display:grid;grid-template-columns:240px 240px 228px 1fr;gap:32px}
+.outcomes > div{padding-top:16px;border-top:1px solid var(--ink)}
+.outcomes dt{font-size:20px;line-height:1.3;color:var(--ink);font-weight:650}
+.outcomes dd{margin-top:6px;font-size:20px;line-height:1.4;color:var(--ink-2)}
+.s-results .lesson{position:absolute;left:80px;right:80px;top:596px;font-size:20px;line-height:1.4;color:var(--ink-2)}
+.s-results .lesson b{color:var(--ink)}
+
+/* ----- 14 · Limites ----- */
+.two{position:absolute;left:80px;right:80px;top:160px;display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.two h3{padding-bottom:14px;border-bottom:2px solid var(--ink);font-size:28px;line-height:1.2;letter-spacing:-.016em;color:var(--ink)}
+.two li{padding:17px 0 18px;border-bottom:1px solid var(--rule);font-size:20px;line-height:1.4;color:var(--ink-2)}
+.two li strong{display:block;margin-bottom:2px;font-size:22px;color:var(--ink)}
+
+/* ----- 15 · Conclusion ----- */
+.takeaways{position:absolute;left:80px;right:80px;top:162px;border-bottom:1px solid var(--rule)}
+.takeaways li{display:grid;grid-template-columns:448px 1fr;gap:32px;align-items:baseline;padding:22px 0 23px;border-top:1px solid var(--rule)}
+.takeaways li:first-child{border-top-color:var(--ink)}
+.takeaways h3{font-size:32px;line-height:1.15;letter-spacing:-.02em;color:var(--ink)}
+.takeaways p{font-size:22px;line-height:1.42;color:var(--ink-2)}
+.s-conclusion .team{top:556px}
+.s-conclusion .team dt{font-weight:650}
+.s-conclusion .team dd{font-size:18px}
+
+/* ----- Mouvement d’entrée : quand la diapositive devient active, rapide et décalé (≤ 600 ms) ----- */
+@keyframes st-rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes st-fade{from{opacity:0}}
+@keyframes st-wipe-l{from{clip-path:inset(0 0 0 100%)}}
+@keyframes st-wipe-r{from{clip-path:inset(0 100% 0 0)}}
+@keyframes st-draw{from{transform:scaleX(0)}}
+@keyframes st-tick{from{opacity:0;transform:scaleY(0)}}
+@media screen and (prefers-reduced-motion:no-preference){
+  body:not(.script):not(.overview) .slide.active .in{animation:st-rise 380ms var(--ease) both;animation-delay:calc(var(--d,0) * 30ms)}
+  body:not(.script):not(.overview) .slide.active .field{animation:st-wipe-l 560ms var(--ease-in-out) both}
+  body:not(.script):not(.overview) .slide.active .sample,body:not(.script):not(.overview) .slide.active .band{animation:st-wipe-r 520ms var(--ease) both}
+  body:not(.script):not(.overview) .slide.active .pipeline::before{animation:st-draw 480ms var(--ease) both}
+  body:not(.script):not(.overview) .slide.active .pipeline::after{animation:st-fade 160ms linear 380ms both}
+  body:not(.script):not(.overview) .slide.active .scale .bar{animation:st-wipe-r 420ms var(--ease) 60ms both}
+  body:not(.script):not(.overview) .slide.active .scale .tick{animation:st-tick 180ms var(--ease) 420ms both}
+}
+@media print{
+  .slide .in,.slide .field,.slide .sample,.slide .band,.pipeline::before,.pipeline::after,.scale .bar,.scale .tick{animation:none!important;opacity:1!important}
+}
+
+/* ---------- 4. Modes ---------- */
+@media screen{
+  body:not(.script){height:100vh;overflow:hidden}
+  body:not(.script) .deck .slide{position:absolute;left:50%;top:50%;visibility:hidden;opacity:0;transition:opacity 280ms var(--ease)}
+  body:not(.script) .deck .slide.active{visibility:visible;opacity:1}
+  body.overview{overflow:auto!important;height:auto!important;padding:24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  body.overview .deck{display:contents}
+  body.overview .deck .slide{position:relative!important;left:auto!important;top:auto!important;visibility:visible!important;opacity:1!important;transform:none!important;zoom:.25;cursor:pointer}
+  .progress{position:fixed;left:0;right:0;bottom:0;height:3px;z-index:4;pointer-events:none}
+  .progress span{display:block;height:100%;width:0;background:var(--signal);transition:width 300ms var(--ease)}
+  body.overview .progress{display:none}
+  .notes-panel{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:#0a1220;color:#e7edf6;padding:16px 32px 20px;font-size:17px;line-height:1.55;display:none;z-index:5;border-top:2px solid var(--signal)}
+  .notes-panel p+p{margin-top:8px}
+  .notes-panel .who,.notes-panel .np-num{color:#9cc0ef;font-weight:700}
+  .notes-panel .tip{color:#a8b5c7;font-style:italic}
+  body.show-notes .notes-panel{display:block}
+}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  body{background:#fff}
+  .slide{break-after:page;transform:none!important}
+  .slide:last-child{break-after:auto}
+  .notes-panel,.progress{display:none!important}
+}
+body.script{background:#fff}
+body.script .deck .slide{transform:none!important;zoom:.52;outline:1px solid #ccd3dd;break-after:auto}
+body.script .page{break-after:page}
+body.script .page:last-child{break-after:auto}
+body.script .notes{display:block;margin-top:6mm;font-size:12.5pt;line-height:1.6}
+body.script .notes .who{font-weight:700;color:var(--ismagi);font-size:11pt;margin-bottom:2.5mm}
+body.script .notes p+p{margin-top:2.6mm}
+body.script .notes .tip{color:var(--ink-2);font-style:italic}
+body.script .script-cover{break-after:page}
+body.script .script-cover h1{font-size:24pt;color:var(--ismagi);margin:0 0 4mm}
+body.script .script-cover p{font-size:12pt;line-height:1.6;margin-top:3mm}
+body.script .script-cover table{border-collapse:collapse;margin-top:6mm;font-size:11.5pt;width:100%}
+body.script .script-cover td,body.script .script-cover th{border-bottom:1px solid var(--rule);padding:2mm 3mm;text-align:left}
+body.script .script-cover th{color:var(--ismagi)}

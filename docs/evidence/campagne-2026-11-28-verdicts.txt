@@ -1,0 +1,10 @@
+phase cluster : OK, 2 workers Spark, 3 DataNodes, 2 nœuds Cassandra UN, 3 brokers ; fichier HDFS HEALTHY en 8 blocs de 16 Mo à 2 copies
+phase prepare : OK, 2 049 280 lignes propres et 25 979 rejets attendus, 127.0 s sur 2 workers ; seuil calibré dans prepare-calibration.log (attendu 4,31 kW)
+phase 200k : À VÉRIFIER, 200000 livrés, 196268 acceptés, 196285/196285 fenêtres, 1 écart ; délai émission -> Cassandra p95 18798 ms sur 111713 observations ; 294 lignes/s (médiane audit)
+phase defauts : OK, doublons : 220 livrés dont 20 doublons injectés, 20 écartés par la déduplication, 200 acceptés, 0 écart
+phase defauts : OK, retards : 300 livrés, 18 lignes écartées par la watermark (10 min), 8 valides non acceptées, 10 fenêtre(s) en écart avec le batch, à expliquer
+phase reprise : OK, driver tué après 90 s puis relancé sur ses checkpoints ; 10000 livrés, 9998 acceptés, 0 perdu, 0 écart flux/batch (aucun double compte)
+phase cassandra : OK, écritures à ONE : flux toujours actif pendant 70 s de panne ; sondes : lecture ONE réussie, écriture ONE réussie ; lecture QUORUM refusée, écriture QUORUM refusée ;  après retour du nœud 10004/10004 fenêtres, 0 écart
+phase cassandra : OK, écritures à QUORUM : flux arrêté (écritures refusées, voir cassandra-quorum-flux.log) pendant 70 s de panne ; sondes : lecture ONE réussie, écriture ONE réussie ; lecture QUORUM refusée, écriture QUORUM refusée ;  après retour du nœud 10004/10004 fenêtres, 0 écart
+phase workers : OK, médianes de 3 essais : batch 2 M lignes 106.2 s (1 worker) contre 74.2 s (2 workers) ; vidage 20 000 messages 158.5 s contre 147.5 s
+phase nosql : OK, 10 dernières fenêtres, 100 mesures : avant (tri croissant) 3.61 ms, après (tri décroissant) 4.05 ms en médiane ; répliques ['172.18.0.2', '172.18.0.14'] ; p95 requête par clé de partition 98.0 ms

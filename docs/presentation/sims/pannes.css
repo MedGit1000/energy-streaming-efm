@@ -1,0 +1,89 @@
+/* Simulation « pannes » : réplication HDFS et Cassandra face à une panne */
+.sim-pannes{--pn-mute:color-mix(in srgb,var(--ink-3) 68%,var(--paper))}
+.sim-pannes svg{display:block;width:1120px;height:500px;overflow:visible}
+.sim-pannes text{font-family:var(--font);font-size:17px;fill:var(--ink)}
+.sim-pannes *{transition:fill .5s var(--ease),stroke .5s var(--ease),opacity .5s var(--ease),stroke-width .3s var(--ease)}
+.sim-pannes.instant *{transition:none!important}
+
+/* Typographie */
+.sim-pannes .pn-title{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.sim-pannes .pn-sub{font-size:17px;font-weight:400;fill:var(--ink-2);letter-spacing:0}
+.sim-pannes .pn-name{font-weight:600}
+.sim-pannes .pn-aside,.sim-pannes .pn-part{font-size:16px;fill:var(--ink-3)}
+.sim-pannes .pn-cap{font-size:21px;font-weight:500;fill:var(--ink)}
+.sim-pannes .pn-cap2{font-size:18px;fill:var(--ink-2)}
+.sim-pannes .pn-div,.sim-pannes .pn-rule,.sim-pannes .pn-sep{stroke:var(--rule);stroke-width:1}
+
+/* Machines */
+.sim-pannes .pn-box{fill:var(--paper);stroke:var(--ink);stroke-width:1.25}
+.sim-pannes .pn-led{fill:var(--ok)}
+.sim-pannes .pn-blk rect{fill:var(--tint);stroke:var(--ismagi);stroke-width:1.25}
+.sim-pannes .pn-blk text{font-size:16px;font-weight:600;fill:var(--ismagi-deep)}
+.sim-pannes .pn-down-txt{font-size:16px;font-weight:600;fill:var(--alert);opacity:0}
+
+/* Panne d'une machine (DataNode 2, nœud 2) */
+.sim-pannes.h-flash .pn-dn2 .pn-box,.sim-pannes.c-flash .pn-n2 .pn-box{stroke:var(--alert);stroke-width:2.5}
+.sim-pannes.h-down .pn-dn2 .pn-box,.sim-pannes.c-down .pn-n2 .pn-box{fill:var(--paper-2);stroke:var(--pn-mute);stroke-dasharray:5 4}
+.sim-pannes.h-down .pn-dn2 .pn-name,.sim-pannes.c-down .pn-n2 .pn-name{fill:var(--pn-mute)}
+.sim-pannes.h-down .pn-dn2 .pn-led,.sim-pannes.c-down .pn-n2 .pn-led{fill:var(--alert)}
+.sim-pannes.h-down .pn-dn2 .pn-down-txt,.sim-pannes.c-down .pn-n2 .pn-down-txt{opacity:1}
+.sim-pannes.h-down .pn-dn2 .pn-blk rect{fill:none;stroke:var(--pn-mute);stroke-dasharray:4 3}
+.sim-pannes.h-down .pn-dn2 .pn-blk text{fill:var(--pn-mute);text-decoration:line-through}
+.sim-pannes.h-down .pn-dn2 .pn-sep{stroke:transparent}
+
+/* HDFS : battements vers le NameNode, lectures */
+.sim-pannes .pn-hb{stroke:var(--ink-3);stroke-width:1}
+.sim-pannes.h-down .hb2{stroke:var(--alert);stroke-dasharray:3 4}
+.sim-pannes .pn-hb-txt{font-size:16px;font-weight:500;fill:var(--alert);opacity:0}
+.sim-pannes.h-down .pn-hb-txt{opacity:1}
+.sim-pannes .pn-route{fill:none;stroke:var(--signal);stroke-width:1.5;opacity:0}
+.sim-pannes.h-r1 #pn-f1,.sim-pannes.h-r2 #pn-f2,.sim-pannes.h-r3 #pn-f3{opacity:.5}
+.sim-pannes.h-r1 .pn-dn1 .b1 rect,.sim-pannes.h-r2 .pn-dn3 .b2 rect,.sim-pannes.h-r3 .pn-dn3 .b3 rect{stroke:var(--signal);stroke-width:2.25}
+.sim-pannes .pn-slot rect{fill:none;stroke:var(--pn-mute);stroke-width:1;stroke-dasharray:4 3}
+.sim-pannes .pn-slot text{font-size:16px;font-weight:600;fill:var(--pn-mute)}
+.sim-pannes.h-r1 .s1 rect,.sim-pannes.h-r2 .s2 rect,.sim-pannes.h-r3 .s3 rect{fill:var(--tint);stroke:var(--ismagi);stroke-width:1.25;stroke-dasharray:none}
+.sim-pannes.h-r1 .s1 text,.sim-pannes.h-r2 .s2 text,.sim-pannes.h-r3 .s3 text{fill:var(--ismagi-deep)}
+.sim-pannes .pn-hok{opacity:0}
+.sim-pannes.h-ok .pn-hok{opacity:1}
+.sim-pannes .pn-hok text{font-size:18px;font-weight:600;fill:var(--ok)}
+.sim-pannes .pn-check{fill:none;stroke:var(--ok);stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+
+/* Cassandra : liens, copies de la partition */
+.sim-pannes .pn-link{fill:none;stroke:var(--ink-3);stroke-width:1.25}
+.sim-pannes.c-down .l2,.sim-pannes.c-down .arc{stroke-dasharray:4 4;opacity:.55}
+.sim-pannes.n2-miss .arc{stroke:var(--alert);opacity:1}
+.sim-pannes .pn-cell.base{fill:var(--tint);stroke:var(--ismagi);stroke-width:1.25}
+.sim-pannes.c-down .pn-n2 .pn-cell.base{opacity:.4}
+.sim-pannes .pn-cell.new{opacity:0;fill:var(--signal);stroke:var(--signal);stroke-width:1.25}
+.sim-pannes .pn-cell.w6{transition-delay:.28s}
+.sim-pannes.c-w .pn-cell.new{opacity:1}
+.sim-pannes.c-w .pn-cell.new.c2{fill:transparent;stroke:var(--pn-mute);stroke-dasharray:3 3}
+.sim-pannes.c-sync .pn-cell.new.c2{fill:var(--signal);stroke:var(--signal);stroke-dasharray:none}
+.sim-pannes.n1-hit .pn-n1 .pn-box{stroke:var(--signal);stroke-width:2.5}
+.sim-pannes.n2-miss .pn-n2 .pn-box{stroke:var(--alert);stroke-width:2.5}
+.sim-pannes.n2-miss .pn-n2 .pn-down-txt{font-weight:700}
+.sim-pannes.one .pn-client .pn-box{stroke:var(--ok);stroke-width:2}
+.sim-pannes.q-no .pn-client .pn-box{stroke:var(--alert);stroke-width:2}
+.sim-pannes.q-ok .pn-client .pn-box{stroke:var(--ok);stroke-width:2}
+
+.sim-pannes .pn-cnt{font-size:16px;font-weight:600;fill:var(--alert);opacity:0}
+.sim-pannes.q-cnt.c-down .pn-cnt{opacity:1}
+
+/* Tableau des niveaux de cohérence */
+.sim-pannes .pn-cl{font-family:var(--mono);font-weight:700;fill:var(--pn-mute)}
+.sim-pannes .pn-req{fill:var(--pn-mute)}
+.sim-pannes .pn-res{font-weight:600;opacity:0}
+.sim-pannes .pn-res.ok{fill:var(--ok)}
+.sim-pannes .pn-res.ko{fill:var(--alert)}
+.sim-pannes.one-ask .r1 .pn-cl,.sim-pannes.q-ask .r2 .pn-cl,.sim-pannes.q-ok .r3 .pn-cl{fill:var(--ink)}
+.sim-pannes.one-ask .r1 .pn-req,.sim-pannes.q-ask .r2 .pn-req,.sim-pannes.q-ok .r3 .pn-req{fill:var(--ink-2)}
+.sim-pannes.one .r1 .pn-res,.sim-pannes.q-no .r2 .pn-res,.sim-pannes.q-ok .r3 .pn-res{opacity:1}
+.sim-pannes .r3{opacity:0}
+.sim-pannes.q-ok .r3{opacity:1}
+
+/* Jetons en vol */
+.sim-pannes .pn-trail{fill:none;stroke-width:2.25;transition:none}
+.sim-pannes .pn-tok{transition:none}
+.sim-pannes .pn-trail.sig{stroke:var(--signal)}.sim-pannes .pn-tok.sig{fill:var(--signal)}
+.sim-pannes .pn-trail.ok{stroke:var(--ok)}.sim-pannes .pn-tok.ok{fill:var(--ok)}
+.sim-pannes .pn-trail.ko{stroke:var(--alert)}.sim-pannes .pn-tok.ko{fill:var(--alert)}

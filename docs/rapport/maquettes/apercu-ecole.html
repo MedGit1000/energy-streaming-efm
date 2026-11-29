@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquettes rapport EFM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#d4d4d8;font-family:"Helvetica Neue",Arial,sans-serif;color:#000}
+.label{max-width:440mm;margin:14mm auto 4mm;font:600 15px "Helvetica Neue",Arial,sans-serif;color:#222}
+.label span{font-weight:400;color:#555;margin-left:8px}
+.pair{display:flex;gap:8mm;justify-content:center;flex-wrap:wrap}
+.sheet{width:210mm;height:297mm;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.2);position:relative;overflow:hidden}
+.in{position:absolute;inset:25mm 22mm 25mm 22mm}
+h1,h2,h3,p{margin:0}
+table{width:100%;border-collapse:collapse}
+.r{text-align:right}
+td code{white-space:nowrap}
+.logo{width:30mm;height:16mm;border:1px solid #bbb;display:grid;place-items:center;font:8pt Arial,sans-serif;color:#999}
+
+/* ============ G · LaTeX ============ */
+.g{font-family:Charter,"Iowan Old Style",Georgia,serif}
+.g code{font:8.6pt Menlo,monospace}
+.g .tp{position:absolute;inset:25mm 25mm;display:flex;flex-direction:column;align-items:center;text-align:center}
+.g .tp .logos{width:100%;display:flex;justify-content:space-between}
+.g .tp .uni{margin-top:14mm;font-size:15pt;font-variant:small-caps}
+.g .tp .uni2{font-size:12pt;margin-top:2mm;font-variant:small-caps}
+.g .tp .typ{margin-top:20mm;font-size:13pt}
+.g .tp hr{width:100%;border:0;border-top:.6pt solid #000;margin:6mm 0}
+.g .tp h1{font-size:23pt;font-weight:700;line-height:1.25}
+.g .tp .names{width:100%;display:flex;justify-content:space-between;text-align:left;margin-top:14mm;font-size:12pt;line-height:1.45}
+.g .tp .names div:last-child{text-align:right}
+.g .tp .date{margin-top:auto;font-size:12pt}
+.g .hdr{position:absolute;left:22mm;right:22mm;top:14mm;display:flex;justify-content:space-between;font-size:9.5pt;border-bottom:.4pt solid #000;padding-bottom:1.2mm}
+.g .hdr i{font-style:italic}
+.g .chapno{font-size:19pt;font-weight:700;margin-top:10mm}
+.g h2{font-size:23pt;font-weight:700;margin-top:6mm;margin-bottom:8mm;line-height:1.2}
+.g h3{font-size:13.5pt;font-weight:700;margin-top:6mm}
+.g h3 .n{margin-right:5mm}
+.g p,.g li{font-size:10.8pt;line-height:1.42;text-align:justify;hyphens:auto}
+.g p{margin-top:2mm;text-indent:6mm}
+.g h3+p,.g .cap{text-indent:0}
+.g ul{margin:2mm 0 0;padding-left:7mm}
+.g table{margin:4mm auto 0;font-size:9.6pt;border-top:.9pt solid #000;border-bottom:.9pt solid #000}
+.g th{text-align:left;font-weight:400;padding:1.2mm 2mm;border-bottom:.5pt solid #000}
+.g td{padding:.9mm 2mm}
+.g .cap{font-size:10pt;text-align:center;margin-top:2.5mm}
+.g .pg{position:absolute;left:0;right:0;bottom:14mm;text-align:center;font-size:10.5pt}
+
+/* ============ H · Word ============ */
+.h{--blue:#1f3864;--blue2:#2f5496;--band:#d9e2f3;font-family:"Helvetica Neue",Arial,sans-serif}
+.h code{font:8.2pt Menlo,monospace}
+.h .tp{position:absolute;inset:20mm 22mm}
+.h .tp .top{display:flex;align-items:center;gap:5mm;padding-bottom:4mm;border-bottom:1.5pt solid var(--blue2)}
+.h .tp .top b{display:block;font-size:12pt;color:var(--blue)}
+.h .tp .top span{font-size:9.5pt;color:#444}
+.h .tp .typ{margin-top:45mm;font-size:13pt;color:var(--blue2)}
+.h .tp h1{font-size:28pt;font-weight:300;line-height:1.15;color:var(--blue);margin-top:3mm}
+.h .tp .sub{font-size:12pt;color:#444;margin-top:4mm}
+.h .tp table{position:absolute;left:0;right:0;bottom:12mm;font-size:10.5pt}
+.h .tp th{width:42mm;text-align:left;background:var(--band);color:var(--blue);padding:2mm 3mm;border:1px solid #8eaadb}
+.h .tp td{padding:2mm 3mm;border:1px solid #8eaadb}
+.h .hdr{position:absolute;left:22mm;right:22mm;top:11mm;display:flex;justify-content:space-between;align-items:center;font-size:8.5pt;color:#555;border-bottom:.5pt solid #8eaadb;padding-bottom:1.5mm}
+.h .hdr .logo{width:18mm;height:8mm;font-size:6pt}
+.h h2{font-size:16pt;font-weight:400;color:var(--blue2);margin-top:3mm;padding-bottom:1mm}
+.h h3{font-size:12.5pt;font-weight:400;color:var(--blue2);margin-top:5mm}
+.h h3 .n,.h h2 .n{margin-right:3mm}
+.h p,.h li{font-size:10.5pt;line-height:1.45;text-align:justify}
+.h p{margin-top:2.2mm}
+.h ul{margin:2mm 0 0;padding-left:6mm}
+.h .in table{margin-top:3mm;font-size:9pt}
+.h .in th{background:var(--blue2);color:#fff;text-align:left;font-weight:600;padding:1.5mm 2mm;border:1px solid var(--blue2)}
+.h .in td{padding:1.3mm 2mm;border:1px solid #b4c6e7}
+.h .in tbody tr:nth-child(odd) td{background:var(--band)}
+.h .cap{font-size:9pt;font-style:italic;color:#44546a;margin-top:1.5mm}
+.h .ftr{position:absolute;left:22mm;right:22mm;bottom:11mm;display:flex;justify-content:space-between;font-size:8.5pt;color:#555}
+
+/* ============ I · Sobre ============ */
+.i{font-family:"Helvetica Neue",Arial,sans-serif}
+.i code{font:8.2pt Menlo,monospace}
+.i .tp{position:absolute;inset:25mm 22mm;display:flex;flex-direction:column}
+.i .tp .mod{font-size:11pt}
+.i .tp h1{font-size:32pt;font-weight:700;line-height:1.1;margin-top:8mm;letter-spacing:-.01em}
+.i .tp .sub{font-size:13pt;margin-top:6mm;line-height:1.4;max-width:150mm}
+.i .tp .info{margin-top:auto;font-size:11pt;line-height:1.6;display:grid;grid-template-columns:40mm 1fr;row-gap:1mm}
+.i .tp .info dt{color:#666}
+.i .tp .info dd{margin:0}
+.i .tp .logo{margin-top:12mm}
+.i h2{font-size:20pt;font-weight:700;margin-bottom:6mm}
+.i h3{font-size:12pt;font-weight:700;margin-top:6mm}
+.i h3 .n{margin-right:3mm}
+.i p,.i li{font-size:10.3pt;line-height:1.5}
+.i p{margin-top:2.2mm}
+.i ul{margin:2mm 0 0;padding-left:5mm}
+.i table{margin-top:4mm;font-size:9pt}
+.i th{text-align:left;font-weight:700;padding:1.4mm 2mm 1.4mm 0;border-bottom:1pt solid #000}
+.i td{padding:1.3mm 2mm 1.3mm 0;border-bottom:.4pt solid #ccc}
+.i .cap{font-size:9pt;color:#555;margin-top:2mm}
+.i .ftr{position:absolute;left:22mm;right:22mm;bottom:13mm;display:flex;justify-content:space-between;font-size:8.5pt;color:#555}
+</style>
+</head>
+<body>
+
+<!-- ============ G ============ -->
+<div class="label">G · Style LaTeX <span>page de titre et chapitres comme un rapport LaTeX classique</span></div>
+<div class="pair">
+  <div class="sheet g">
+    <div class="tp">
+      <div class="logos"><div class="logo">Logo école</div><div class="logo">Logo filière</div></div>
+      <div class="uni">[Nom de l'école]</div>
+      <div class="uni2">Cycle ingénieur, CI3 Intelligence artificielle</div>
+      <div class="typ">Rapport de l'Examen de Fin de Module<br>Big Data et NoSQL</div>
+      <hr>
+      <h1>Énergie : surveiller une consommation en continu</h1>
+      <hr>
+      <div class="names">
+        <div><i>Réalisé par :</i><br>[Nom 1]<br>[Nom 2]<br>[Nom 3]</div>
+        <div><i>Encadré par :</i><br>[Pr Nom]</div>
+      </div>
+      <div class="date">Année universitaire 2026-2027</div>
+    </div>
+  </div>
+  <div class="sheet g">
+    <div class="hdr"><span>12</span><i>CHAPITRE 6. VALIDATION ET EXPÉRIENCES CHIFFRÉES</i></div>
+    <div class="in">
+      <div class="chapno">Chapitre 6</div>
+      <h2>Validation et expériences chiffrées</h2>
+      <!--BODY-->
+    </div>
+  </div>
+</div>
+
+<!-- ============ H ============ -->
+<div class="label">H · Style Word <span>styles de titres Word, tableau quadrillé, en-tête avec logo</span></div>
+<div class="pair">
+  <div class="sheet h">
+    <div class="tp">
+      <div class="top"><div class="logo">Logo école</div><div><b>[Nom de l'école]</b><span>Cycle ingénieur, CI3 Intelligence artificielle</span></div></div>
+      <div class="typ">Rapport de l'Examen de Fin de Module</div>
+      <h1>Énergie : surveiller une consommation en continu</h1>
+      <p class="sub">Module Big Data et NoSQL, sujet 09</p>
+      <table>
+        <tr><th>Réalisé par</th><td>[Nom 1], [Nom 2], [Nom 3]</td></tr>
+        <tr><th>Encadré par</th><td>[Pr Nom]</td></tr>
+        <tr><th>Année universitaire</th><td>2026-2027</td></tr>
+        <tr><th>Date de remise</th><td>[date]</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="sheet h">
+    <div class="hdr"><div class="logo">Logo</div><span>Rapport EFM, Big Data et NoSQL</span></div>
+    <div class="in">
+      <h2><span class="n">6.</span>Validation et expériences chiffrées</h2>
+      <!--BODY-->
+    </div>
+    <div class="ftr"><span>[Nom de l'école], 2026-2027</span><span>Page 12</span></div>
+  </div>
+</div>
+
+<!-- ============ I ============ -->
+<div class="label">I · Sobre <span>noir et blanc, une seule police, aucune décoration</span></div>
+<div class="pair">
+  <div class="sheet i">
+    <div class="tp">
+      <div class="mod">Big Data et NoSQL, Examen de Fin de Module</div>
+      <h1>Énergie : surveiller une consommation en continu</h1>
+      <p class="sub">Rapport de projet, sujet 09. Traitement en flux des mesures d'un logement avec Kafka, Spark, HDFS et Cassandra.</p>
+      <dl class="info">
+        <dt>Réalisé par</dt><dd>[Nom 1], [Nom 2], [Nom 3]</dd>
+        <dt>Encadré par</dt><dd>[Pr Nom]</dd>
+        <dt>École</dt><dd>[Nom de l'école], CI3 Intelligence artificielle</dd>
+        <dt>Date</dt><dd>[date]</dd>
+      </dl>
+      <div class="logo">Logo école</div>
+    </div>
+  </div>
+  <div class="sheet i">
+    <div class="in">
+      <h2>6. Validation et expériences chiffrées</h2>
+      <!--BODY-->
+    </div>
+    <div class="ftr"><span>Énergie : surveiller une consommation en continu</span><span>12</span></div>
+  </div>
+</div>
+<div style="height:16mm"></div>
+
+<template id="body">
+  <h3><span class="n">6.1</span>Protocole</h3>
+  <p>Après vidage du flux, un batch Spark relit les mesures acceptées dans HDFS, les dédoublonne et applique le même calcul de fenêtres. Une jointure complète compare cette référence à la lecture Cassandra, sur la clé (run, capteur, jour, début de fenêtre).</p>
+  <ul>
+    <li>Est un écart : une fenêtre absente d'un côté, un effectif ou une moyenne différente, ou un drapeau d'alerte différent.</li>
+    <li>Environnement : Mac M3, 8 Go, topologie réduite (1 worker Spark, 1 nœud Cassandra actif).</li>
+  </ul>
+  <h3><span class="n">6.2</span>Résultats mesurés en développement</h3>
+  <table>
+    <thead><tr><th>Run</th><th>Entrée rejouée</th><th class="r">Acceptés</th><th class="r">Fenêtres</th><th class="r">Écarts</th></tr></thead>
+    <tbody>
+      <tr><td><code>smoke-mac</code></td><td>Fixture de 5 lignes, rejouée 2 fois</td><td class="r">5</td><td class="r">9 / 9</td><td class="r">0</td></tr>
+      <tr><td><code>real-slow</code></td><td>200 lignes, sans clé Kafka</td><td class="r">200</td><td class="r">204 / 204</td><td class="r">9</td></tr>
+      <tr><td><code>real-sensor-key</code></td><td>Mêmes lignes, clé = capteur</td><td class="r">200</td><td class="r">204 / 204</td><td class="r">0</td></tr>
+      <tr><td><code>real-sensor-10k</code></td><td>10 000 lignes, reprise sur checkpoints</td><td class="r">9 998</td><td class="r">10 004 / 10 004</td><td class="r">0</td></tr>
+      <tr><td><code>real-calibrated</code></td><td>200 lignes du 24/12, seuil 4,31 kW</td><td class="r">200</td><td class="r">204 / 204</td><td class="r">0</td></tr>
+    </tbody>
+  </table>
+  <p class="cap">Tableau 6.1 : Un essai par ligne, topologie réduite.</p>
+  <h3><span class="n">6.3</span>Un résultat négatif, expliqué</h3>
+  <p>Le premier rejeu envoyait les messages sans clé. Kafka les répartissait entre les 3 partitions et l'ordre des mesures se perdait. Des mesures anciennes arrivaient derrière la watermark : 9 fenêtres sur 204 différaient du batch. Avec la clé capteur, les reprises donnent 0 écart.</p>
+</template>
+<script>
+const b=document.getElementById('body').innerHTML;
+document.body.innerHTML=document.body.innerHTML.replaceAll('<!--BODY-->',b);
+</script>
+</body>
+</html>

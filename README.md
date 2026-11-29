@@ -5,7 +5,7 @@
 End-of-module project, subject 09 *Énergie : surveiller une consommation en continu*,
 Big Data et NoSQL, CI3 AI, 2026-2027.
 
-[Defence slides](docs/carnet-efm.html) · [Report (PDF)](docs/rapport/rapport-efm.pdf) · [Live demo script](docs/DEMO_SOUTENANCE.md) · [Validation runbook](docs/FULL_TEST_RUNBOOK.md) · [Results](docs/STATUS.md)
+[Defence slides](docs/soutenance-efm.pdf) · [Speaker script](docs/script-soutenance.pdf) · [Report (PDF)](docs/rapport/rapport-efm.pdf) · [Live demo script](docs/DEMO_SOUTENANCE.md) · [Validation runbook](docs/FULL_TEST_RUNBOOK.md) · [Results](docs/STATUS.md)
 
 ---
 
@@ -179,8 +179,22 @@ Commands used during the live demonstration, following the course practicals:
 | Calibrated alert rule | 4.31 kW threshold; 200-reading holdout replay, 204 windows, 0 mismatches, 7 expected alerts found |
 | Full cluster | All 13 containers running together: 3 brokers, 2 workers, 3 DataNodes, 2 Cassandra nodes |
 
-Failure experiments, the 200,000-reading replay and scaling measurements come from the
-validation campaign. Details, methods and open points are in [docs/STATUS.md](docs/STATUS.md).
+Full validation campaign (`validation-20261128-150331`, 16 GB Windows PC, full topology,
+28 November 2026):
+
+| Phase | Result |
+| --- | --- |
+| 200,000-reading replay | 196,268 accepted, 3,732 rejected (missing power); **196,285 windows, 1 mismatch** with batch; p95 emission to Cassandra 18.8 s over 111,713 observations |
+| Injected duplicates | 220 delivered, 20 removed, 200 accepted, 0 mismatches |
+| Late events (64 min) | 18 dropped by the 10 min watermark and counted (8 at acceptance, 10 at the window stage); the 10 window-stage drops explain the 10 windows that differ from batch |
+| Driver killed mid-replay | Resumed from its checkpoints: 10,000 delivered, 9,998 accepted, 0 lost, 0 mismatches |
+| One Cassandra node stopped | ONE: stream kept writing, reads and writes succeed. QUORUM: refused (2 replicas required, 1 alive). 10,004/10,004 windows, 0 mismatches after recovery |
+| 1 vs 2 Spark workers (median of 3) | Batch over 2 M rows 106.2 s vs 74.2 s; draining 20,000 messages 158.5 s vs 147.5 s |
+| Cassandra query | 10 latest windows: 3.61 ms ascending vs 4.05 ms descending (no gain at this size); p95 98 ms over 100 reads |
+
+Open points: the single mismatch in the 200k replay is not explained (its detail stayed in
+HDFS), and one 2-worker drain trial took 9,692 s because the host most likely went to sleep.
+Details, methods and open points are in [docs/STATUS.md](docs/STATUS.md).
 
 ## Tests
 
@@ -216,7 +230,9 @@ new run ID and Kafka topic; a resumed experiment keeps its checkpoints.
 
 | Document | Description |
 | --- | --- |
-| [Defence slides](docs/carnet-efm.html) | 8 slides for the oral, with annexes (French); open in a browser |
+| [Defence slides](docs/soutenance-efm.pdf) | 16 slides for the oral (French). Present from [docs/presentation/index.html](docs/presentation/index.html) in Chrome: 5 animated simulations, → to step, F full screen, N script, R replay |
+| [Speaker script](docs/script-soutenance.pdf) | What each member says on each slide, one page per slide |
+| [Study notebook](docs/carnet-efm.html) | Course notions, simulations and prepared answers to likely questions |
 | [Report](docs/rapport/rapport-efm.pdf) | Project report (French) |
 | [Live demo script](docs/DEMO_SOUTENANCE.md) | Two-minute demonstration with a failure (French) |
 | [Validation runbook](docs/FULL_TEST_RUNBOOK.md) | Fresh clone, campaign and export (French) |

@@ -1,0 +1,21 @@
+/* Simulation « reprise » : tout est dessiné en SVG (1120 × 500) ; ces règles ne portent que la typographie. */
+.sim-reprise svg{display:block;width:1120px;height:500px;overflow:visible}
+.sim-reprise text{font-family:var(--font);fill:var(--ink);font-size:16px}
+.sim-reprise .m{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sim-reprise .t-title{font-size:18px;font-weight:650;letter-spacing:-.005em}
+.sim-reprise .t16{font-size:16px}
+.sim-reprise .t17{font-size:17px}
+.sim-reprise .t18{font-size:18px}
+.sim-reprise .w4{font-weight:400}
+.sim-reprise .w5{font-weight:520}
+.sim-reprise .w6{font-weight:620}
+.sim-reprise .big{font-size:44px;font-weight:560;letter-spacing:-.02em}
+.sim-reprise .big.none{font-family:var(--font);font-size:30px;font-weight:450;fill:var(--ink-3)}
+.sim-reprise .tally{font-size:40px;font-weight:650;letter-spacing:-.02em}
+.sim-reprise .cap{font-size:21px;font-weight:520;letter-spacing:-.006em}
+.sim-reprise .c2{fill:var(--ink-2)}
+.sim-reprise .c3{fill:var(--ink-3)}
+.sim-reprise .ca{fill:var(--alert)}
+.sim-reprise .cs{fill:var(--signal)}
+.sim-reprise .cn{fill:var(--ismagi)}
+.sim-reprise .cok{fill:var(--ok)}

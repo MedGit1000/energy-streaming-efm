@@ -1,0 +1,88 @@
+/* Simulation « retards » : voir sims/retards.js */
+.sim-retards svg{display:block;overflow:visible;font-family:var(--font);font-variant-numeric:tabular-nums}
+.sim-retards text{fill:var(--ink)}
+
+/* Libellés et axe */
+.sim-retards .lab{font-size:17px;font-weight:500;fill:var(--ink-2)}
+.sim-retards .axis{stroke:var(--ink-2);stroke-width:1.25}
+.sim-retards .tk-M{stroke:var(--ink-3);stroke-width:1.25}
+.sim-retards .tk-m{stroke:var(--ink-3);stroke-width:1;opacity:.55}
+.sim-retards .tk-l{font-size:16px;font-weight:500;fill:var(--ink-3);text-anchor:middle}
+.sim-retards .rule{stroke:var(--rule);stroke-width:1}
+
+/* Fenêtre suivie [19:39, 19:44[ : bord gauche plein (inclus), bord droit en tirets (exclu) */
+.sim-retards .win{fill:var(--tint)}
+.sim-retards .wedge{stroke:var(--ismagi);stroke-width:1.25}
+.sim-retards .wedge.open{stroke-dasharray:4 4}
+.sim-retards .wl{font-size:16px;font-weight:650;fill:var(--ismagi);text-anchor:middle}
+.sim-retards .wl.flash{fill:var(--signal)}
+.sim-retards .wstate{font-size:17px;font-weight:600;fill:var(--ok);text-anchor:middle}
+.sim-retards.closed .wstate{fill:var(--ink)}
+.sim-retards.closed .win{fill:var(--paper-2)}
+.sim-retards.closed .wedge{stroke:var(--ink)}
+.sim-retards .lid{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.sim-retards.impact .lid{stroke:var(--alert)}
+.sim-retards .lock path{fill:none;stroke:var(--ink);stroke-width:2}
+.sim-retards .lock rect{fill:var(--ink)}
+
+/* Watermark : ligne, règle de 10 min, zone déjà dépassée hachurée */
+.sim-retards .hatch{stroke:#c3cedd;stroke-width:1}
+.sim-retards .curtain{fill:url(#ret-hatch)}
+.sim-retards .wm-line{stroke:var(--signal);stroke-width:1.75}
+.sim-retards .wm-l{font-size:17px;font-weight:600;fill:var(--signal)}
+.sim-retards .ruler{stroke:var(--signal);stroke-width:1.25}
+.sim-retards .ruler-l{font-size:16px;font-weight:500;fill:var(--signal);text-anchor:middle}
+
+/* Mesures */
+.sim-retards .tag circle{fill:var(--paper);stroke:var(--ink-3);stroke-width:1.25}
+.sim-retards .tag .lt{font-size:17px;font-weight:700;fill:var(--ink-2);text-anchor:middle}
+.sim-retards .tag .time{font-size:17px;font-weight:600}
+.sim-retards .tag .id{font:500 16px var(--mono);fill:var(--ink-3)}
+.sim-retards .tag .strike{stroke:var(--amber);stroke-width:2;opacity:0}
+.sim-retards .tag.live circle{fill:var(--ismagi);stroke:var(--ismagi)}
+.sim-retards .tag.live .lt{fill:#fff}
+.sim-retards .tag.seen .id{fill:var(--amber);font-weight:700}
+.sim-retards .tag.dup circle{stroke:var(--amber)}
+.sim-retards .tag.dup text{fill:var(--amber)}
+.sim-retards .tag.late circle{stroke:var(--alert)}
+.sim-retards .tag.late text{fill:var(--alert)}
+
+.sim-retards .mv circle{fill:var(--ismagi)}
+.sim-retards .mv text{font-size:17px;font-weight:700;fill:#fff;text-anchor:middle}
+.sim-retards .mv.hit circle{fill:var(--amber)}
+.sim-retards .mv.late-on circle{fill:var(--alert)}
+.sim-retards .stem{stroke:var(--ismagi);stroke-width:1.25}
+.sim-retards .ptime{font-size:16px;font-weight:600;fill:var(--ink-2);text-anchor:middle}
+
+.sim-retards .trail{fill:none;stroke:var(--ink-3);stroke-width:1.25;stroke-dasharray:1.5 5;stroke-linecap:round;opacity:.5}
+.sim-retards .xmark path{stroke:var(--amber);stroke-width:2;stroke-linecap:round}
+
+/* Reconnaissance du doublon */
+.sim-retards .match-arc{fill:none;stroke:var(--amber);stroke-width:1.5}
+.sim-retards .match-l{font-size:16px;font-weight:600;fill:var(--amber);text-anchor:middle}
+.sim-retards .match-ring{fill:none;stroke:var(--amber);stroke-width:1.5}
+.sim-retards .match-link{stroke:var(--amber);stroke-width:1.5;stroke-dasharray:3 3}
+
+/* Compteurs : chiffre sobre, une pastille colorée comme seul repère */
+.sim-retards .num{font-size:32px;font-weight:650;letter-spacing:-.01em;fill:var(--ink)}
+.sim-retards .nl{font-size:17px;font-weight:500;fill:var(--ink-2)}
+.sim-retards .c0 .dot{fill:var(--ok)}
+.sim-retards .c1 .dot{fill:var(--amber)}
+.sim-retards .c2 .dot{fill:var(--alert)}
+
+/* Couloir des retards écartés et comptés, sous l'axe */
+.sim-retards .reject{fill:none;stroke:var(--alert);stroke-width:2;stroke-linecap:round}
+.sim-retards .lane{stroke:var(--rule);stroke-width:1.5;stroke-linecap:round}
+.sim-retards .lane-l{font-size:17px;font-weight:600;fill:var(--ink-3)}
+.sim-retards.has-late .lane{stroke:var(--alert)}
+.sim-retards.has-late .lane-l{fill:var(--alert)}
+.sim-retards.impact .lock path{stroke:var(--alert)}
+.sim-retards.impact .lock rect{fill:var(--alert)}
+
+.sim-retards .cap{font-size:21px;font-weight:500;fill:var(--ink)}
+
+/* Transitions de couleur seulement pendant une animation (les sauts restent instantanés) */
+.sim-retards.anim circle,.sim-retards.anim .lid,.sim-retards.anim .win,.sim-retards.anim .wstate,.sim-retards.anim .wl,.sim-retards.anim .tag text{transition:fill .25s var(--ease),stroke .25s var(--ease)}
+
+/* Halo papier sous les libellés que croisent les trajectoires */
+.sim-retards .wm-l,.sim-retards .ruler-l,.sim-retards .ptime,.sim-retards .tk-l,.sim-retards .wl,.sim-retards .tag text,.sim-retards .lab,.sim-retards .lane-l,.sim-retards .wstate,.sim-retards .match-l{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
