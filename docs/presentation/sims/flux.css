@@ -1,4 +1,4 @@
-/* Simulation « flux » : parcours d'une mesure (diapositive 5). Toutes les règles sous .sim-flux. */
+/* Simulation « flux » : parcours d'une mesure, HDFS pour socle (diapositive 6). Toutes les règles sous .sim-flux. */
 .sim-flux{position:relative;width:1120px;height:500px;color:var(--ink);font-family:var(--font)}
 .sim-flux svg{position:absolute;left:0;top:0;overflow:visible}
 .sim-flux text{font-family:var(--font)}
@@ -14,11 +14,12 @@
 .sim-flux .fx-box{fill:#fff;stroke:#c3cdd9}
 .sim-flux .fx-sheet{fill:#fff;stroke:#c3cdd9}
 .sim-flux .fx-fold{fill:none;stroke:#c3cdd9}
-.sim-flux .fx-sep{stroke:var(--rule)}
+.sim-flux .fx-sep,.sim-flux .fx-div{stroke:var(--rule)}
+.sim-flux .fx-hdfs{fill:#e9eef5}
+.sim-flux .fx-stage{fill:#fff;stroke:#d5dde7;transition:stroke .4s var(--ease)}
+.sim-flux .fx-stage.on{stroke:var(--signal)}
 .sim-flux .fx-base{fill:none;stroke:#b3bfcd;stroke-width:1.5}
-.sim-flux .fx-fan{stroke:#d0d8e2}
 .sim-flux .fx-dash{stroke-dasharray:4 4}
-.sim-flux .fx-junc{fill:#b3bfcd}
 .sim-flux .fx-ink{fill:none;stroke:var(--signal);stroke-width:2.25;transition:stroke-opacity .6s var(--ease)}
 .sim-flux .fx-pz{transform-box:fill-box;transform-origin:50% 50%}
 
@@ -55,22 +56,22 @@
 .sim-flux .fx-new{fill:var(--signal);opacity:0;transform:scaleY(0);transform-box:fill-box;transform-origin:50% 100%;transition:opacity .2s,transform .45s var(--ease)}
 .sim-flux .fx-new.on{opacity:1;transform:none}
 
-/* 4 · Spark */
-.sim-flux .fx-w1 rect{fill:#fff;stroke:#c3cdd9;stroke-dasharray:3 3;transition:fill .4s,stroke .4s}
-.sim-flux .fx-w1 text{opacity:0;transition:opacity .3s}
-.sim-flux .fx-w1.on rect{fill:var(--tint);stroke:var(--signal);stroke-dasharray:none}
-.sim-flux .fx-w1.on text{opacity:1;fill:var(--signal);font-weight:700}
+/* 4 · 5 · 6 · étapes Spark */
+.sim-flux .fx-cell rect{fill:#fff;stroke:#c3cdd9;stroke-dasharray:3 3;transition:fill .4s,stroke .4s}
+.sim-flux .fx-cell text{opacity:0;transition:opacity .3s}
+.sim-flux .fx-cell.on rect{fill:var(--tint);stroke:var(--signal);stroke-dasharray:none}
+.sim-flux .fx-cell.on text{opacity:1;fill:var(--signal);font-weight:700}
 .sim-flux .fx-ck{fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1.01;stroke-dashoffset:1}
-.sim-flux .fx-bar rect{fill:#fff;stroke:#c3cdd9;transition:fill .35s var(--ease),stroke .35s var(--ease)}
-.sim-flux .fx-bar text{fill:var(--ink-3);transition:fill .35s var(--ease)}
-.sim-flux .fx-bar.on rect{fill:#dde7f4;stroke:var(--signal)}
-.sim-flux .fx-bar.on text{fill:var(--signal)}
+.sim-flux .fx-bar{fill:#e3e9f1;stroke:#b7c4d4;transition:fill .35s var(--ease),stroke .35s var(--ease)}
+.sim-flux .fx-bar.on{fill:var(--signal);stroke:var(--signal)}
+.sim-flux .fx-axis{stroke:#b3bfcd}
+.sim-flux .fx-ckg{fill:none;stroke:#cfd7e2;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .sim-flux .fx-band{fill:var(--signal);opacity:0;transition:opacity .4s var(--ease)}
-.sim-flux .fx-band.on{opacity:.14}
+.sim-flux .fx-band.on{opacity:.16}
 .sim-flux .fx-bandl{opacity:0;fill:var(--signal);font-weight:700;transition:opacity .4s var(--ease)}
 .sim-flux .fx-bandl.on{opacity:1}
 
-/* 5 · 6 · blocs HDFS et lignes Cassandra */
+/* Blocs HDFS, points de reprise et lignes Cassandra */
 .sim-flux .fx-blk{fill:#eef2f7;stroke:#b7c4d4;transition:fill .35s var(--ease),stroke .35s var(--ease)}
 .sim-flux .fx-blk.on{fill:var(--signal);stroke:var(--signal)}
 

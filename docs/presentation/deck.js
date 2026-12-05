@@ -129,17 +129,47 @@
   function scriptPages(deck, slides) {
     document.body.classList.add('script');
     const st = document.createElement('style');
-    st.textContent = '@page{size:A4 portrait;margin:14mm 14mm 12mm}';
+    st.textContent = '@page{size:A4 portrait;margin:12mm 14mm 12mm}';
     document.head.appendChild(st);
     const tpl = document.getElementById('script-cover');
     if (tpl) deck.before(tpl.content.cloneNode(true));
-    slides.forEach(s => {
+    const SPK = { 'AIDAOUI Rachida': 'r', 'REZQI Mehdi': 'm', 'BANI Intissar': 'i' };
+    let prev = '', sec = 'Ouverture';
+    slides.forEach((s, k) => {
       const page = document.createElement('div');
       page.className = 'page';
       s.before(page);
-      page.appendChild(s);
       const n = s.querySelector('.notes');
-      if (n) page.appendChild(n);
+      const whoEl = n && n.querySelector('.who');
+      const who = whoEl ? whoEl.textContent.trim() : '';
+      const name = Object.keys(SPK).find(x => who.startsWith(x)) || '';
+      page.dataset.spk = SPK[name] || 'm';
+      const head = document.createElement('header');
+      head.className = 'sp-head';
+      head.innerHTML = '<span class="sp-sec"></span><span class="sp-who"></span><span class="sp-num"></span>';
+      sec = s.dataset.section || (k === slides.length - 1 ? sec : 'Ouverture');
+      head.children[0].textContent = sec;
+      head.children[1].textContent = who;
+      head.children[2].textContent = (k + 1) + ' / ' + slides.length;
+      page.appendChild(head);
+      if (name !== prev) {
+        const hand = document.createElement('p');
+        hand.className = 'sp-hand';
+        hand.textContent = k ? 'Relais : ' + name + ' prend la parole' : name + ' ouvre la soutenance';
+        page.appendChild(hand);
+        prev = name;
+      }
+      page.appendChild(s);
+      if (!n) return;
+      if (whoEl) whoEl.remove();
+      let step = 0, after = false;
+      n.querySelectorAll('p').forEach(p => {
+        if (p.classList.contains('tip')) {
+          after = true;
+          if (p.textContent.startsWith('Appuyer sur')) { p.className = 'cue'; p.textContent = 'Animation : un appui sur → avant chaque phrase numérotée'; }
+        } else if (after) { p.classList.add('step'); p.dataset.k = '→ ' + (++step); }
+      });
+      page.appendChild(n);
     });
   }
 })();

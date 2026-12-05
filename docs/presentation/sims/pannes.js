@@ -14,13 +14,13 @@
   // Légende : [phrase dite, ligne factuelle facultative]
   const CAPTIONS = [
     ['Chaque donnée existe en deux copies, sur deux machines différentes.'],
-    ['HDFS : le DataNode 2 tombe, chaque bloc garde une copie vivante, le fichier reste lisible.'],
+    ['HDFS : si le DataNode 2 tombe, chaque bloc garde une copie vivante, le fichier reste lisible.'],
     ['Cassandra : le nœud 2 tombe, les écritures en ONE continuent sur le nœud 1.'],
     ['Lecture en ONE : 1 réponse exigée, le nœud 1 répond, la lecture réussit.'],
     ['Lecture en QUORUM : 2 réponses exigées, un seul nœud vivant, la lecture est refusée.'],
     ['Le nœud 2 revient, le nœud 1 lui renvoie les écritures manquées, et QUORUM répond de nouveau.', FACT]
   ].map(c => c.map(fr));
-  const CAPTION_FINAL = ['Avec deux copies, une machine en panne ne fait perdre aucune donnée.', FACT].map(fr);
+  const CAPTION_FINAL = ['Avec deux copies, un DataNode ou un nœud Cassandra peut tomber sans perte.', FACT].map(fr);
 
   // Classes ajoutées à chaque étape (cumulatives) ; à l'étape 5 le nœud 2 n'est plus en panne.
   const STEP = [[],

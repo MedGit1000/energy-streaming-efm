@@ -1,0 +1,211 @@
+SURVEILLANCE EN CONTINU DE LA CONSOMMATION ÉLECTRIQUE
+Soutenance EFM · Big Data et NoSQL · CI3 · ISMAGI · 2026/2027
+AIDAOUI Rachida, REZQI Mehdi et BANI Intissar
+Encadrement · Dr Paul Menounga Mbilong
+
+RÉSUMÉ
+
+Ce projet rejoue les mesures historiques d’un logement issues du jeu public UCI. Un producteur Python envoie les mesures dans Kafka. Spark Structured Streaming les contrôle, retire les doublons et calcule une moyenne de puissance sur des fenêtres de cinq minutes décalées d’une minute. Une alerte est déclenchée si la moyenne dépasse 4,31 kW et si la fenêtre contient au moins trois mesures valides. HDFS conserve les livraisons brutes, les mesures acceptées et les points de reprise. Cassandra sert les consultations par compteur et par jour. Un batch Spark recalcule les résultats depuis HDFS et les compare à Cassandra. Sur 200 000 mesures rejouées, 196 268 ont été acceptées et 3 732 rejetées pour puissance manquante. Les 196 285 fenêtres ont été retrouvées des deux côtés, avec un seul écart de valeur encore inexpliqué. Des essais séparés ont vérifié la reprise après un arrêt brutal de Spark et le comportement de Cassandra pendant la panne d’un nœud.
+
+SCRIPT ORAL · 23 DIAPOSITIVES · ENVIRON 6 MINUTES D’EXPOSÉ PUIS 2 MINUTES DE QUESTIONS
+Répartition : AIDAOUI Rachida, parties 01 et 02 (diapositives 1 à 8) ; REZQI Mehdi, parties 03 et 04 (diapositives 9 à 18) ; BANI Intissar, partie 05 (diapositives 19 à 23).
+
+=== AIDAOUI Rachida ===
+
+1. Surveillance en continu de la consommation électrique
+
+Bonjour Monsieur. Nous sommes AIDAOUI Rachida, REZQI Mehdi et BANI Intissar.
+
+Notre projet : surveiller en continu la consommation électrique d’une maison, et lever une alerte quand elle consomme trop. Nous utilisons quatre outils : Kafka, Spark, HDFS et Cassandra.
+
+2. Plan
+
+Voici notre plan, en cinq parties.
+
+3. Des mesures qui arrivent en continu
+
+Un compteur intelligent envoie une mesure chaque minute : la puissance consommée par la maison.
+
+Nous utilisons des données réelles et publiques : une maison, près de quatre ans de mesures.
+
+Ce que nous voulons : une alerte quand la moyenne sur cinq minutes est trop haute. Le problème : une mesure peut arriver deux fois, arriver en retard, ou une machine peut tomber.
+
+Notre question : comment calculer ces alertes en direct, sans perdre de mesure et sans en compter une deux fois, même en cas de panne ?
+
+4. Nos objectifs, et qui fait quoi
+
+Nous avions quatre objectifs, et chacun a son outil.
+
+Un : rejouer les mesures. Un petit programme Python lit le fichier et envoie les mesures une par une. Kafka les reçoit et les garde, comme une boîte aux lettres.
+
+Deux : calculer. Spark fait tout le calcul : il vérifie chaque mesure, calcule la moyenne sur cinq minutes, et lève une alerte au-dessus de 4,31 kilowatts, s’il y a au moins trois mesures.
+
+Trois : stocker. HDFS garde tout l’historique et les points de reprise. Cassandra garde les résultats prêts à lire : les mesures, les moyennes et les alertes, par compteur et par jour.
+
+Quatre : prouver que c’est juste. Un deuxième calcul, le batch, refait tout après coup et compare chaque résultat.
+
+5. Notre solution
+
+Notre solution en une phrase : une chaîne qui calcule en direct, sur plusieurs machines, et dont chaque résultat est vérifié.
+
+Elle donne trois garanties. Rien n’est perdu : si Spark s’arrête, il reprend là où il en était. Rien n’est compté deux fois : chaque mesure a un numéro unique. Et tout est vérifié : sur 196 285 moyennes, une seule diffère.
+
+La suite montre la preuve de chaque garantie.
+
+6. Le parcours d’une mesure
+
+Suivons une vraie mesure, du fichier jusqu’au résultat.
+
+Le 16 décembre 2006 à 17 h 24, la maison consomme 4,216 kilowatts.
+
+Le producteur lui donne un numéro unique, puis l’envoie à Kafka. Ce numéro sert à repérer les doublons.
+
+Kafka la range dans une file, en deux copies. Avec un seul compteur, tout passe par la même file.
+
+Première étape de Spark, l’audit : il note la mesure telle quelle dans HDFS, même si elle est fausse. Rien n’est jeté.
+
+Deuxième étape, l’acceptation : il garde les mesures valides, retire les doublons, et les écrit dans HDFS et dans Cassandra.
+
+Troisième étape, les fenêtres : il calcule les moyennes sur cinq minutes qui contiennent 17 h 24, et les écrit dans Cassandra.
+
+Le batch relit les mêmes mesures dans HDFS, refait les moyennes, et les compare une par une à Cassandra.
+
+HDFS est au centre : les étapes s’y passent les mesures et y notent où elles en sont.
+
+7. Sur le cluster : 2 workers Spark vivants
+
+Ici, la vraie sortie de notre cluster : Spark a bien deux workers, c’est-à-dire deux machines de calcul, toutes les deux vivantes.
+
+8. Sur le cluster : 3 DataNodes HDFS, 2 copies par bloc
+
+Et HDFS : trois machines de stockage vivantes. Notre fichier est coupé en huit morceaux, et chaque morceau existe en deux copies. Mehdi va maintenant vous montrer comment Spark traite chaque mesure.
+
+=== REZQI Mehdi ===
+
+9. Le traitement en flux, en quatre étapes
+
+Spark traite chaque mesure en quatre étapes. Il la contrôle : une mesure fausse est rejetée, avec la raison. Il retire les doublons. Il calcule la moyenne sur cinq minutes, chaque minute. Et il lève une alerte si cette moyenne dépasse 4,31 kilowatts.
+
+Ce seuil vient des données : 95 % des moyennes d’une semaine normale sont en dessous. En bas, nos trois parades contre les doublons, les retards et les pannes.
+
+10. La fenêtre glissante et l’alerte
+
+La ligne rouge, c’est le seuil : 4,31 kilowatts.
+
+Première fenêtre : Spark additionne les cinq mesures et divise par cinq. Résultat : 3,60 kilowatts, sous le seuil.
+
+Chaque minute, la fenêtre avance d’une minute et la moyenne est recalculée. Toujours sous le seuil.
+
+Maintenant, même période, mais avec un pic à 9 kilowatts à 10 h 04.
+
+Les fenêtres qui contiennent le pic passent au-dessus du seuil : trois alertes.
+
+Ensuite, les autres mesures sont basses : la moyenne repasse sous le seuil, même avec le pic dans la fenêtre. Spark garde la somme et le nombre de mesures, car on peut additionner des sommes, pas des moyennes.
+
+11. Doublons et retards : rien ne se perd sans trace
+
+L’axe montre l’heure de chaque mesure. Nous suivons la fenêtre de 19 h 39 à 19 h 44. Le watermark, c’est la limite de retard : toujours dix minutes avant la mesure la plus récente.
+
+A, mesurée à 19 h 39, arrive : elle est gardée. Watermark : 19 h 39 moins dix minutes, donc 19 h 29.
+
+B, de 19 h 41, est gardée aussi. Le watermark avance à 19 h 31.
+
+B arrive une deuxième fois, avec le même numéro : c’est un doublon, on le retire.
+
+C, de 19 h 58, arrive. Le watermark passe à 19 h 48, après la fin de notre fenêtre : la fenêtre se ferme, son résultat est définitif.
+
+D, mesurée à 19 h 42, arrive après C. 19 h 42 est avant le watermark : trop tard. D est écartée, mais comptée. Rien ne disparaît sans trace.
+
+12. Le modèle Cassandra : partir des requêtes
+
+Pour garder les résultats, nous utilisons Cassandra, une base de données sur deux machines. Avec Cassandra, on part des questions qu’on va poser : les mesures d’un compteur pour un jour, ses dernières moyennes, ses alertes du jour.
+
+Donc tout ce qui concerne un compteur et un jour est rangé ensemble, au même endroit : c’est la partition. Chaque question lit une seule partition. Les lignes sont triées de la plus récente à la plus ancienne.
+
+En bas, trois points. Pas de machine chef : si une machine tombe, l’autre continue. Un seul endroit à lire : la clé dit où chercher. Et ONE ou QUORUM : combien de copies doivent répondre. ONE, une seule : ça marche même en panne. QUORUM, la majorité, ici les deux : plus sûr, mais refusé si une machine manque.
+
+13. Arrêt brutal du traitement : reprendre sans perdre
+
+Première panne : on arrête Spark brutalement.
+
+Spark lit Kafka par petits paquets. Après chaque paquet, il note dans HDFS où il en est : c’est le checkpoint, comme un marque-page.
+
+On tue Spark d’un coup, avec kill -9. Pendant ce temps, Kafka continue de recevoir et de garder les messages.
+
+Au redémarrage, Spark relit son marque-page et refait le paquet 19, qui n’était pas terminé.
+
+Les résultats refaits ont la même clé : ils remplacent les anciens dans Cassandra. Rien n’est compté deux fois.
+
+Sur le vrai cluster : 10 000 messages, 9 998 acceptés, 2 rejetés car faux, aucun perdu, aucun écart.
+
+14. Sur le cluster : Spark tué puis relancé
+
+Voici la vraie sortie : la commande kill -9, la relance, puis la vérification. 10 004 moyennes sur 10 004 sont identiques.
+
+15. Quand une machine tombe : deux copies
+
+Deuxième panne : une machine de stockage tombe. Chaque donnée existe en deux copies.
+
+Dans HDFS, si une machine tombe, chaque morceau du fichier a encore une copie : le fichier reste lisible.
+
+Dans Cassandra, la machine 2 tombe. Les écritures en ONE continuent sur la machine 1.
+
+Une lecture en ONE demande une seule réponse : elle réussit.
+
+Une lecture en QUORUM demande deux réponses. Il ne reste qu’une machine : Cassandra refuse. C’est le choix entre toujours répondre et être sûr.
+
+Quand la machine 2 revient, la machine 1 lui renvoie ce qu’elle a manqué. Sur le vrai cluster : 70 secondes de panne, et 10 004 moyennes sur 10 004 identiques.
+
+16. Sur le cluster : un nœud Cassandra arrêté
+
+La vraie sortie : avant la panne, les deux machines sont UN, en service. Après l’arrêt, l’une passe DN, hors service.
+
+17. Sur le cluster : ONE répond, QUORUM refusé
+
+Et avec une machine arrêtée : en ONE, la lecture renvoie 396 lignes. En QUORUM, Cassandra refuse : il faut deux copies, une seule est vivante.
+
+18. Deux pannes jouées sur le cluster réel
+
+Pour résumer ce que nous avons fait sur le vrai cluster, treize conteneurs sur une machine. D’abord, nous avons tué Spark en plein rejeu de 10 000 mesures : il est reparti de son checkpoint, sans perte et sans écart.
+
+Ensuite, nous avons arrêté un nœud Cassandra pendant 70 secondes : ONE répondait, QUORUM était refusé, et au retour tout était juste. Je laisse la parole à Intissar pour les résultats.
+
+=== BANI Intissar ===
+
+19. Ce que nous avons vérifié
+
+Voici les résultats de nos tests sur le vrai cluster.
+
+Nous avons rejoué 200 000 vraies mesures. 196 268 sont acceptées. 3 732 sont rejetées, car la valeur manquait dans le fichier.
+
+Le batch a refait les 196 285 moyennes et les a comparées une par une : une seule est différente. Nous ne savons pas encore pourquoi.
+
+Les pannes : Spark arrêté, rien de perdu. Une machine Cassandra arrêtée : ONE continue, QUORUM refuse, et tout est juste au retour.
+
+Les erreurs envoyées exprès : les 20 doublons sont retirés. Les 15 retards sont écartés et comptés, ce qui explique 10 moyennes différentes du batch.
+
+Avec deux workers, le batch va 30 % plus vite. Le flux gagne peu : un seul compteur, donc une seule file, et les deux workers partagent le même processeur.
+
+Et la leçon : pendant le développement, sans clé Kafka, 9 moyennes sur 204 étaient fausses, sans aucun message d’erreur. Avec la clé du compteur, 204 sur 204 sont justes.
+
+20. Sur le cluster : 200 000 mesures validées
+
+La vraie sortie de la vérification : 200 000 mesures envoyées, 196 268 acceptées, 196 285 moyennes des deux côtés, et un seul écart.
+
+21. Limites et perspectives
+
+Nos limites : un seul logement, une seule machine, et un écart pas encore expliqué. Un message peut être traité deux fois, mais il est réécrit à la même place : pas de double compte. Et Kafka peut perdre un message dans un cas rare.
+
+La suite : plusieurs compteurs, plusieurs machines, moins de petits fichiers dans HDFS, et un troisième nœud Cassandra. Avec trois copies, QUORUM marcherait encore si une machine tombe.
+
+22. Conclusion
+
+Pour conclure : une chaîne complète, sur des données réelles. Des résultats vérifiés un par un, même après une panne. Et une leçon : nos erreurs n’affichaient aucun message. C’est la comparaison avec le batch qui les a trouvées.
+
+Le travail était partagé : l’architecture et l’intégration pour Mehdi, la qualité des données et la vérification pour Rachida, Cassandra et les pannes pour moi.
+
+23. Merci pour votre attention
+
+Merci pour votre attention. Nous sommes prêts pour vos questions.
+
+[Consigne : Chacun répond sur sa partie : Mehdi pour l’architecture, Kafka et la reprise ; Rachida pour les rejets, le seuil et la vérification ; Intissar pour Cassandra et les pannes. Pour rejouer une animation : revenir à sa diapositive avec ←, puis R. Questions probables : pourquoi la clé Kafka ? (l’ordre n’est garanti que dans une file) ; le NameNode, seul point fragile de HDFS ; un message traité deux fois mais jamais compté deux fois (réécrit à la même place).]

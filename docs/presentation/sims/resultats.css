@@ -1,0 +1,18 @@
+/* Simulation « resultats » : tout est dessiné en SVG (1120 × 500) ; ces règles ne portent que la typographie. */
+.sim-resultats svg{display:block;width:1120px;height:500px;overflow:visible}
+.sim-resultats text{font-family:var(--font);fill:var(--ink);font-size:16px}
+.sim-resultats .m{font-variant-numeric:tabular-nums}
+.sim-resultats .t16{font-size:16px}
+.sim-resultats .r17{font-size:17px;fill:var(--ink-2)}
+.sim-resultats .r18{font-size:18px}
+.sim-resultats .num{font-size:20px;font-weight:650;fill:var(--ink);font-variant-numeric:tabular-nums}
+.sim-resultats .dot{font-size:11px}
+.sim-resultats .lab{font-size:17px;font-weight:650}
+.sim-resultats .hero{font-size:84px;font-weight:750;letter-spacing:-.04em}
+.sim-resultats .of{font-size:30px;font-weight:620;letter-spacing:-.015em}
+.sim-resultats .w6{font-weight:620}
+.sim-resultats .ink{fill:var(--ink)}
+.sim-resultats .c2{fill:var(--ink-2)}
+.sim-resultats .c3{fill:var(--ink-3)}
+.sim-resultats .ca{fill:var(--alert)}
+.sim-resultats .faded,.sim-resultats .faded tspan{fill:var(--ink-3)}

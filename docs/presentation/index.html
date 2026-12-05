@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="sims/retards.css">
 <link rel="stylesheet" href="sims/reprise.css">
 <link rel="stylesheet" href="sims/pannes.css">
+<link rel="stylesheet" href="sims/resultats.css">
 <script src="deck.js"></script>
 </head>
 <body>
@@ -42,8 +43,9 @@
     <p class="year in" style="--d:5">Cycle ingénieur CI3<br>Intelligence artificielle<br>Année universitaire 2026/2027</p>
   </div>
   <aside class="notes">
-    <p class="who">REZQI Mehdi</p>
-    <p>Bonjour Monsieur. Nous sommes REZQI Mehdi, AIDAOUI Rachida et BANI Intissar, du cycle ingénieur CI3. Notre projet : surveiller en continu la consommation électrique d’un logement, de la mesure jusqu’à l’alerte, avec Kafka, Spark, HDFS et Cassandra.</p>
+    <p class="who">AIDAOUI Rachida</p>
+    <p>Bonjour Monsieur. Nous sommes AIDAOUI Rachida, REZQI Mehdi et BANI Intissar.</p>
+    <p>Notre projet : surveiller en continu la consommation électrique d’une maison, et lever une alerte quand elle consomme trop. Nous utilisons quatre outils : Kafka, Spark, HDFS et Cassandra.</p>
   </aside>
 </section>
 
@@ -52,21 +54,21 @@
   <span class="mark" aria-hidden="true"></span>
   <h2>Plan</h2>
   <ol class="agenda">
-    <li class="in" style="--d:0"><span class="n">01</span><strong>Contexte et objectifs</strong><span class="d">Le problème posé, ce que nous voulions obtenir</span></li>
+    <li class="in" style="--d:0"><span class="n">01</span><strong>Contexte, objectifs et solution</strong><span class="d">Le problème posé, notre réponse et ses garanties</span></li>
     <li class="in" style="--d:1"><span class="n">02</span><strong>Architecture</strong><span class="d">Les composants et le parcours d’une mesure</span></li>
     <li class="in" style="--d:2"><span class="n">03</span><strong>Traitement et justesse</strong><span class="d">Fenêtres, doublons, retards, modèle Cassandra</span></li>
-    <li class="in" style="--d:3"><span class="n">04</span><strong>Pannes et démonstration</strong><span class="d">Ce qui se passe quand une machine tombe</span></li>
+    <li class="in" style="--d:3"><span class="n">04</span><strong>Pannes et reprise</strong><span class="d">Ce qui se passe quand une machine tombe</span></li>
     <li class="in" style="--d:4"><span class="n">05</span><strong>Résultats et conclusion</strong><span class="d">Ce qui est prouvé, les limites, la suite</span></li>
   </ol>
   <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
   <aside class="notes">
-    <p class="who">REZQI Mehdi</p>
+    <p class="who">AIDAOUI Rachida</p>
     <p>Voici notre plan, en cinq parties.</p>
   </aside>
 </section>
 
 <!-- 3 · Contexte -->
-<section class="slide s-context" data-section="01 · Contexte et objectifs">
+<section class="slide s-context" data-section="01 · Contexte, objectifs et solution">
   <h2>Des mesures qui arrivent en continu</h2>
   <p class="lead in" style="--d:0">Un compteur intelligent envoie une mesure de puissance chaque minute.</p>
   <figure class="sample in" style="--d:1">
@@ -77,31 +79,54 @@
     <div class="in" style="--d:3"><h3>Le besoin</h3><p>Signaler quand la moyenne sur 5 minutes dépasse un seuil.</p></div>
     <div class="in" style="--d:4"><h3>La difficulté</h3><p>Mesures en double ou en retard, machines qui tombent en panne.</p></div>
   </div>
-  <div class="question statement in" style="--d:5"><h3>Problématique</h3><p>Comment calculer ces alertes en temps réel, sans perdre ni compter deux fois une mesure, même en cas de panne ?</p></div>
+  <div class="question statement in" style="--d:5"><h3>Problématique</h3><p>Comment calculer ces alertes au fil de l’eau, sans perdre ni compter deux fois une mesure, même en cas de panne ?</p></div>
   <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
   <aside class="notes">
-    <p class="who">REZQI Mehdi</p>
-    <p>Un compteur intelligent envoie une mesure de puissance chaque minute, et nous voulons réagir au fil de l’eau. Nous utilisons le jeu public de l’UCI : un logement, près de quatre ans de mesures.</p>
-    <p>Le besoin : signaler quand la moyenne sur cinq minutes dépasse un seuil. La difficulté, c’est la fiabilité : doublons, retards, pannes.</p>
-    <p>D’où notre problématique : comment calculer ces alertes en temps réel, sans perdre ni compter deux fois une mesure, même en cas de panne ?</p>
+    <p class="who">AIDAOUI Rachida</p>
+    <p>Un compteur intelligent envoie une mesure chaque minute : la puissance consommée par la maison.</p>
+    <p>Nous utilisons des données réelles et publiques : une maison, près de quatre ans de mesures.</p>
+    <p>Ce que nous voulons : une alerte quand la moyenne sur cinq minutes est trop haute. Le problème : une mesure peut arriver deux fois, arriver en retard, ou une machine peut tomber.</p>
+    <p>Notre question : comment calculer ces alertes en direct, sans perdre de mesure et sans en compter une deux fois, même en cas de panne ?</p>
   </aside>
 </section>
 
 <!-- 4 · Objectifs -->
-<section class="slide s-goals" data-section="01 · Contexte et objectifs">
-  <h2>Nos objectifs</h2>
+<section class="slide s-goals" data-section="01 · Contexte, objectifs et solution">
+  <h2>Nos objectifs, et qui fait quoi</h2>
   <p class="motto in" style="--d:0">Rejouer, calculer, stocker, prouver.</p>
   <ol class="goals">
-    <li class="in" style="--d:1"><h3>Simuler le flux</h3><p>Rejouer l’historique du compteur comme en temps réel.</p><p class="tool">Kafka</p></li>
-    <li class="in" style="--d:2"><h3>Calculer et alerter</h3><p>Moyenne glissante sur 5 minutes, alerte au-dessus d’un seuil.</p><p class="tool">Structured Streaming</p></li>
-    <li class="in" style="--d:3"><h3>Stocker et consulter</h3><p>Un historique interrogeable par compteur et par jour.</p><p class="tool">HDFS et Cassandra</p></li>
-    <li class="in" style="--d:4"><h3>Prouver la justesse</h3><p>Comparer chaque résultat à un calcul de référence.</p><p class="tool">Batch Spark</p></li>
+    <li class="in" style="--d:1"><h3>Rejouer le flux</h3><p>Relire le fichier UCI et envoyer les mesures une à une, comme en direct.</p><p class="tool"><span>Qui le fait</span><b>Producteur Python</b> envoie, <b>Kafka</b> transporte</p></li>
+    <li class="in" style="--d:2"><h3>Calculer et alerter</h3><p>Contrôler, moyenner sur 5 minutes, alerter au-dessus de 4,31 kW.</p><p class="tool"><span>Qui le fait</span><b>Spark</b>, tout le calcul</p></li>
+    <li class="in" style="--d:3"><h3>Stocker et consulter</h3><p>Garder les mesures, puis les fenêtres et les alertes, par compteur et par jour.</p><p class="tool"><span>Qui le fait</span><b>HDFS</b> l’historique complet, <b>Cassandra</b> les mesures par jour, les fenêtres et les alertes</p></li>
+    <li class="in" style="--d:4"><h3>Prouver la justesse</h3><p>Recalculer les mêmes fenêtres, puis les comparer une par une.</p><p class="tool"><span>Qui le fait</span><b>Batch Spark</b>, relit HDFS et compare</p></li>
   </ol>
   <div class="aim statement in" style="--d:5"><h3>Le but de cette présentation</h3><p>Expliquer nos choix, puis montrer que les résultats restent justes face aux doublons, aux retards et aux pannes.</p></div>
   <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
   <aside class="notes">
-    <p class="who">REZQI Mehdi</p>
-    <p>Nous avions quatre objectifs : simuler le flux avec Kafka, calculer la moyenne glissante et l’alerte avec Spark, stocker un historique interrogeable avec HDFS et Cassandra, et surtout prouver la justesse des résultats en les comparant à un calcul batch de référence.</p>
+    <p class="who">AIDAOUI Rachida</p>
+    <p>Nous avions quatre objectifs, et chacun a son outil.</p>
+    <p>Un : rejouer les mesures. Un petit programme Python lit le fichier et envoie les mesures une par une. Kafka les reçoit et les garde, comme une boîte aux lettres.</p>
+    <p>Deux : calculer. Spark fait tout le calcul : il vérifie chaque mesure, calcule la moyenne sur cinq minutes, et lève une alerte au-dessus de 4,31 kilowatts, s’il y a au moins trois mesures.</p>
+    <p>Trois : stocker. HDFS garde tout l’historique et les points de reprise. Cassandra garde les résultats prêts à lire : les mesures, les moyennes et les alertes, par compteur et par jour.</p>
+    <p>Quatre : prouver que c’est juste. Un deuxième calcul, le batch, refait tout après coup et compare chaque résultat.</p>
+  </aside>
+</section>
+
+<!-- 5 · Notre solution -->
+<section class="slide s-solution" data-section="01 · Contexte, objectifs et solution">
+  <h2>Notre solution</h2>
+  <p class="solution-claim in" style="--d:0">Une chaîne de traitement en flux, répartie et répliquée, dont chaque résultat est vérifié contre un calcul de référence.</p>
+  <ol class="guarantees">
+    <li class="in" style="--d:1"><h3>Rien n’est perdu à la reprise</h3><p>Kafka garde les mesures ; Spark reprend à son point de reprise, dans HDFS.</p><p class="proof"><span>Preuve :</span> arrêt brutal de Spark, <b>0 mesure perdue</b></p></li>
+    <li class="in" style="--d:2"><h3>Rien n’est compté deux fois</h3><p>Un identifiant stable par mesure ; chaque fenêtre est réécrite à la même clé dans Cassandra.</p><p class="proof"><span>Preuve :</span> 20 doublons injectés, <b>20 retirés</b></p></li>
+    <li class="in" style="--d:3"><h3>Chaque fenêtre est vérifiée</h3><p>Un batch recalcule les fenêtres depuis HDFS et les compare une par une à Cassandra.</p><p class="proof"><span>Preuve :</span> <b>1 écart sur 196 285 fenêtres</b></p></li>
+  </ol>
+  <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
+  <aside class="notes">
+    <p class="who">AIDAOUI Rachida</p>
+    <p>Notre solution en une phrase : une chaîne qui calcule en direct, sur plusieurs machines, et dont chaque résultat est vérifié.</p>
+    <p>Elle donne trois garanties. Rien n’est perdu : si Spark s’arrête, il reprend là où il en était. Rien n’est compté deux fois : chaque mesure a un numéro unique. Et tout est vérifié : sur 196 285 moyennes, une seule diffère.</p>
+    <p>La suite montre la preuve de chaque garantie.</p>
   </aside>
 </section>
 
@@ -111,19 +136,39 @@
   <div class="sim" data-sim="flux"></div>
   <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
   <aside class="notes">
-    <p class="who">REZQI Mehdi</p>
-    <p>Voici l’architecture, en suivant une vraie mesure.</p>
+    <p class="who">AIDAOUI Rachida</p>
+    <p>Suivons une vraie mesure, du fichier jusqu’au résultat.</p>
     <p class="tip">Appuyer sur → à chaque phrase.</p>
-    <p>Le 16 décembre 2006 à 17 h 24, le logement consomme 4,216 kilowatts.</p>
-    <p>Le producteur la publie dans Kafka avec un identifiant unique tiré de sa ligne : c’est lui qui permet de repérer les doublons.</p>
-    <p>Kafka la range dans la partition de son compteur, en deux copies ; avec un seul compteur, tout va dans la partition 0.</p>
-    <p>Spark la contrôle et la retient ; elle comptera dans les cinq fenêtres de cinq minutes qui la contiennent.</p>
-    <p>La mesure acceptée est gardée dans HDFS avec le point de reprise du traitement ; c’est de là que partent les fenêtres.</p>
-    <p>Les cinq fenêtres mises à jour vont dans Cassandra, en deux copies.</p>
-    <p>Le batch de référence relit HDFS et vérifie que ses fenêtres sont identiques.</p>
-    <p>En régime normal, ce parcours se répète à chaque mesure : ici, rejoué en accéléré.</p>
+    <p>Le 16 décembre 2006 à 17 h 24, la maison consomme 4,216 kilowatts.</p>
+    <p>Le producteur lui donne un numéro unique, puis l’envoie à Kafka. Ce numéro sert à repérer les doublons.</p>
+    <p>Kafka la range dans une file, en deux copies. Avec un seul compteur, tout passe par la même file.</p>
+    <p>Première étape de Spark, l’audit : il note la mesure telle quelle dans HDFS, même si elle est fausse. Rien n’est jeté.</p>
+    <p>Deuxième étape, l’acceptation : il garde les mesures valides, retire les doublons, et les écrit dans HDFS et dans Cassandra.</p>
+    <p>Troisième étape, les fenêtres : il calcule les moyennes sur cinq minutes qui contiennent 17 h 24, et les écrit dans Cassandra.</p>
+    <p>Le batch relit les mêmes mesures dans HDFS, refait les moyennes, et les compare une par une à Cassandra.</p>
+    <p>HDFS est au centre : les étapes s’y passent les mesures et y notent où elles en sont.</p>
   </aside>
 </section>
+<section class="slide s-capture" data-section="02 · Architecture">
+  <h2>Sur le cluster : 2 workers Spark vivants</h2>
+  <figure class="capture in" style="--d:1"><img src="captures/spark-workers.png" alt="Spark : 2 workers vivants : sortie réelle du terminal"><figcaption>L’API du master Spark : 2 workers ALIVE, 4 cœurs au total.</figcaption></figure>
+  <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
+  <aside class="notes">
+    <p class="who">AIDAOUI Rachida</p>
+    <p>Ici, la vraie sortie de notre cluster : Spark a bien deux workers, c’est-à-dire deux machines de calcul, toutes les deux vivantes.</p>
+  </aside>
+</section>
+
+<section class="slide s-capture" data-section="02 · Architecture">
+  <h2>Sur le cluster : 3 DataNodes HDFS, 2 copies par bloc</h2>
+  <figure class="capture in" style="--d:1"><img src="captures/hdfs-datanodes.png" alt="HDFS : 3 DataNodes, 2 copies par bloc : sortie réelle du terminal"><figcaption>dfsadmin -report et fsck : 3 DataNodes vivants, les 8 blocs du fichier UCI en 2 copies.</figcaption></figure>
+  <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
+  <aside class="notes">
+    <p class="who">AIDAOUI Rachida</p>
+    <p>Et HDFS : trois machines de stockage vivantes. Notre fichier est coupé en huit morceaux, et chaque morceau existe en deux copies. Mehdi va maintenant vous montrer comment Spark traite chaque mesure.</p>
+  </aside>
+</section>
+
 
 <!-- 6 · Traitement -->
 <section class="slide s-process" data-section="03 · Traitement et justesse">
@@ -131,9 +176,9 @@
   <div class="band in" style="--d:0" aria-hidden="true"></div>
   <ol class="pipeline">
     <li class="in" style="--d:1"><h3>Contrôler</h3><p>Une mesure invalide est rejetée, avec son motif.</p></li>
-    <li class="in" style="--d:2"><h3>Dédoublonner</h3><p>Une mesure déjà reçue est écartée.</p></li>
+    <li class="in" style="--d:2"><h3>Dédoublonner</h3><p>Une mesure reçue en double : la copie est retirée.</p></li>
     <li class="in" style="--d:3"><h3>Agréger</h3><p>Moyenne sur <strong>5 minutes</strong>, recalculée chaque minute.</p></li>
-    <li class="in" style="--d:4"><h3>Alerter</h3><p>Alerte si la moyenne dépasse <strong>4,31 kW</strong>.</p></li>
+    <li class="in" style="--d:4"><h3>Alerter</h3><p>Alerte si la moyenne dépasse <strong>4,31 kW</strong>, sur au moins 3 mesures.</p></li>
   </ol>
   <div class="risks">
     <h3 class="in" style="--d:4">Trois risques, une parade pour chacun</h3>
@@ -145,8 +190,9 @@
   </div>
   <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
   <aside class="notes">
-    <p class="who">AIDAOUI Rachida</p>
-    <p>Spark traite chaque mesure en quatre étapes : il la contrôle et garde le motif d’un rejet, il retire les doublons, il calcule des moyennes sur cinq minutes recalculées chaque minute, et il lève une alerte au-dessus de 4,31 kilowatts, le 95e percentile des moyennes d’une semaine de référence. En bas, nos trois parades, que les simulations vont montrer.</p>
+    <p class="who">REZQI Mehdi</p>
+    <p>Spark traite chaque mesure en quatre étapes. Il la contrôle : une mesure fausse est rejetée, avec la raison. Il retire les doublons. Il calcule la moyenne sur cinq minutes, chaque minute. Et il lève une alerte si cette moyenne dépasse 4,31 kilowatts.</p>
+    <p>Ce seuil vient des données : 95 % des moyennes d’une semaine normale sont en dessous. En bas, nos trois parades contre les doublons, les retards et les pannes.</p>
   </aside>
 </section>
 
@@ -156,14 +202,14 @@
   <div class="sim" data-sim="fenetre"></div>
   <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
   <aside class="notes">
-    <p class="who">AIDAOUI Rachida</p>
-    <p>La ligne rouge est le seuil de 4,31 kilowatts.</p>
+    <p class="who">REZQI Mehdi</p>
+    <p>La ligne rouge, c’est le seuil : 4,31 kilowatts.</p>
     <p class="tip">Appuyer sur → à chaque phrase.</p>
-    <p>Sur la première fenêtre, Spark additionne les cinq mesures et divise par cinq : 3,60 kilowatts.</p>
-    <p>Chaque minute, la fenêtre avance et la moyenne est recalculée : toujours sous le seuil.</p>
-    <p>Rejouons la même période avec un pic à 9 kilowatts à 10 h 04.</p>
-    <p>Les fenêtres qui contiennent le pic dépassent le seuil : trois alertes de suite.</p>
-    <p>Dès la fenêtre de 10 h 03, les autres mesures sont basses : la moyenne repasse sous le seuil, même avec le pic. Et Spark garde la somme et le nombre de mesures, car deux moyennes partielles ne se combinent pas, deux sommes si.</p>
+    <p>Première fenêtre : Spark additionne les cinq mesures et divise par cinq. Résultat : 3,60 kilowatts, sous le seuil.</p>
+    <p>Chaque minute, la fenêtre avance d’une minute et la moyenne est recalculée. Toujours sous le seuil.</p>
+    <p>Maintenant, même période, mais avec un pic à 9 kilowatts à 10 h 04.</p>
+    <p>Les fenêtres qui contiennent le pic passent au-dessus du seuil : trois alertes.</p>
+    <p>Ensuite, les autres mesures sont basses : la moyenne repasse sous le seuil, même avec le pic dans la fenêtre. Spark garde la somme et le nombre de mesures, car on peut additionner des sommes, pas des moyennes.</p>
   </aside>
 </section>
 
@@ -173,153 +219,183 @@
   <div class="sim" data-sim="retards"></div>
   <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
   <aside class="notes">
-    <p class="who">AIDAOUI Rachida</p>
-    <p>L’axe donne l’heure de la mesure ; nous suivons la fenêtre de 19 h 39 à 19 h 44.</p>
+    <p class="who">REZQI Mehdi</p>
+    <p>L’axe montre l’heure de chaque mesure. Nous suivons la fenêtre de 19 h 39 à 19 h 44. Le watermark, c’est la limite de retard : toujours dix minutes avant la mesure la plus récente.</p>
     <p class="tip">Appuyer sur → à chaque phrase.</p>
-    <p>A, de 19 h 39, est retenue.</p>
-    <p>B, de 19 h 41, aussi.</p>
-    <p>B revient avec le même identifiant : c’est un doublon, il est retiré.</p>
-    <p>C, de 19 h 58, fait passer le watermark à 19 h 48, soit la mesure la plus récente moins dix minutes : la fenêtre se ferme.</p>
-    <p>D, de 19 h 42, est plus ancienne que le watermark : elle est écartée, mais comptée. Rien ne disparaît sans trace.</p>
+    <p>A, mesurée à 19 h 39, arrive : elle est gardée. Watermark : 19 h 39 moins dix minutes, donc 19 h 29.</p>
+    <p>B, de 19 h 41, est gardée aussi. Le watermark avance à 19 h 31.</p>
+    <p>B arrive une deuxième fois, avec le même numéro : c’est un doublon, on le retire.</p>
+    <p>C, de 19 h 58, arrive. Le watermark passe à 19 h 48, après la fin de notre fenêtre : la fenêtre se ferme, son résultat est définitif.</p>
+    <p>D, mesurée à 19 h 42, arrive après C. 19 h 42 est avant le watermark : trop tard. D est écartée, mais comptée. Rien ne disparaît sans trace.</p>
   </aside>
 </section>
 
 <!-- 9 · Modèle Cassandra -->
 <section class="slide s-cassandra" data-section="03 · Traitement et justesse">
-  <h2>Le modèle Cassandra : partir des requêtes</h2>
+  <h2>Le modèle Cassandra : partir des requêtes</h2>
   <div class="side">
-    <h3 class="in" style="--d:0">Les requêtes à servir</h3>
+    <h3 class="in" style="--d:0">Une question = une partition</h3>
     <ol class="queries">
-      <li class="in" style="--d:1">Les mesures d’un compteur pour un jour</li>
-      <li class="in" style="--d:2">Ses dernières fenêtres</li>
-      <li class="in" style="--d:3">Ses alertes du jour</li>
+      <li class="in" style="--d:1">Les mesures d’un compteur pour un jour<code>measurements_by_day</code></li>
+      <li class="in" style="--d:2">Ses dernières fenêtres<code>windows_by_day · LIMIT 10</code></li>
+      <li class="in" style="--d:3">Ses alertes du jour<code>windows_by_day · alerte = oui</code></li>
     </ol>
   </div>
   <figure class="partition in" style="--d:2">
-    <figcaption><strong>Une partition = un compteur, un jour</strong><span>Lignes réelles du 16/12/2006</span></figcaption>
+    <figcaption><strong>Clé : <code>(run, compteur, jour)</code></strong><span>windows_by_day · vraies lignes du 16/12/2006 · la plus récente en premier</span></figcaption>
     <table>
       <thead>
-        <tr class="key"><th colspan="3"><span>Clé de partition</span><code>(run, compteur, jour)</code></th></tr>
         <tr><th>Fenêtre</th><th>Moyenne</th><th>Alerte</th></tr>
       </thead>
       <tbody>
-        <tr><td>23:59</td><td>2,23 kW</td><td>non</td></tr>
-        <tr><td>23:58</td><td>2,19 kW</td><td>non</td></tr>
+        <tr><td>23:59</td><td>2,23 kW</td><td>non</td></tr>
+        <tr><td>23:58</td><td>2,19 kW</td><td>non</td></tr>
         <tr class="gap"><td colspan="3">…</td></tr>
-        <tr class="alert"><td>18:07</td><td>4,75 kW</td><td>oui</td></tr>
-        <tr class="alert"><td>18:06</td><td>5,48 kW</td><td>oui</td></tr>
+        <tr class="alert"><td>18:07</td><td>4,75 kW</td><td>oui</td></tr>
+        <tr class="alert"><td>18:06</td><td>5,48 kW</td><td>oui</td></tr>
       </tbody>
     </table>
   </figure>
   <dl class="why cols3">
-    <div class="in" style="--d:4"><dt>Sans maître</dt><dd>Tous les nœuds acceptent les écritures</dd></div>
-    <div class="in" style="--d:5"><dt>Par tranche</dt><dd>Une requête lit une seule partition</dd></div>
-    <div class="in" style="--d:6"><dt>Réglable</dt><dd>Cohérence ONE ou QUORUM, requête par requête</dd></div>
+    <div class="in" style="--d:4"><dt>Pas de nœud chef</dt><dd>Les deux nœuds acceptent les écritures : si l’un tombe, l’autre continue.</dd></div>
+    <div class="in" style="--d:5"><dt>Un seul endroit à lire</dt><dd>La clé désigne le nœud qui garde la partition : aucune recherche dans toute la table.</dd></div>
+    <div class="in" style="--d:6"><dt>ONE ou QUORUM</dt><dd>Combien de copies doivent répondre : ONE, une seule ; QUORUM, la majorité (ici les 2).</dd></div>
   </dl>
   <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
   <aside class="notes">
-    <p class="who">BANI Intissar</p>
-    <p>Pour les résultats, nous avons choisi Cassandra. Avec Cassandra, on modélise à partir des requêtes : les mesures d’un compteur pour un jour, ses dernières fenêtres, ses alertes du jour.</p>
-    <p>La clé de partition est donc le triplet run, compteur, jour : chaque requête lit une seule partition. Ce sont de vraies fenêtres du 16 décembre 2006, lues dans Cassandra, triées de la plus récente à la plus ancienne : un simple LIMIT donne les dernières.</p>
-    <p>Cassandra accepte les écritures sur tous ses nœuds, sans maître, et règle la cohérence requête par requête, en ONE ou en QUORUM.</p>
+    <p class="who">REZQI Mehdi</p>
+    <p>Pour garder les résultats, nous utilisons Cassandra, une base de données sur deux machines. Avec Cassandra, on part des questions qu’on va poser : les mesures d’un compteur pour un jour, ses dernières moyennes, ses alertes du jour.</p>
+    <p>Donc tout ce qui concerne un compteur et un jour est rangé ensemble, au même endroit : c’est la partition. Chaque question lit une seule partition. Les lignes sont triées de la plus récente à la plus ancienne.</p>
+    <p>En bas, trois points. Pas de machine chef : si une machine tombe, l’autre continue. Un seul endroit à lire : la clé dit où chercher. Et ONE ou QUORUM : combien de copies doivent répondre. ONE, une seule : ça marche même en panne. QUORUM, la majorité, ici les deux : plus sûr, mais refusé si une machine manque.</p>
   </aside>
 </section>
 
 <!-- 10 · Simulation « reprise » -->
-<section class="slide s-sim" data-section="04 · Pannes et démonstration">
+<section class="slide s-sim" data-section="04 · Pannes et reprise">
   <h2>Arrêt brutal du traitement : reprendre sans perdre</h2>
   <div class="sim" data-sim="reprise"></div>
   <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
   <aside class="notes">
-    <p class="who">BANI Intissar</p>
-    <p>Première panne : le driver Spark s’arrête brutalement.</p>
+    <p class="who">REZQI Mehdi</p>
+    <p>Première panne : on arrête Spark brutalement.</p>
     <p class="tip">Appuyer sur → à chaque phrase.</p>
-    <p>Spark lit Kafka par micro-lots de 125 messages toutes les 5 secondes ; après chaque lot, il valide dans HDFS l’offset atteint : c’est le point de reprise, le checkpoint.</p>
-    <p>Nous tuons le driver avec kill -9 ; Kafka continue de recevoir et de garder les messages.</p>
-    <p>Au redémarrage, Spark relit le checkpoint et rejoue le lot 19, qui n’avait pas été validé.</p>
-    <p>Les fenêtres rejouées ont la même clé : elles remplacent les lignes dans Cassandra, sans double compte.</p>
-    <p>Sur le cluster complet : 10 000 messages, 9 998 acceptés car 2 lignes invalides sont rejetées, aucun perdu, zéro écart avec le batch.</p>
+    <p>Spark lit Kafka par petits paquets. Après chaque paquet, il note dans HDFS où il en est : c’est le checkpoint, comme un marque-page.</p>
+    <p>On tue Spark d’un coup, avec kill -9. Pendant ce temps, Kafka continue de recevoir et de garder les messages.</p>
+    <p>Au redémarrage, Spark relit son marque-page et refait le paquet 19, qui n’était pas terminé.</p>
+    <p>Les résultats refaits ont la même clé : ils remplacent les anciens dans Cassandra. Rien n’est compté deux fois.</p>
+    <p>Sur le vrai cluster : 10 000 messages, 9 998 acceptés, 2 rejetés car faux, aucun perdu, aucun écart.</p>
+  </aside>
+</section>
+<section class="slide s-capture" data-section="04 · Pannes et reprise">
+  <h2>Sur le cluster : Spark tué puis relancé</h2>
+  <figure class="capture in" style="--d:1"><img src="captures/spark-reprise.png" alt="Reprise : Spark tué puis relancé : sortie réelle du terminal"><figcaption>kill -9 du flux, relance sur les checkpoints de HDFS, puis validation : 0 écart.</figcaption></figure>
+  <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
+  <aside class="notes">
+    <p class="who">REZQI Mehdi</p>
+    <p>Voici la vraie sortie : la commande kill -9, la relance, puis la vérification. 10 004 moyennes sur 10 004 sont identiques.</p>
   </aside>
 </section>
 
+
 <!-- 11 · Simulation « pannes » -->
-<section class="slide s-sim" data-section="04 · Pannes et démonstration">
+<section class="slide s-sim" data-section="04 · Pannes et reprise">
   <h2>Quand une machine tombe : deux copies</h2>
   <div class="sim" data-sim="pannes"></div>
   <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
   <aside class="notes">
-    <p class="who">BANI Intissar</p>
-    <p>Deuxième panne : une machine de stockage tombe ; chaque donnée existe en deux copies.</p>
+    <p class="who">REZQI Mehdi</p>
+    <p>Deuxième panne : une machine de stockage tombe. Chaque donnée existe en deux copies.</p>
     <p class="tip">Appuyer sur → à chaque phrase.</p>
-    <p>Dans HDFS, si un DataNode tombe, chaque bloc garde une copie vivante : le fichier reste lisible.</p>
-    <p>Dans Cassandra, deux copies sur deux nœuds. Le nœud 2 tombe ; les écritures en ONE continuent sur le nœud 1.</p>
-    <p>Une lecture en ONE n’attend qu’une réponse : elle réussit.</p>
-    <p>QUORUM en exige deux ; le nœud 1 se sait seul et refuse aussitôt, avec le message « Cannot achieve consistency level QUORUM » : c’est le compromis entre disponibilité et cohérence.</p>
-    <p>Au retour du nœud 2, le nœud 1 lui renvoie les écritures manquées. Sur le cluster complet : 70 secondes de panne, puis 10 004 fenêtres sur 10 004 identiques.</p>
+    <p>Dans HDFS, si une machine tombe, chaque morceau du fichier a encore une copie : le fichier reste lisible.</p>
+    <p>Dans Cassandra, la machine 2 tombe. Les écritures en ONE continuent sur la machine 1.</p>
+    <p>Une lecture en ONE demande une seule réponse : elle réussit.</p>
+    <p>Une lecture en QUORUM demande deux réponses. Il ne reste qu’une machine : Cassandra refuse. C’est le choix entre toujours répondre et être sûr.</p>
+    <p>Quand la machine 2 revient, la machine 1 lui renvoie ce qu’elle a manqué. Sur le vrai cluster : 70 secondes de panne, et 10 004 moyennes sur 10 004 identiques.</p>
+  </aside>
+</section>
+<section class="slide s-capture" data-section="04 · Pannes et reprise">
+  <h2>Sur le cluster : un nœud Cassandra arrêté</h2>
+  <figure class="capture in" style="--d:1"><img src="captures/cassandra-panne.png" alt="Cassandra : un nœud arrêté : sortie réelle du terminal"><figcaption>nodetool status : 2 nœuds UN (Up), puis cassandra2 arrêté : DN (Down).</figcaption></figure>
+  <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
+  <aside class="notes">
+    <p class="who">REZQI Mehdi</p>
+    <p>La vraie sortie : avant la panne, les deux machines sont UN, en service. Après l’arrêt, l’une passe DN, hors service.</p>
   </aside>
 </section>
 
+<section class="slide s-capture" data-section="04 · Pannes et reprise">
+  <h2>Sur le cluster : ONE répond, QUORUM refusé</h2>
+  <figure class="capture in" style="--d:1"><img src="captures/one-quorum.png" alt="Nœud arrêté : ONE répond, QUORUM refusé : sortie réelle du terminal"><figcaption>La même lecture : en ONE, 396 lignes ; en QUORUM, refusée (2 copies exigées, 1 vivante).</figcaption></figure>
+  <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
+  <aside class="notes">
+    <p class="who">REZQI Mehdi</p>
+    <p>Et avec une machine arrêtée : en ONE, la lecture renvoie 396 lignes. En QUORUM, Cassandra refuse : il faut deux copies, une seule est vivante.</p>
+  </aside>
+</section>
+
+
 <!-- 12 · Démonstration -->
-<section class="slide s-demo" data-section="04 · Pannes et démonstration">
-  <h2>Démonstration sur le cluster complet</h2>
+<section class="slide s-demo" data-section="04 · Pannes et reprise">
+  <h2>Deux pannes jouées sur le cluster réel</h2>
   <div class="demo">
     <div class="in" style="--d:0">
       <h3>1 · Arrêt brutal de Spark</h3>
       <ol>
-        <li>Lancer le rejeu des mesures</li>
-        <li>Tuer le driver en plein rejeu <code>make panne-flux</code></li>
-        <li>Relancer le traitement <code>make reprise-flux</code></li>
-        <li>Comparer à la référence <code>make compare</code></li>
+        <li>Flux lancé, puis rejeu de 10 000 mesures</li>
+        <li>Driver tué en plein rejeu <code>make panne-flux</code></li>
+        <li>Traitement relancé <code>make reprise-flux RUN=… SEUIL=4.31</code></li>
+        <li>Résultats comparés au batch</li>
       </ol>
-      <p class="expect"><b>Attendu :</b> le flux repart du dernier checkpoint ; rien de perdu, rien en double.</p>
-      <p class="seen"><svg class="ok-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Validation : 0 mesure perdue, 0 écart</p>
+      <p class="expect"><b>Constaté :</b> le flux repart du dernier checkpoint ; rien de perdu, rien en double.</p>
+      <p class="seen"><svg class="ok-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> 10 004 fenêtres sur 10 004 identiques</p>
     </div>
     <div class="in" style="--d:2">
       <h3>2 · Arrêt d’un nœud Cassandra</h3>
       <ol>
-        <li>Arrêter un des deux nœuds <code>make panne-cassandra</code></li>
-        <li>Lire en cohérence ONE <code>make lecture-one</code></li>
-        <li>Lire en cohérence QUORUM <code>make lecture-quorum</code></li>
-        <li>Rétablir le nœud <code>make retour-cassandra</code></li>
+        <li>Un des deux nœuds arrêté 70 s <code>make panne-cassandra</code></li>
+        <li>Lecture en ONE : 396 lignes renvoyées</li>
+        <li>Lecture en QUORUM : refusée, une seule copie vivante</li>
+        <li>Nœud rétabli <code>make retour-cassandra</code></li>
       </ol>
-      <p class="expect"><b>Attendu :</b> ONE répond, QUORUM est refusé ; tout est à jour au retour.</p>
-      <p class="seen"><svg class="ok-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Validation : ONE répond, QUORUM refusé, 0 écart</p>
+      <p class="expect"><b>Constaté :</b> ONE répond, QUORUM est refusé ; tout est à jour au retour.</p>
+      <p class="seen"><svg class="ok-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> 10 004 fenêtres sur 10 004 identiques</p>
     </div>
   </div>
   <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
   <aside class="notes">
-    <p class="who">BANI Intissar, avec REZQI Mehdi au clavier</p>
-    <p>Passons au cluster complet, treize conteneurs sur une machine : nous provoquons la première panne pour de vrai.</p>
-    <p class="tip">Lancer le rejeu, puis make panne-flux, make reprise-flux et make compare ; environ une minute. La panne Cassandra peut être montrée pendant les questions. Si la démonstration échoue, le dire simplement et montrer les journaux de la campagne de validation.</p>
+    <p class="who">REZQI Mehdi</p>
+    <p>Pour résumer ce que nous avons fait sur le vrai cluster, treize conteneurs sur une machine. D’abord, nous avons tué Spark en plein rejeu de 10 000 mesures : il est reparti de son checkpoint, sans perte et sans écart.</p>
+    <p>Ensuite, nous avons arrêté un nœud Cassandra pendant 70 secondes : ONE répondait, QUORUM était refusé, et au retour tout était juste. Je laisse la parole à Intissar pour les résultats.</p>
   </aside>
 </section>
 
-<!-- 13 · Résultats -->
-<section class="slide s-results" data-section="05 · Résultats et conclusion">
-  <h2>Le flux retrouve le calcul de référence</h2>
-  <div class="headline">
-    <p class="figure in" style="--d:0">1 écart</p>
-    <div class="aside in" style="--d:1"><p class="of">sur 196 285 fenêtres</p><p class="sub">200 000 mesures réelles rejouées, chaque fenêtre comparée une par une au calcul de référence.</p></div>
-  </div>
-  <figure class="scale in" style="--d:2">
-    <div class="bar"><i class="tick"></i></div>
-    <figcaption><span>Toute la barre : les 196 285 fenêtres comparées</span><span><b class="red">1 écart</b>, grossi ici : à l’échelle, il ferait moins d’un centième de pixel</span></figcaption>
-  </figure>
-  <dl class="outcomes">
-    <div class="in" style="--d:3"><dt>Arrêt brutal du flux</dt><dd>0 perte, 0 écart : reprise sans double compte.</dd></div>
-    <div class="in" style="--d:4"><dt>Nœud Cassandra arrêté</dt><dd>ONE continue, QUORUM refusé ; à jour au retour.</dd></div>
-    <div class="in" style="--d:5"><dt>Défauts injectés</dt><dd>Doublons retirés ; retards écartés et comptés.</dd></div>
-    <div class="in" style="--d:6"><dt>Batch avec 2 workers</dt><dd>30 % de temps en moins (106 s contre 74 s) ; le flux gagne peu (une partition active).</dd></div>
-  </dl>
-  <p class="lesson in" style="--d:7"><b>Ce que la vérification a révélé :</b> au premier essai, 9 fenêtres sur 204 étaient fausses, à cause d’une mauvaise clé Kafka. Après correction : 204 sur 204 identiques.</p>
+<!-- 14 · Résultats : simulation « resultats » -->
+<section class="slide s-sim" data-section="05 · Résultats et conclusion">
+  <h2>Ce que nous avons vérifié</h2>
+  <div class="sim" data-sim="resultats"></div>
   <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
   <aside class="notes">
-    <p class="who">AIDAOUI Rachida</p>
-    <p>Notre résultat principal : 200 000 mesures réelles rejouées et 196 285 fenêtres comparées une à une au batch ; une seule diffère, et nous ne l’avons pas encore expliquée.</p>
-    <p>Après l’arrêt brutal, zéro perte et zéro écart ; les doublons sont retirés, les retards comptés. Deux workers réduisent le temps du batch de 30 %, mais pas celui du flux, limité à une partition Kafka.</p>
-    <p>Enfin, au premier essai, la comparaison a trouvé 9 fenêtres fausses sur 204, dues à une mauvaise clé Kafka. Sans elle, l’erreur serait passée inaperçue ; une fois la clé corrigée, ce même test a donné 204 fenêtres identiques sur 204.</p>
+    <p class="who">BANI Intissar</p>
+    <p>Voici les résultats de nos tests sur le vrai cluster.</p>
+    <p class="tip">Appuyer sur → à chaque phrase.</p>
+    <p>Nous avons rejoué 200 000 vraies mesures. 196 268 sont acceptées. 3 732 sont rejetées, car la valeur manquait dans le fichier.</p>
+    <p>Le batch a refait les 196 285 moyennes et les a comparées une par une : une seule est différente. Nous ne savons pas encore pourquoi.</p>
+    <p>Les pannes : Spark arrêté, rien de perdu. Une machine Cassandra arrêtée : ONE continue, QUORUM refuse, et tout est juste au retour.</p>
+    <p>Les erreurs envoyées exprès : les 20 doublons sont retirés. Les 15 retards sont écartés et comptés, ce qui explique 10 moyennes différentes du batch.</p>
+    <p>Avec deux workers, le batch va 30 % plus vite. Le flux gagne peu : un seul compteur, donc une seule file, et les deux workers partagent le même processeur.</p>
+    <p>Et la leçon : pendant le développement, sans clé Kafka, 9 moyennes sur 204 étaient fausses, sans aucun message d’erreur. Avec la clé du compteur, 204 sur 204 sont justes.</p>
   </aside>
 </section>
+<section class="slide s-capture" data-section="05 · Résultats et conclusion">
+  <h2>Sur le cluster : 200 000 mesures validées</h2>
+  <figure class="capture in" style="--d:1"><img src="captures/validation-200k.png" alt="Validation : 200 000 mesures : sortie réelle du terminal"><figcaption>La comparaison au batch : 196 285 fenêtres de chaque côté, 1 écart.</figcaption></figure>
+  <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
+  <aside class="notes">
+    <p class="who">BANI Intissar</p>
+    <p>La vraie sortie de la vérification : 200 000 mesures envoyées, 196 268 acceptées, 196 285 moyennes des deux côtés, et un seul écart.</p>
+  </aside>
+</section>
+
 
 <!-- 14 · Limites -->
 <section class="slide s-limits" data-section="05 · Résultats et conclusion">
@@ -331,7 +407,7 @@
         <li><strong>Un seul logement</strong> L’échelle d’une ville n’est pas démontrée.</li>
         <li><strong>Une seule machine</strong> Les temps mesurés valent pour ce PC.</li>
         <li><strong>Un écart non expliqué</strong> 1 fenêtre sur 196 285 reste à analyser.</li>
-        <li><strong>«&nbsp;Au moins une fois&nbsp;»</strong> Écriture idempotente, mais pas d’exactly-once transactionnel.</li>
+        <li><strong>«&nbsp;Au moins une fois&nbsp;»</strong> Sortie idempotente ; Kafka peut perdre un message (min.insync.replicas=1).</li>
       </ul>
     </div>
     <div class="in" style="--d:2">
@@ -340,15 +416,15 @@
         <li><strong>Plusieurs compteurs</strong> Toutes les partitions Kafka au travail.</li>
         <li><strong>Plusieurs machines</strong> Mesurer le gain réel du passage à l’échelle.</li>
         <li><strong>Compacter les fichiers</strong> Moins de petits fichiers dans HDFS.</li>
-        <li><strong>Un troisième nœud Cassandra, RF 3</strong> QUORUM tiendrait malgré la perte d’un nœud.</li>
+        <li><strong>Un troisième nœud Cassandra</strong> Répartir la charge ; en RF 3, QUORUM survivrait à une panne.</li>
       </ul>
     </div>
   </div>
   <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
   <aside class="notes">
     <p class="who">BANI Intissar</p>
-    <p>Nos limites : un seul logement, une seule machine, une fenêtre à expliquer, et une garantie « au moins une fois » vers un stockage idempotent.</p>
-    <p>Ensuite : plusieurs compteurs, plusieurs machines, la compaction des petits fichiers, et un troisième nœud Cassandra avec trois copies, pour que QUORUM survive à la perte d’un nœud.</p>
+    <p>Nos limites : un seul logement, une seule machine, et un écart pas encore expliqué. Un message peut être traité deux fois, mais il est réécrit à la même place : pas de double compte. Et Kafka peut perdre un message dans un cas rare.</p>
+    <p>La suite : plusieurs compteurs, plusieurs machines, moins de petits fichiers dans HDFS, et un troisième nœud Cassandra. Avec trois copies, QUORUM marcherait encore si une machine tombe.</p>
   </aside>
 </section>
 
@@ -367,9 +443,9 @@
   </dl>
   <footer class="foot"><span>Surveillance en continu de la consommation électrique · ISMAGI</span><span data-num></span></footer>
   <aside class="notes">
-    <p class="who">REZQI Mehdi</p>
-    <p>En conclusion : une chaîne complète sur des données réelles, des résultats vérifiés fenêtre par fenêtre, même après une panne, et une leçon : nos erreurs ne levaient aucune exception ; ce sont nos contrôles, surtout la comparaison avec le batch, qui les ont révélées.</p>
-    <p>Le travail a été réparti ainsi : l’architecture et l’intégration pour moi, la qualité des données et la validation pour Rachida, Cassandra et la résilience pour Intissar.</p>
+    <p class="who">BANI Intissar</p>
+    <p>Pour conclure : une chaîne complète, sur des données réelles. Des résultats vérifiés un par un, même après une panne. Et une leçon : nos erreurs n’affichaient aucun message. C’est la comparaison avec le batch qui les a trouvées.</p>
+    <p>Le travail était partagé : l’architecture et l’intégration pour Mehdi, la qualité des données et la vérification pour Rachida, Cassandra et les pannes pour moi.</p>
   </aside>
 </section>
 
@@ -377,16 +453,17 @@
 <section class="slide s-end">
   <img class="logo in" style="--d:0" src="logo-ismagi.png" alt="ISMAGI">
   <h2 class="in" style="--d:1">Merci pour votre attention</h2>
-  <p class="payoff in" style="--d:2">1 écart sur 196 285 fenêtres, aucune perte en panne.</p>
+  <p class="payoff in" style="--d:2">1 écart sur 196 285 fenêtres, aucune perte lors des deux pannes.</p>
   <p class="ask in" style="--d:3">Vos questions</p>
   <figure class="scale in" style="--d:3" aria-hidden="true"><div class="bar"><i class="tick"></i></div></figure>
   <div class="credits in" style="--d:4"><p>REZQI Mehdi · AIDAOUI Rachida · BANI Intissar</p><p>Encadré par Dr Paul Menounga Mbilong</p></div>
   <aside class="notes">
-    <p class="who">REZQI Mehdi</p>
-    <p>Merci pour votre attention. Nous sommes prêts à répondre à vos questions.</p>
-    <p class="tip">Chacun répond sur sa partie : Mehdi pour l’architecture, Kafka et la reprise ; Rachida pour les rejets, le seuil et la comparaison au batch ; Intissar pour Cassandra, la réplication et les pannes. Pour répondre avec une simulation : revenir à sa diapositive avec ←, puis R pour la rejouer. Questions probables : pourquoi la clé Kafka comptait (l’ordre n’est garanti que dans une partition) ; le NameNode, point unique de défaillance ; « au moins une fois » et pourtant sans double compte (écriture idempotente).</p>
+    <p class="who">BANI Intissar</p>
+    <p>Merci pour votre attention. Nous sommes prêts pour vos questions.</p>
+    <p class="tip">Chacun répond sur sa partie : Mehdi pour l’architecture, Kafka et la reprise ; Rachida pour les rejets, le seuil et la vérification ; Intissar pour Cassandra et les pannes. Pour rejouer une animation : revenir à sa diapositive avec ←, puis R. Questions probables : pourquoi la clé Kafka ? (l’ordre n’est garanti que dans une file) ; le NameNode, seul point fragile de HDFS ; un message traité deux fois mais jamais compté deux fois (réécrit à la même place).</p>
   </aside>
 </section>
+
 
 </div>
 <div class="progress" aria-hidden="true"><span id="progress"></span></div>
@@ -394,19 +471,22 @@
 
 <template id="script-cover">
   <div class="script-cover">
+    <p class="sc-kicker">ISMAGI · Big Data et NoSQL · 2026/2027</p>
     <h1>Script de soutenance</h1>
-    <p>Surveillance en continu de la consommation électrique · Projet de fin de module Big Data et NoSQL, ISMAGI 2026/2027.</p>
-    <p>Une page par diapositive : l’aperçu, qui parle, puis le texte à dire. Les phrases en italique sont des consignes, pas du texte à lire. Dans les simulations, chaque appui sur → joue l’étape suivante : une phrase du script par étape. Les aperçus montrent l’état final.</p>
-    <p>Soutenance de 8 minutes questions comprises : environ 6 minutes d’exposé et de démonstration, puis 2 minutes de questions. Les simulations des diapositives 10 et 11 expliquent les deux pannes ; la démonstration en direct (diapositive 12) n’en provoque qu’une, en une minute environ. La panne Cassandra peut être rejouée pendant les questions.</p>
-    <table>
-      <tr><th>Diapositives</th><th>Intervenant</th><th>Durée visée</th></tr>
-      <tr><td>1 à 5 · Ouverture, contexte, objectifs, parcours d’une mesure</td><td>REZQI Mehdi</td><td>1 min 50</td></tr>
-      <tr><td>6 à 8 · Traitement, fenêtre glissante, doublons et retards</td><td>AIDAOUI Rachida</td><td>1 min 20</td></tr>
-      <tr><td>9 à 11 · Cassandra, reprise, panne de nœud</td><td>BANI Intissar</td><td>1 min 20</td></tr>
-      <tr><td>12 · Démonstration en direct</td><td>BANI Intissar, REZQI Mehdi au clavier</td><td>1 min</td></tr>
-      <tr><td>13 · Résultats</td><td>AIDAOUI Rachida</td><td>35 s</td></tr>
-      <tr><td>14 à 16 · Limites, conclusion, remerciements</td><td>BANI Intissar, REZQI Mehdi</td><td>35 s</td></tr>
-    </table>
+    <p class="sc-sub">Surveillance en continu de la consommation électrique</p>
+    <div class="sc-team">
+      <div class="sc-card" data-spk="r"><b>AIDAOUI Rachida</b><span>Parties 01 et 02</span><em>Diapositives 1 à 8</em><i>1 min 45 de parole</i><small>Ouverture, contexte, objectifs, solution, parcours d’une mesure, le cluster réel</small></div>
+      <div class="sc-card" data-spk="m"><b>REZQI Mehdi</b><span>Parties 03 et 04</span><em>Diapositives 9 à 18</em><i>3 min 10 de parole</i><small>Traitement, fenêtre glissante, retards, Cassandra, pannes et reprise</small></div>
+      <div class="sc-card" data-spk="i"><b>BANI Intissar</b><span>Partie 05</span><em>Diapositives 19 à 23</em><i>1 min 05 de parole</i><small>Résultats, validation réelle, limites, conclusion, questions</small></div>
+    </div>
+    <h2>Comment lire ce script</h2>
+    <ul class="sc-how">
+      <li><span class="sc-ex sc-ex-say">Texte</span>Les phrases normales sont à dire, telles quelles.</li>
+      <li><span class="sc-ex sc-ex-step">→ 1</span>Animation : un appui sur → avant chaque phrase numérotée.</li>
+      <li><span class="sc-ex sc-ex-tip">Consigne</span>Ce qu’il faut faire, pas à lire.</li>
+      <li><span class="sc-ex sc-ex-hand">Relais</span>Le bandeau coloré annonce qui prend la parole.</li>
+    </ul>
+    <p class="sc-time">8 minutes au total : environ 6 minutes d’exposé, puis 2 minutes de questions.</p>
   </div>
 </template>
 
@@ -415,5 +495,6 @@
 <script src="sims/retards.js"></script>
 <script src="sims/reprise.js"></script>
 <script src="sims/pannes.js"></script>
+<script src="sims/resultats.js"></script>
 </body>
 </html>

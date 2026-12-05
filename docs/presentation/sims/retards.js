@@ -23,12 +23,12 @@
   const TRAY = [586, 346];                              // couloir « écartée, comptée » sous l'axe
   const LATEST = [null, 39, 41, 41, 58, 58];            // heure la plus récente vue après l'étape k
   const CAPS = [
-    'L’axe donne l’heure de la mesure. Nous suivons la fenêtre de 19:39 à 19:44.',
-    'A, mesurée à 19:39, arrive : elle tombe dans la fenêtre, elle est retenue.',
-    'B, mesurée à 19:41, arrive : retenue aussi.',
-    'B arrive une deuxième fois, même identifiant : c’est un doublon, il est retiré.',
-    'C, de 19:58 : watermark = 19:58 − 10 min = 19:48. Or 19:48 ≥ 19:44 : la fenêtre se ferme.',
-    'D, de 19:42, est plus ancienne que le watermark : elle est écartée, mais comptée. Rien ne disparaît sans trace.',
+    'Chaque mesure a son heure. Nous suivons la fenêtre de 19:39 à 19:44.',
+    'A (19:39) est retenue. Watermark = 19:39 − 10 min = 19:29.',
+    'B (19:41) est retenue. Le watermark avance : 19:41 − 10 min = 19:31.',
+    'B revient avec le même identifiant : c’est un doublon, il est retiré.',
+    'C (19:58) : watermark = 19:48, après la fin de la fenêtre (19:44). Elle se ferme.',
+    'D (19:42) arrive après C, mais 19:42 < 19:48 : trop tard. Écartée, mais comptée.',
   ];
   // Libellés des compteurs, accordés au nombre (pluriel à partir de 2)
   const LABELS = [
@@ -87,6 +87,7 @@
     const ticks = [];
     for (let m = 30; m <= 60; m++) {
       const major = m % 5 === 0;
+      if (!major) continue;                            // ponytail: graduations de 5 min seulement
       ticks.push(`<line x1="${f(X(m))}" x2="${f(X(m))}" y1="${AY}" y2="${AY + (major ? 9 : 5)}" class="${major ? 'tk-M' : 'tk-m'}"/>`);
       if (major && m !== 40 && m !== 45) ticks.push(`<text x="${f(X(m))}" y="${AY + 28}" class="tk-l">${m === 60 ? '20:00' : hm(m)}</text>`);
     }
@@ -95,7 +96,6 @@
         <line class="strike" x1="-26" x2="104" y1="0" y2="0"/>
         <circle r="${R + 1}"/><text class="lt" dy=".35em">${r.k}</text>
         <text class="time" x="28" y="-4">${hm(r.t)}</text>
-        <text class="id" x="28" y="17">id ${r.id}</text>
       </g>`).join('');
     const moverHTML = RD.map((r, i) => `
       <line class="stem" data-i="${i}" x1="${f(X(r.t))}" x2="${f(X(r.t))}" y1="${DY + R}" y2="${AY}"/>
@@ -115,6 +115,7 @@
 
       <rect class="win" x="${f(W0)}" y="${TOP}" width="${f(W1 - W0)}" height="${AY - TOP}"/>
       <rect class="curtain" x="0" y="${TOP}" width="0" height="${AY - TOP}"/>
+      <text class="late-zone" x="12" y="${TOP + 26}">trop tard</text>
       <line class="wedge" x1="${f(W0)}" x2="${f(W0)}" y1="${TOP}" y2="${AY}"/>
       <line class="wedge open" x1="${f(W1)}" x2="${f(W1)}" y1="${TOP}" y2="${AY}"/>
       <line class="lid" x1="${f(W0)}" x2="${f(W0)}" y1="${TOP}" y2="${TOP}"/>
@@ -133,6 +134,7 @@
       <g class="wm">
         <line class="wm-line" x1="0" x2="0" y1="80" y2="${AY + 8}"/>
         <text class="wm-l" x="9" y="90">watermark <tspan class="wm-v">19:29</tspan></text>
+        <text class="wm-c" x="9" y="113">19:39 − 10 min</text>
         <line class="ruler" x1="0" x2="${f(TEN)}" y1="${RY}" y2="${RY}"/>
         <line class="ruler" x1="${f(TEN)}" x2="${f(TEN)}" y1="${RY - 7}" y2="${RY + 7}"/>
         <text class="ruler-l" x="${f(TEN / 2)}" y="${RY - 8}">10 min</text>
@@ -183,12 +185,14 @@
   }
   function setWM(m) {
     const g = $('.wm');
-    if (m == null) { show(g, 0); $('.curtain').setAttribute('width', 0); return; }
+    if (m == null) { show(g, 0); $('.curtain').setAttribute('width', 0); show($('.late-zone'), 0); return; }
     const x = X(m - 10);
     show(g, 1);
     g.setAttribute('transform', `translate(${f(x)} 0)`);
     $('.wm-v').textContent = hm(Math.round(m - 10));
+    $('.wm-c').textContent = hm(Math.round(m)) + ' − 10 min';
     $('.curtain').setAttribute('width', f(Math.max(0, x)));
+    show($('.late-zone'), x > 150 ? 1 : 0);
   }
   function setLid(p) {                       // p : 0 ouverte → 1 fermée
     $('.lid').setAttribute('x2', f(W0 + (W1 - W0) * p));

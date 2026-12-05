@@ -127,8 +127,10 @@ code{font:600 .82em/1.3 var(--mono);color:var(--ismagi-deep)}
 .goals li{display:flex;flex-direction:column;padding-top:18px}
 .goals h3{font-size:22px;line-height:1.25;color:var(--ink)}
 .goals p{margin-top:6px;font-size:20px;line-height:1.45;color:var(--ink-2)}
-.goals .tool{margin-top:10px;font-size:18px;font-weight:600;color:var(--ink-2)}
-.s-goals .aim{top:500px}
+.goals .tool{margin-top:12px;font-size:18px;line-height:1.4;font-weight:500;color:var(--ink-2)}
+.goals .tool span{display:block;font-size:16px;font-weight:600;color:var(--ink-2);margin-bottom:2px}
+.goals .tool b{font-weight:700;color:var(--ismagi)}
+.s-goals .aim{top:530px}
 
 /* ----- 6 · Traitement ----- */
 .s-process .band{position:absolute;left:0;right:0;top:146px;height:206px;background:var(--tint)}
@@ -153,6 +155,9 @@ code{font:600 .82em/1.3 var(--mono);color:var(--ismagi-deep)}
 .side h3{font-size:24px;line-height:1.25;letter-spacing:-.012em;color:var(--ink)}
 .queries{margin-top:12px;border-top:1px solid var(--ink)}
 .queries li{padding:15px 0 16px;border-bottom:1px solid var(--rule);font-size:22px;line-height:1.3;font-weight:500;letter-spacing:-.01em;color:var(--ink)}
+.queries li code{display:block;margin-top:4px;font-size:15px;font-weight:500;color:var(--ismagi)}
+.partition figcaption strong code{font-size:22px}
+.partition thead th{border-top:2px solid var(--ink)}
 .partition{position:absolute;left:656px;right:80px;top:150px}
 .partition figcaption strong{display:block;font-size:24px;line-height:1.25;letter-spacing:-.012em;color:var(--ink)}
 .partition figcaption span{display:block;margin-top:2px;font-size:16px;color:var(--ink-2)}
@@ -166,7 +171,7 @@ code{font:600 .82em/1.3 var(--mono);color:var(--ismagi-deep)}
 .partition .key th{text-align:left}
 .partition .gap td{padding:0 16px 2px;line-height:1.1;color:var(--ink-3);text-align:left}
 .partition .alert td{color:var(--alert);font-weight:600}
-.s-cassandra .why{top:534px;padding-top:20px;border-top:1px solid var(--ink)}
+.s-cassandra .why{top:492px;padding-top:20px;border-top:1px solid var(--ink)}
 
 /* ----- 12 · Démonstration ----- */
 .demo{position:absolute;left:80px;right:80px;top:154px;display:grid;grid-template-columns:1fr 1fr}
@@ -217,6 +222,19 @@ code{font:600 .82em/1.3 var(--mono);color:var(--ismagi-deep)}
 .s-conclusion .team dt{font-weight:650}
 .s-conclusion .team dd{font-size:18px}
 
+/* ----- 5 · Notre solution : l’affirmation en vedette, trois garanties avec leur preuve ----- */
+.solution-claim{position:absolute;left:80px;right:120px;top:150px;font-size:46px;line-height:1.12;font-weight:700;letter-spacing:-.028em;color:var(--ink);text-wrap:balance}
+.guarantees{position:absolute;left:80px;right:80px;top:360px;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink)}
+.guarantees li{padding:22px 28px 4px}
+.guarantees li:first-child{padding-left:0}
+.guarantees li:last-child{padding-right:0}
+.guarantees li + li{border-left:1px solid var(--rule)}
+.guarantees h3{font-size:24px;line-height:1.2;letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
+.guarantees p{margin-top:8px;min-height:4.26em;font-size:20px;line-height:1.42;color:var(--ink-2)}
+.guarantees .proof{min-height:0;margin-top:16px;padding-top:12px;border-top:1px solid var(--rule);font-size:20px;line-height:1.35;color:var(--ink-2)}
+.guarantees .proof span{display:block;margin-bottom:2px;font-size:16px;font-weight:600;color:var(--ismagi)}
+.guarantees .proof b{font-weight:650;color:var(--ink);white-space:nowrap}
+
 /* ----- Mouvement d’entrée : quand la diapositive devient active, rapide et décalé (≤ 600 ms) ----- */
 @keyframes st-rise{from{opacity:0;transform:translateY(14px)}}
 @keyframes st-fade{from{opacity:0}}
@@ -261,17 +279,49 @@ code{font:600 .82em/1.3 var(--mono);color:var(--ismagi-deep)}
   .slide:last-child{break-after:auto}
   .notes-panel,.progress{display:none!important}
 }
-body.script{background:#fff}
-body.script .deck .slide{transform:none!important;zoom:.52;outline:1px solid #ccd3dd;break-after:auto}
-body.script .page{break-after:page}
+/* Script : une page A4 par diapositive, couleur par intervenant */
+body.script{background:#fff;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body.script .page,body.script .script-cover{--c:var(--ismagi);--c-bg:var(--tint)}
+body.script [data-spk="r"]{--c:#0f766e;--c-bg:#e6f4f2}
+body.script [data-spk="m"]{--c:#004593;--c-bg:#eaf1fa}
+body.script [data-spk="i"]{--c:#8a2a6b;--c-bg:#f6eaf2}
+body.script .page{break-after:page;break-inside:avoid}
 body.script .page:last-child{break-after:auto}
-body.script .notes{display:block;margin-top:6mm;font-size:12.5pt;line-height:1.6}
-body.script .notes .who{font-weight:700;color:var(--ismagi);font-size:11pt;margin-bottom:2.5mm}
-body.script .notes p+p{margin-top:2.6mm}
-body.script .notes .tip{color:var(--ink-2);font-style:italic}
-body.script .script-cover{break-after:page}
-body.script .script-cover h1{font-size:24pt;color:var(--ismagi);margin:0 0 4mm}
-body.script .script-cover p{font-size:12pt;line-height:1.6;margin-top:3mm}
-body.script .script-cover table{border-collapse:collapse;margin-top:6mm;font-size:11.5pt;width:100%}
-body.script .script-cover td,body.script .script-cover th{border-bottom:1px solid var(--rule);padding:2mm 3mm;text-align:left}
-body.script .script-cover th{color:var(--ismagi)}
+body.script .sp-head{display:flex;align-items:center;gap:3mm;padding-bottom:2.2mm;margin-bottom:3mm;border-bottom:2px solid var(--c);font-size:9pt;color:var(--ink-2)}
+body.script .sp-sec{font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+body.script .sp-who{margin-left:auto;background:var(--c);color:#fff;font-weight:700;padding:1mm 3mm;border-radius:99px}
+body.script .sp-num{font-family:var(--mono);font-weight:600;color:var(--ink)}
+body.script .sp-hand{margin:0 0 3mm;padding:2.2mm 4mm;background:var(--c-bg);border-left:4px solid var(--c);color:var(--c);font-weight:700;font-size:11pt;border-radius:0 6px 6px 0}
+body.script .deck .slide{transform:none!important;zoom:.52;outline:1px solid #ccd3dd;border-radius:3px;break-after:auto;display:block;margin:0 auto}
+body.script .notes{display:block;margin-top:5mm;font-size:12.5pt;line-height:1.55;color:var(--ink)}
+body.script .notes p+p{margin-top:2.4mm}
+body.script .notes .tip{font-size:10.5pt;line-height:1.5;color:var(--ink-2);background:var(--paper-2);border:1px dashed #b9c4d2;border-radius:6px;padding:2.4mm 3.5mm 2.4mm 24mm;position:relative}
+body.script .notes .tip::before{content:"Consigne";position:absolute;left:3.5mm;top:2.4mm;font-weight:700;font-size:8.5pt;text-transform:uppercase;letter-spacing:.06em;color:var(--amber)}
+body.script .notes .cue{font-size:9.5pt;font-weight:600;color:var(--c);text-transform:uppercase;letter-spacing:.05em;margin-top:4mm}
+body.script .notes .step{position:relative;padding-left:13mm;font-size:12pt}
+body.script .notes .step::before{content:attr(data-k);position:absolute;left:0;top:.5mm;min-width:10mm;text-align:center;font:700 9pt/1 var(--mono);color:#fff;background:var(--c);border-radius:4px;padding:1.2mm 0}
+body.script .script-cover{break-after:page;padding-top:18mm}
+body.script .sc-kicker{font-size:10pt;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+body.script .script-cover h1{font-size:34pt;line-height:1.1;color:var(--ismagi);margin:3mm 0 2mm}
+body.script .sc-sub{font-size:15pt;color:var(--ink);margin-bottom:12mm}
+body.script .sc-team{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+body.script .sc-card{border-top:5px solid var(--c);background:var(--c-bg);border-radius:0 0 8px 8px;padding:4mm;display:flex;flex-direction:column;gap:1.5mm}
+body.script .sc-card b{font-size:13pt;color:var(--c)}
+body.script .sc-card span{font-size:10.5pt;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+body.script .sc-card em{font-style:normal;font-size:10.5pt;font-weight:600;color:var(--ink)}
+body.script .sc-card i{font-style:normal;font-family:var(--mono);font-size:9.5pt;color:var(--c)}
+body.script .sc-card small{font-size:10pt;line-height:1.45;color:var(--ink-2)}
+body.script .script-cover h2{font-size:14pt;color:var(--ink);margin:14mm 0 4mm}
+body.script .sc-how{list-style:none;padding:0;margin:0;display:grid;gap:3mm;font-size:11.5pt}
+body.script .sc-how li{display:flex;align-items:center;gap:4mm}
+body.script .sc-ex{flex:none;width:24mm;text-align:center;font-size:9pt;font-weight:700;padding:1.2mm 0;border-radius:4px}
+body.script .sc-ex-say{border:1px solid var(--rule);color:var(--ink)}
+body.script .sc-ex-step{background:var(--ismagi);color:#fff;font-family:var(--mono)}
+body.script .sc-ex-tip{background:var(--paper-2);border:1px dashed #b9c4d2;color:var(--amber);text-transform:uppercase}
+body.script .sc-ex-hand{background:var(--tint);border-left:4px solid var(--ismagi);color:var(--ismagi)}
+body.script .sc-time{margin-top:12mm;padding-top:4mm;border-top:1px solid var(--rule);font-size:11pt;color:var(--ink-2)}
+
+/* Annexes : captures de terminal (sorties réelles de la campagne) */
+.s-capture .capture{position:absolute;left:80px;right:80px;top:146px;bottom:92px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.s-capture .capture img{display:block;max-width:100%;max-height:452px;object-fit:contain;border-radius:8px}
+.s-capture .capture figcaption{margin-top:12px;font-size:18px;color:var(--ink-2);text-align:center}
